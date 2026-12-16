@@ -9,8 +9,18 @@
                 <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
             </div>
 
-            <!-- Export Data Dropdown -->
-            <div class="relative self-end sm:self-auto" id="exportPlantContainer">
+            <div class="flex flex-wrap items-center gap-2.5 self-end sm:self-auto">
+                <!-- Migrasi ke Shopify Button -->
+                <button type="button" id="migrateAllShopifyBtn"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white border border-[#2d4a3e] text-[#2d4a3e] text-sm font-medium rounded-lg shadow-sm hover:bg-emerald-50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d4a3e] disabled:opacity-60 disabled:cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
+                    </svg>
+                    <span>Migrasi ke Shopify</span>
+                </button>
+
+                <!-- Export Data Dropdown -->
+                <div class="relative" id="exportPlantContainer">
                 <button type="button" id="exportPlantBtn" aria-haspopup="true" aria-expanded="false"
                     class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#2d4a3e] text-white text-sm font-medium rounded-lg shadow-sm hover:bg-[#4f7962] hover:shadow transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d4a3e] focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -48,6 +58,7 @@
                         </div>
                     </button>
                 </div>
+            </div>
             </div>
         </div>
 
@@ -293,6 +304,67 @@
     </div>
 </div>
 
+<!-- Migrasi ke Shopify Modal -->
+<div id="migrateShopifyModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-8">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+            <h3 class="text-lg font-bold text-[#2d4a3e] brand-font">Migrasi Produk ke Shopify</h3>
+            <button type="button" id="closeMigrateModalBtn" class="text-gray-400 hover:text-gray-700 p-1 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="p-6 space-y-4">
+            <p id="migrateSummaryInfo" class="text-sm text-gray-600 leading-relaxed">
+                Produk lama akan dikirim ke Shopify beserta foto lokalnya. Produk yang sudah ada di Shopify otomatis dilewati (anti-duplikat).
+            </p>
+
+            <div id="migrateOptionsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#f9f7f2] p-4 rounded-xl">
+                <div>
+                    <label for="migrateStatusSelect" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Status di Shopify</label>
+                    <select id="migrateStatusSelect" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-[#2d4a3e]">
+                        <option value="ACTIVE">Active (Langsung Tampil)</option>
+                        <option value="DRAFT">Draft (Cek Dulu di Shopify)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="migrateDefaultStock" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Stok Awal Default</label>
+                    <input type="number" id="migrateDefaultStock" min="0" value="5" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-[#2d4a3e]">
+                </div>
+            </div>
+
+            <div id="migrateProgressBox" class="hidden space-y-3">
+                <div class="flex justify-between text-xs font-medium text-gray-700">
+                    <span id="migrateProgressLabel">Mempersiapkan...</span>
+                    <span id="migrateProgressCount">0 / 0</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                    <div id="migrateProgressBar" class="bg-[#2d4a3e] h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center text-xs pt-1">
+                    <div class="bg-emerald-50 text-emerald-800 rounded-lg py-2 px-2">
+                        <span class="block text-base font-bold" id="migrateSuccessCount">0</span>
+                        <span>Berhasil</span>
+                    </div>
+                    <div class="bg-amber-50 text-amber-800 rounded-lg py-2 px-2">
+                        <span class="block text-base font-bold" id="migrateSkippedCount">0</span>
+                        <span>Dilewati</span>
+                    </div>
+                    <div class="bg-red-50 text-red-700 rounded-lg py-2 px-2">
+                        <span class="block text-base font-bold" id="migrateFailedCount">0</span>
+                        <span>Gagal</span>
+                    </div>
+                </div>
+                <div id="migrateLogList" class="max-h-44 overflow-y-auto border border-gray-100 rounded-lg p-3 bg-gray-50 text-xs space-y-1.5"></div>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-gray-100">
+                <button type="button" id="cancelMigrateBtn" class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">Tutup</button>
+                <button type="button" id="startMigrateBtn" class="px-5 py-2 rounded-lg bg-[#2d4a3e] text-white text-sm font-semibold hover:bg-[#4f7962] transition disabled:opacity-60">Mulai Migrasi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script type="module">
     // Import Firebase modules
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
@@ -318,6 +390,7 @@
         setupFormHandlers();
         setupModalHandlers();
         setupExportHandlers();
+        setupMigrationHandlers();
         setupAuthListener();
     }
 
@@ -603,6 +676,10 @@ function editPlant(plantId) {
                 if (action === 'edit') editPlant(id);
                 else if (action === 'delete') deletePlant(id);
                 else if (action === 'view') viewPlantDetail(id);
+                else if (action === 'push-shopify') {
+                    const targetPlant = products.find(p => p.id === id);
+                    if (targetPlant) openMigrationModal([targetPlant]);
+                }
             });
         }
         
@@ -646,7 +723,13 @@ function editPlant(plantId) {
                         ${esc(formatCategory(product.category))}
                     </span>
                     <h3 class="font-semibold text-lg mb-1">${esc(product.name)}</h3>
-                    <p class="text-[#2d4a3e] font-bold">${esc(formatPrice(product.price))}</p>
+                    <div class="flex items-center justify-between gap-2 mt-2">
+                        <p class="text-[#2d4a3e] font-bold">${esc(formatPrice(product.price))}</p>
+                        <button type="button" data-action="push-shopify" data-id="${esc(product.id)}"
+                            class="px-2.5 py-1 text-xs font-medium rounded-md border border-[#2d4a3e] text-[#2d4a3e] hover:bg-[#2d4a3e] hover:text-white transition-colors">
+                            Kirim ke Shopify
+                        </button>
+                    </div>
                 </div>
             </div>
         `).join('');
@@ -679,6 +762,183 @@ function editPlant(plantId) {
         return colors[category] || 'gray';
     }
     
+    // --- Migrasi Produk Legacy ke Shopify ---
+    let migrationQueue = [];
+    let isMigrating = false;
+
+    function appendMigrationLog(text, toneClass) {
+        const list = document.getElementById('migrateLogList');
+        if (!list) return;
+        const row = document.createElement('div');
+        row.className = toneClass || 'text-gray-700';
+        row.textContent = text;
+        list.appendChild(row);
+        list.scrollTop = list.scrollHeight;
+    }
+
+    function openMigrationModal(itemsToMigrate) {
+        if (!itemsToMigrate || itemsToMigrate.length === 0) {
+            if (window.TaqiExport) window.TaqiExport.showToast('Belum ada data tanaman untuk dimigrasi.', 'warning');
+            return;
+        }
+        migrationQueue = itemsToMigrate.slice();
+        const modal = document.getElementById('migrateShopifyModal');
+        const info = document.getElementById('migrateSummaryInfo');
+        const progressBox = document.getElementById('migrateProgressBox');
+        const logList = document.getElementById('migrateLogList');
+        const startBtn = document.getElementById('startMigrateBtn');
+
+        if (info) {
+            info.textContent = 'Sebanyak ' + migrationQueue.length + ' produk lama siap dikirim ke Shopify beserta foto lokalnya. Produk yang sudah ada di Shopify otomatis dilewati (anti-duplikat).';
+        }
+        if (progressBox) progressBox.classList.add('hidden');
+        if (logList) logList.innerHTML = '';
+        if (startBtn) {
+            startBtn.disabled = false;
+            startBtn.textContent = 'Mulai Migrasi';
+        }
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    async function migrateSinglePlant(plant, status, stock) {
+        const authHeaders = window.TaqiAuth ? await window.TaqiAuth.getAuthHeaders() : {};
+        const images = [plant.imageUrl, plant.imageUrl2, plant.imageUrl3, plant.imageUrl4, plant.imageUrl5]
+            .filter(function (u) { return typeof u === 'string' && u.trim() !== ''; });
+
+        const response = await fetch('api/shopify_admin.php', {
+            method: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders),
+            body: JSON.stringify({
+                action: 'import_legacy_product',
+                legacyId: plant.id || '',
+                name: plant.name || '',
+                category: plant.category || '',
+                price: plant.price || 0,
+                description: plant.description || '',
+                light: plant.light || '',
+                water: plant.water || '',
+                humidity: plant.humidity || '',
+                toxicity: plant.toxicity || '',
+                images: images,
+                status: status,
+                stock: stock
+            })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Gagal migrasi produk.');
+        }
+        return data;
+    }
+
+    async function runMigrationBatch() {
+        if (isMigrating || migrationQueue.length === 0) return;
+        isMigrating = true;
+
+        const startBtn = document.getElementById('startMigrateBtn');
+        const closeBtn = document.getElementById('closeMigrateModalBtn');
+        const cancelBtn = document.getElementById('cancelMigrateBtn');
+        const progressBox = document.getElementById('migrateProgressBox');
+        const progressLabel = document.getElementById('migrateProgressLabel');
+        const progressCount = document.getElementById('migrateProgressCount');
+        const progressBar = document.getElementById('migrateProgressBar');
+        const successEl = document.getElementById('migrateSuccessCount');
+        const skippedEl = document.getElementById('migrateSkippedCount');
+        const failedEl = document.getElementById('migrateFailedCount');
+        const logList = document.getElementById('migrateLogList');
+
+        const status = document.getElementById('migrateStatusSelect')?.value || 'ACTIVE';
+        const stock = Math.max(0, parseInt(document.getElementById('migrateDefaultStock')?.value || '5', 10) || 0);
+
+        if (startBtn) {
+            startBtn.disabled = true;
+            startBtn.textContent = 'Memproses...';
+        }
+        if (closeBtn) closeBtn.disabled = true;
+        if (cancelBtn) cancelBtn.disabled = true;
+        if (progressBox) progressBox.classList.remove('hidden');
+        if (logList) logList.innerHTML = '';
+
+        let okCount = 0;
+        let skipCount = 0;
+        let failCount = 0;
+        let hasPublishWarning = false;
+        const total = migrationQueue.length;
+
+        try {
+            for (let i = 0; i < total; i++) {
+                const plant = migrationQueue[i];
+                const plantName = plant.name || ('Item #' + (i + 1));
+                if (progressLabel) progressLabel.textContent = 'Mengirim: ' + plantName;
+                if (progressCount) progressCount.textContent = (i + 1) + ' / ' + total;
+                if (progressBar) progressBar.style.width = Math.round(((i + 1) / total) * 100) + '%';
+
+                try {
+                    const res = await migrateSinglePlant(plant, status, stock);
+                    if (res.skipped) {
+                        skipCount++;
+                        if (skippedEl) skippedEl.textContent = String(skipCount);
+                        appendMigrationLog('[LEWATI] ' + plantName + ' — sudah ada di Shopify', 'text-amber-700');
+                    } else {
+                        okCount++;
+                        if (successEl) successEl.textContent = String(okCount);
+                        if (status === 'ACTIVE' && !res.published) {
+                            hasPublishWarning = true;
+                        }
+                        appendMigrationLog('[OK] ' + plantName + ' (' + (res.uploadedImages || 0) + ' foto diunggah)', 'text-emerald-700');
+                    }
+                } catch (err) {
+                    failCount++;
+                    if (failedEl) failedEl.textContent = String(failCount);
+                    appendMigrationLog('[GAGAL] ' + plantName + ' — ' + (err.message || 'Error'), 'text-red-600');
+                }
+            }
+
+            if (progressLabel) progressLabel.textContent = 'Migrasi selesai.';
+            if (hasPublishWarning) {
+                appendMigrationLog('Catatan: Centang channel Headless di Shopify Admin (atau tambah scope read_publications & write_publications) agar produk tampil di etalase publik.', 'text-amber-700 font-medium pt-1');
+            }
+            if (window.TaqiExport) {
+                window.TaqiExport.showToast('Migrasi selesai: ' + okCount + ' berhasil, ' + skipCount + ' dilewati, ' + failCount + ' gagal.', failCount > 0 ? 'warning' : 'success');
+            }
+        } finally {
+            isMigrating = false;
+            if (closeBtn) closeBtn.disabled = false;
+            if (cancelBtn) cancelBtn.disabled = false;
+            if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.textContent = 'Jalankan Ulang';
+            }
+        }
+    }
+
+    function setupMigrationHandlers() {
+        const migrateAllBtn = document.getElementById('migrateAllShopifyBtn');
+        const closeBtn = document.getElementById('closeMigrateModalBtn');
+        const cancelBtn = document.getElementById('cancelMigrateBtn');
+        const startBtn = document.getElementById('startMigrateBtn');
+        const modal = document.getElementById('migrateShopifyModal');
+
+        if (migrateAllBtn && migrateAllBtn.dataset.bound !== 'true') {
+            migrateAllBtn.dataset.bound = 'true';
+            migrateAllBtn.addEventListener('click', function () {
+                openMigrationModal(products);
+            });
+        }
+        [closeBtn, cancelBtn].forEach(function (btn) {
+            if (btn && btn.dataset.bound !== 'true') {
+                btn.dataset.bound = 'true';
+                btn.addEventListener('click', function () {
+                    if (!isMigrating && modal) modal.classList.add('hidden');
+                });
+            }
+        });
+        if (startBtn && startBtn.dataset.bound !== 'true') {
+            startBtn.dataset.bound = 'true';
+            startBtn.addEventListener('click', runMigrationBatch);
+        }
+    }
+
     // Set up authentication listener
     function setupAuthListener() {
         onAuthStateChanged(auth, (user) => {
