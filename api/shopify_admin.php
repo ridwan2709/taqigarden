@@ -622,8 +622,8 @@ switch ($action) {
         break;
 
     case 'list_products':
-        $first = isset($input['first']) ? max(1, min(50, (int) $input['first'])) : 12;
-        $last = isset($input['last']) ? max(1, min(50, (int) $input['last'])) : null;
+        $first = isset($input['first']) ? max(1, min(100, (int) $input['first'])) : 12;
+        $last = isset($input['last']) ? max(1, min(100, (int) $input['last'])) : null;
         $after = !empty($input['after']) ? (string) $input['after'] : null;
         $before = !empty($input['before']) ? (string) $input['before'] : null;
         $search = trim((string) ($input['search'] ?? ''));

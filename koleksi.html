@@ -248,10 +248,10 @@
                     <div class="flex items-center gap-2 text-sm">
                         <span>Items per page:</span>
                         <select id="itemsPerPage" class="border rounded-lg px-2 py-1 text-sm bg-white">
-                            <option value="8">8</option>
-                            <option value="16" selected>16</option>
-                            <option value="24">24</option>
-                            <option value="32">32</option>
+                            <option value="12" selected>12</option>
+                            <option value="35">35</option>
+                            <option value="55">55</option>
+                            <option value="100">100</option>
                         </select>
                     </div>
                 </div>
@@ -275,7 +275,7 @@
         const state = {
             category: 'all',
             search: '',
-            itemsPerPage: 16,
+            itemsPerPage: 12,
             pageNumber: 1,
             pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null }
         };
@@ -558,7 +558,7 @@
 
             if (itemsPerPageSelect) {
                 itemsPerPageSelect.addEventListener('change', (e) => {
-                    state.itemsPerPage = parseInt(e.target.value, 10) || 16;
+                    state.itemsPerPage = parseInt(e.target.value, 10) || 12;
                     state.pageNumber = 1;
                     state.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
                     loadProducts();

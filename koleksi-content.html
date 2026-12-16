@@ -62,6 +62,29 @@
             </div>
         </div>
 
+        <!-- Bulk Action Bar (muncul saat ada produk dicentang) -->
+        <div id="legacyBulkBar" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-6">
+            <div class="flex items-center gap-3 text-sm text-[#2d4a3e] font-medium">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input type="checkbox" id="selectAllLegacyPlants" class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e] cursor-pointer">
+                    <span>Pilih Semua</span>
+                </label>
+                <span class="text-gray-300">|</span>
+                <span id="legacySelectedCountLabel">0 produk dipilih</span>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-auto">
+                <button type="button" id="legacyClearSelectionBtn"
+                    class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-700 text-xs font-medium hover:bg-gray-50 transition">
+                    Batal Pilih
+                </button>
+                <button type="button" id="legacyBulkDeleteBtn"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition disabled:opacity-60">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                    <span>Hapus Terpilih</span>
+                </button>
+            </div>
+        </div>
+
         <!-- Loading Spinner -->
         <div id="loading" class="text-center py-20 text-[#2d4a3e]">
             <i class="fas fa-circle-notch fa-spin text-4xl"></i>
@@ -71,6 +94,24 @@
         <!-- Product Grid -->
         <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             <!-- Products will be loaded here -->
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <span id="legacyPaginationInfo" class="text-xs text-gray-500">Halaman 1</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <label class="flex items-center gap-1.5 text-xs text-gray-600">
+                    <span>Tampilkan</span>
+                    <select id="legacyPerPage" class="border border-gray-200 rounded-lg px-2 py-1 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#2d4a3e]/20">
+                        <option value="12" selected>12</option>
+                        <option value="35">35</option>
+                        <option value="55">55</option>
+                        <option value="100">100</option>
+                    </select>
+                </label>
+                <button type="button" id="legacyPrevPage" disabled class="px-3 py-1.5 text-xs font-medium border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed">Sebelumnya</button>
+                <button type="button" id="legacyNextPage" disabled class="px-3 py-1.5 text-xs font-medium border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed">Berikutnya</button>
+            </div>
         </div>
     </div>
 </section>
@@ -365,6 +406,20 @@
     </div>
 </div>
 
+<!-- Custom Delete Confirm Modal (Legacy) -->
+<div id="legacyDeleteModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60] hidden">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+        <h3 class="text-lg font-bold text-gray-900">Hapus Tanaman?</h3>
+        <p id="legacyDeleteText" class="text-sm text-gray-600">Tanaman yang dipilih akan dihapus permanen dari daftar ini.</p>
+        <div class="flex justify-end gap-2.5 pt-2">
+            <button type="button" id="cancelLegacyDeleteBtn"
+                class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">Batal</button>
+            <button type="button" id="confirmLegacyDeleteBtn"
+                class="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-60">Hapus</button>
+        </div>
+    </div>
+</div>
+
 <script type="module">
     // Import Firebase modules
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
@@ -383,6 +438,12 @@
     let currentEditingId = null;
     let isFormHandlerAttached = false;
     let products = [];
+    let currentLegacyList = [];
+    let legacyCurrentPage = 1;
+    let legacyPerPage = 12;
+    let renderedLegacyIds = [];
+    let selectedLegacyIds = new Set();
+    let pendingLegacyDeleteIds = [];
     let unsubscribeFromProducts = null;
     
     // Initialize the page
@@ -391,6 +452,8 @@
         setupModalHandlers();
         setupExportHandlers();
         setupMigrationHandlers();
+        setupBulkDeleteHandlers();
+        setupPaginationHandlers();
         setupAuthListener();
     }
 
@@ -593,23 +656,11 @@ console.log('berhasil 7');
     }
 }
     
-    // Delete plant function
-    async function deletePlant(plantId) {
-        if (!confirm('Apakah Anda yakin ingin menghapus tanaman ini?')) {
-            return;
-        }
-
-        try {
-            await deleteDoc(doc(db, 'artifacts/taqi-4a756/public/data/plants', plantId));
-            if (window.TaqiExport) {
-                window.TaqiExport.showToast('Tanaman berhasil dihapus.', 'success');
-            }
-        } catch (error) {
-            console.error('Error deleting document: ', error);
-            if (window.TaqiExport) {
-                window.TaqiExport.showToast('Gagal menghapus tanaman. Silakan coba lagi.', 'error');
-            }
-        }
+    // Delete plant function (single item via custom confirm modal)
+    function deletePlant(plantId) {
+        const plant = products.find(p => p.id === plantId);
+        const label = plant ? ('Tanaman "' + plant.name + '" akan dihapus permanen.') : 'Tanaman ini akan dihapus permanen.';
+        openLegacyDeleteModal([plantId], label);
     }
     
     // Edit plant function
@@ -657,12 +708,109 @@ function editPlant(plantId) {
     }
 }
     
+    function syncLegacySelectionUI() {
+        const bulkBar = document.getElementById('legacyBulkBar');
+        const countLabel = document.getElementById('legacySelectedCountLabel');
+        const selectAll = document.getElementById('selectAllLegacyPlants');
+        const count = selectedLegacyIds.size;
+
+        if (bulkBar) {
+            bulkBar.classList.toggle('hidden', count === 0);
+        }
+        if (countLabel) {
+            countLabel.textContent = count + ' produk dipilih';
+        }
+        if (selectAll) {
+            const totalVisible = renderedLegacyIds.length;
+            selectAll.checked = totalVisible > 0 && count === totalVisible;
+            selectAll.indeterminate = count > 0 && count < totalVisible;
+        }
+    }
+
+    function openLegacyDeleteModal(ids, message) {
+        pendingLegacyDeleteIds = Array.isArray(ids) ? ids.slice() : [];
+        if (pendingLegacyDeleteIds.length === 0) return;
+        const textEl = document.getElementById('legacyDeleteText');
+        if (textEl) {
+            textEl.textContent = message || (pendingLegacyDeleteIds.length + ' tanaman terpilih akan dihapus permanen.');
+        }
+        const modal = document.getElementById('legacyDeleteModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeLegacyDeleteModal() {
+        pendingLegacyDeleteIds = [];
+        const modal = document.getElementById('legacyDeleteModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function setupPaginationHandlers() {
+        const perPageEl = document.getElementById('legacyPerPage');
+        const prevBtn = document.getElementById('legacyPrevPage');
+        const nextBtn = document.getElementById('legacyNextPage');
+
+        if (perPageEl && perPageEl.dataset.bound !== 'true') {
+            perPageEl.dataset.bound = 'true';
+            perPageEl.addEventListener('change', function () {
+                legacyPerPage = parseInt(perPageEl.value, 10) || 12;
+                legacyCurrentPage = 1;
+                selectedLegacyIds.clear();
+                renderCurrentLegacyPage();
+            });
+        }
+        if (prevBtn && prevBtn.dataset.bound !== 'true') {
+            prevBtn.dataset.bound = 'true';
+            prevBtn.addEventListener('click', function () {
+                if (legacyCurrentPage > 1) {
+                    legacyCurrentPage--;
+                    selectedLegacyIds.clear();
+                    renderCurrentLegacyPage();
+                }
+            });
+        }
+        if (nextBtn && nextBtn.dataset.bound !== 'true') {
+            nextBtn.dataset.bound = 'true';
+            nextBtn.addEventListener('click', function () {
+                const totalPages = Math.max(1, Math.ceil(currentLegacyList.length / legacyPerPage));
+                if (legacyCurrentPage < totalPages) {
+                    legacyCurrentPage++;
+                    selectedLegacyIds.clear();
+                    renderCurrentLegacyPage();
+                }
+            });
+        }
+    }
+
     // Render products to the DOM
-    function renderProducts(products) {
+    function renderProducts(list) {
+        currentLegacyList = Array.isArray(list) ? list : [];
+        renderCurrentLegacyPage();
+    }
+
+    function renderCurrentLegacyPage() {
         const productGrid = document.getElementById('productGrid');
         if (!productGrid) return;
 
         const esc = window.TaqiEscapeHtml || function (s) { return String(s || ''); };
+        const totalItems = currentLegacyList.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / legacyPerPage));
+        if (legacyCurrentPage > totalPages) legacyCurrentPage = totalPages;
+        if (legacyCurrentPage < 1) legacyCurrentPage = 1;
+
+        const startIdx = (legacyCurrentPage - 1) * legacyPerPage;
+        const pageItems = currentLegacyList.slice(startIdx, startIdx + legacyPerPage);
+        renderedLegacyIds = pageItems.map(p => p.id);
+
+        const infoEl = document.getElementById('legacyPaginationInfo');
+        const prevBtn = document.getElementById('legacyPrevPage');
+        const nextBtn = document.getElementById('legacyNextPage');
+        if (infoEl) {
+            infoEl.textContent = totalItems === 0
+                ? 'Halaman 1 • 0 tanaman'
+                : ('Halaman ' + legacyCurrentPage + ' dari ' + totalPages + ' • ' + pageItems.length + ' dari ' + totalItems + ' tanaman');
+        }
+        if (prevBtn) prevBtn.disabled = legacyCurrentPage <= 1 || totalItems === 0;
+        if (nextBtn) nextBtn.disabled = legacyCurrentPage >= totalPages || totalItems === 0;
 
         if (productGrid.dataset.delegated !== 'true') {
             productGrid.dataset.delegated = 'true';
@@ -681,19 +829,34 @@ function editPlant(plantId) {
                     if (targetPlant) openMigrationModal([targetPlant]);
                 }
             });
+            productGrid.addEventListener('change', function (e) {
+                const cb = e.target.closest('[data-legacy-select]');
+                if (!cb) return;
+                const id = cb.getAttribute('data-legacy-select');
+                if (!id) return;
+                if (cb.checked) selectedLegacyIds.add(id);
+                else selectedLegacyIds.delete(id);
+                syncLegacySelectionUI();
+            });
         }
         
-        if (products.length === 0) {
+        if (!pageItems || pageItems.length === 0) {
             productGrid.innerHTML = `
                 <div class="col-span-full text-center py-12 text-gray-500">
                     <i class="fas fa-leaf text-4xl mb-4"></i>
                     <p>Belum ada tanaman yang ditambahkan.</p>
                 </div>`;
+            syncLegacySelectionUI();
             return;
         }
         
-        productGrid.innerHTML = products.map(product => `
+        productGrid.innerHTML = pageItems.map(product => `
             <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow relative group">
+                <!-- Selection Checkbox -->
+                <label class="absolute top-2.5 left-2.5 z-20 bg-white/95 rounded-md p-1 shadow cursor-pointer flex items-center justify-center">
+                    <input type="checkbox" data-legacy-select="${esc(product.id)}" aria-label="Pilih ${esc(product.name)}"
+                        class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e] cursor-pointer"${selectedLegacyIds.has(product.id) ? ' checked' : ''}>
+                </label>
                 <!-- Edit and Delete Buttons -->
                 <div class="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                     <button type="button" data-action="edit" data-id="${esc(product.id)}"
@@ -733,6 +896,7 @@ function editPlant(plantId) {
                 </div>
             </div>
         `).join('');
+        syncLegacySelectionUI();
     }
     
     // Helper functions
@@ -939,6 +1103,94 @@ function editPlant(plantId) {
         }
     }
 
+    function setupBulkDeleteHandlers() {
+        const selectAll = document.getElementById('selectAllLegacyPlants');
+        const clearBtn = document.getElementById('legacyClearSelectionBtn');
+        const bulkDeleteBtn = document.getElementById('legacyBulkDeleteBtn');
+        const cancelModalBtn = document.getElementById('cancelLegacyDeleteBtn');
+        const confirmModalBtn = document.getElementById('confirmLegacyDeleteBtn');
+
+        if (selectAll && selectAll.dataset.bound !== 'true') {
+            selectAll.dataset.bound = 'true';
+            selectAll.addEventListener('change', function (e) {
+                if (e.target.checked) {
+                    renderedLegacyIds.forEach(id => selectedLegacyIds.add(id));
+                } else {
+                    selectedLegacyIds.clear();
+                }
+                document.querySelectorAll('[data-legacy-select]').forEach(cb => {
+                    cb.checked = e.target.checked;
+                });
+                syncLegacySelectionUI();
+            });
+        }
+
+        if (clearBtn && clearBtn.dataset.bound !== 'true') {
+            clearBtn.dataset.bound = 'true';
+            clearBtn.addEventListener('click', function () {
+                selectedLegacyIds.clear();
+                document.querySelectorAll('[data-legacy-select]').forEach(cb => { cb.checked = false; });
+                syncLegacySelectionUI();
+            });
+        }
+
+        if (bulkDeleteBtn && bulkDeleteBtn.dataset.bound !== 'true') {
+            bulkDeleteBtn.dataset.bound = 'true';
+            bulkDeleteBtn.addEventListener('click', function () {
+                const ids = Array.from(selectedLegacyIds);
+                if (ids.length === 0) return;
+                openLegacyDeleteModal(ids, ids.length + ' tanaman yang dicentang akan dihapus permanen. Lanjutkan?');
+            });
+        }
+
+        if (cancelModalBtn && cancelModalBtn.dataset.bound !== 'true') {
+            cancelModalBtn.dataset.bound = 'true';
+            cancelModalBtn.addEventListener('click', closeLegacyDeleteModal);
+        }
+
+        if (confirmModalBtn && confirmModalBtn.dataset.bound !== 'true') {
+            confirmModalBtn.dataset.bound = 'true';
+            confirmModalBtn.addEventListener('click', async function () {
+                if (!pendingLegacyDeleteIds || pendingLegacyDeleteIds.length === 0) return;
+                const btn = this;
+                const origText = btn.textContent;
+                btn.disabled = true;
+                if (cancelModalBtn) cancelModalBtn.disabled = true;
+
+                let ok = 0;
+                let fail = 0;
+                try {
+                    for (let i = 0; i < pendingLegacyDeleteIds.length; i++) {
+                        btn.textContent = pendingLegacyDeleteIds.length > 1
+                            ? ('Menghapus ' + (i + 1) + '/' + pendingLegacyDeleteIds.length + '...')
+                            : 'Menghapus...';
+                        try {
+                            await deleteDoc(doc(db, 'artifacts/taqi-4a756/public/data/plants', pendingLegacyDeleteIds[i]));
+                            selectedLegacyIds.delete(pendingLegacyDeleteIds[i]);
+                            ok++;
+                        } catch (err) {
+                            console.error('Delete legacy plant failed:', err);
+                            fail++;
+                        }
+                    }
+                    if (window.TaqiExport) {
+                        if (ok > 0) {
+                            window.TaqiExport.showToast(ok + ' tanaman berhasil dihapus' + (fail > 0 ? (', ' + fail + ' gagal.') : '.'), fail > 0 ? 'warning' : 'success');
+                        } else {
+                            window.TaqiExport.showToast('Gagal menghapus tanaman.', 'error');
+                        }
+                    }
+                    closeLegacyDeleteModal();
+                    syncLegacySelectionUI();
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                    if (cancelModalBtn) cancelModalBtn.disabled = false;
+                }
+            });
+        }
+    }
+
     // Set up authentication listener
     function setupAuthListener() {
         onAuthStateChanged(auth, (user) => {
@@ -1032,6 +1284,8 @@ function editPlant(plantId) {
             ? products 
             : products.filter(product => product.category === category);
         
+        legacyCurrentPage = 1;
+        selectedLegacyIds.clear();
         // Render filtered products
         renderProducts(filteredProducts);
     }
@@ -1066,8 +1320,11 @@ function editPlant(plantId) {
         
         // Initialize search
         const searchInput = document.getElementById('searchInput');
-        if (searchInput) {
+        if (searchInput && searchInput.dataset.bound !== 'true') {
+            searchInput.dataset.bound = 'true';
             searchInput.addEventListener('input', (e) => {
+                legacyCurrentPage = 1;
+                selectedLegacyIds.clear();
                 const searchTerm = e.target.value.toLowerCase();
                 const category = document.querySelector('#filterContainer .bg-\\[\\#2d4a3e\\]')?.textContent.toLowerCase() || 'semua';
                 let filteredProducts = [...products];
