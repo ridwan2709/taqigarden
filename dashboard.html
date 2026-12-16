@@ -232,11 +232,15 @@
         </div>
         
         <nav class="py-4">
-        <a href="dashboard.html" class="nav-link">
-            <i class="fas fa-leaf w-6 mr-3 text-center"></i>
-            <span>Plant Collection</span>
+        <a href="dashboard.html?page=shopify" class="nav-link" data-page="shopify">
+            <i class="fas fa-store w-6 mr-3 text-center"></i>
+            <span>Shopify Store</span>
         </a>
-        <a href="dashboard.html?page=article" class="nav-link">
+        <a href="dashboard.html?page=koleksi" class="nav-link" data-page="koleksi">
+            <i class="fas fa-leaf w-6 mr-3 text-center"></i>
+            <span>Plant Collection (Legacy)</span>
+        </a>
+        <a href="dashboard.html?page=article" class="nav-link" data-page="article">
             <i class="fas fa-newspaper w-6 mr-3 text-center"></i>
             <span>Article Management</span>
         </a>
@@ -288,41 +292,45 @@
         </main>
     </div>
 
+    <script src="js/firebase-config.js"></script>
     <script src="js/dashboard-export.js"></script>
     <script type="module">
         import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 
-        // Firebase configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyA51F2pPZUWmdOaYqsihD78LTrvnXDqXn4",
-            authDomain: "taqi-4a756.firebaseapp.com",
-            projectId: "taqi-4a756",
-            storageBucket: "taqi-4a756.firebasestorage.app",
-            messagingSenderId: "836265831490",
-            appId: "1:836265831490:web:38277600db742f145451db"
-        };
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
+        // Initialize Firebase using shared config and register auth instance for PHP token verification
+        const app = initializeApp(window.TaqiFirebaseConfig);
         const auth = getAuth(app);
+        if (window.TaqiAuth) {
+            window.TaqiAuth.setAuthInstance(auth);
+        }
+
+        // Strict whitelist for dynamic dashboard pages (prevents path injection)
+        const queryString = window.location.search;
+        const urlParams = new URLSearchParams(queryString);
+        const allowedPages = ['shopify', 'koleksi', 'article'];
+        const requestedPage = urlParams.get('page') || 'shopify';
+        const page = allowedPages.includes(requestedPage) ? requestedPage : 'shopify';
+        const pageElement = page + '-content.html';
+        let pageLoaded = false;
+
+        // Highlight active sidebar menu item
+        document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+            if (link.getAttribute('data-page') === page) {
+                link.classList.add('active');
+            }
+        });
 
         // Check authentication state
         onAuthStateChanged(auth, (user) => {
             if (!user) {
                 // User is not logged in, redirect to login page
                 window.location.href = 'login.html';
-            } else {
-                // User is logged in, load the collection content
+            } else if (!pageLoaded) {
+                pageLoaded = true;
                 loadCollectionPage();
             }
         });
-
-        // Load the collection page content
-        const queryString = window.location.search;
-        const urlParams = new URLSearchParams(queryString);
-        const page = urlParams.get('page') || 'koleksi';
-        const pageElement = page+'-content.html';
         
 
         async function loadCollectionPage() {
@@ -449,6 +457,7 @@
         const sidebar = document.querySelector('.sidebar');
         const content = document.querySelector('.content');
         const sidebarToggle = document.getElementById('sidebarToggle');
+        const headerSidebarToggle = document.getElementById('headerSidebarToggle');
         const sidebarOverlay = document.getElementById('sidebarOverlay');
         
         function toggleSidebar() {
@@ -471,9 +480,13 @@
 }
         
         // Toggle sidebar when clicking the menu button
-        sidebarToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleSidebar();
+        [sidebarToggle, headerSidebarToggle].forEach(btn => {
+            if (btn) {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleSidebar();
+                });
+            }
         });
         
         // Close sidebar when clicking overlay

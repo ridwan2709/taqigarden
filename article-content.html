@@ -203,18 +203,9 @@
     import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
     import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js';
     
-    const firebaseConfig = {
-        apiKey: "AIzaSyA51F2pPZUWmdOaYqsihD78LTrvnXDqXn4",
-        authDomain: "taqi-4a756.firebaseapp.com",
-        projectId: "taqi-4a756",
-        storageBucket: "taqi-4a756.firebasestorage.app",
-        messagingSenderId: "836265831490",
-        appId: "1:836265831490:web:38277600db742f145451db"
-    };
-    
-    const app = initializeApp(firebaseConfig);
+    const app = initializeApp(window.TaqiFirebaseConfig);
     const db = getFirestore(app);
-    const auth = getAuth();
+    const auth = getAuth(app);
     const storage = getStorage(app);
     
     // Path koleksi (sesuai kode Anda: atricles)
@@ -263,6 +254,21 @@
         const grid = document.getElementById('articleGrid');
         if (!grid) return;
 
+        const esc = window.TaqiEscapeHtml || function (s) { return String(s || ''); };
+
+        if (grid.dataset.delegated !== 'true') {
+            grid.dataset.delegated = 'true';
+            grid.addEventListener('click', function (e) {
+                const btn = e.target.closest('[data-action]');
+                if (!btn) return;
+                const action = btn.getAttribute('data-action');
+                const id = btn.getAttribute('data-id');
+                if (!id) return;
+                if (action === 'edit') window.editArticle(id);
+                else if (action === 'delete') window.deleteArticle(id);
+            });
+        }
+
         if (data.length === 0) {
             grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500"><p>Tidak ada artikel ditemukan.</p></div>`;
             return;
@@ -271,15 +277,15 @@
         grid.innerHTML = data.map(article => `
             <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-all relative group">
                 <div class="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                    <button onclick="editArticle('${article.id}')" class="bg-white p-2 rounded-full text-blue-600 shadow"><i class="fas fa-edit"></i></button>
-                    <button onclick="deleteArticle('${article.id}')" class="bg-white p-2 rounded-full text-red-600 shadow"><i class="fas fa-trash"></i></button>
+                    <button type="button" data-action="edit" data-id="${esc(article.id)}" class="bg-white p-2 rounded-full text-blue-600 shadow"><i class="fas fa-edit"></i></button>
+                    <button type="button" data-action="delete" data-id="${esc(article.id)}" class="bg-white p-2 rounded-full text-red-600 shadow"><i class="fas fa-trash"></i></button>
                 </div>
                 <div class="h-48 overflow-hidden">
-                    <img src="${article.imageUrl || 'img/placeholder.jpg'}" class="w-full h-full object-cover">
+                    <img src="${esc(article.imageUrl || 'img/placeholder.jpg')}" alt="${esc(article.title)}" class="w-full h-full object-cover">
                 </div>
                 <div class="p-4">
-                    <span class="px-2 py-1 text-xs font-bold text-white bg-green-500 rounded-full">${article.category}</span>
-                    <h3 class="font-bold mt-2">${article.title}</h3>
+                    <span class="px-2 py-1 text-xs font-bold text-white bg-green-500 rounded-full">${esc(article.category)}</span>
+                    <h3 class="font-bold mt-2">${esc(article.title)}</h3>
                 </div>
             </div>
         `).join('');
@@ -321,28 +327,31 @@
         };
         reader.readAsDataURL(file);
 
-        // Upload image to server
+        // Upload image to server with admin auth header
         const formData = new FormData();
         formData.append('articleImage', file);
 
-        fetch('upload_article.php', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                articleImageUrl = data.imageUrl;
-            } else {
-                document.getElementById('imageError').textContent = data.message || 'Gagal mengunggah gambar';
+        (async () => {
+            try {
+                const authHeaders = window.TaqiAuth ? await window.TaqiAuth.getAuthHeaders() : {};
+                const response = await fetch('upload_article.php', {
+                    method: 'POST',
+                    headers: authHeaders,
+                    body: formData
+                });
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    articleImageUrl = data.imageUrl;
+                } else {
+                    document.getElementById('imageError').textContent = data.message || 'Gagal mengunggah gambar';
+                    document.getElementById('imageError').classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('imageError').textContent = 'Terjadi kesalahan saat mengunggah gambar';
                 document.getElementById('imageError').classList.remove('hidden');
             }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            document.getElementById('imageError').textContent = 'Terjadi kesalahan saat mengunggah gambar';
-            document.getElementById('imageError').classList.remove('hidden');
-        });
+        })();
     });
 
     // --- Action Handlers ---
@@ -393,7 +402,10 @@
         if (confirm('Hapus artikel ini?')) {
             try {
                 await deleteDoc(doc(db, COLLECTION_PATH, id));
-            } catch (e) { alert('Gagal menghapus'); }
+                if (window.TaqiExport) window.TaqiExport.showToast('Artikel berhasil dihapus.', 'success');
+            } catch (e) {
+                if (window.TaqiExport) window.TaqiExport.showToast('Gagal menghapus artikel.', 'error');
+            }
         }
     };
 
@@ -415,7 +427,7 @@
         const content = document.getElementById('articleContent').value.trim();
         
         if (!title || !category || !content) {
-            alert('Harap isi semua field yang wajib diisi');
+            if (window.TaqiExport) window.TaqiExport.showToast('Harap isi semua field yang wajib diisi.', 'warning');
             submitBtn.disabled = false;
             return;
         }
@@ -453,10 +465,15 @@
                     <p class="text-xs text-gray-400">Rekomendasi: 800x450px (16:9)</p>
                 </div>`;
             document.getElementById('addArticleModal').classList.add('hidden');
+            if (window.TaqiExport) {
+                window.TaqiExport.showToast(currentEditingId ? 'Artikel berhasil diperbarui.' : 'Artikel berhasil ditambahkan.', 'success');
+            }
             
         } catch (err) {
             console.error('Error saving article:', err);
-            alert('Terjadi kesalahan saat menyimpan artikel: ' + err.message);
+            if (window.TaqiExport) {
+                window.TaqiExport.showToast('Terjadi kesalahan saat menyimpan artikel: ' + err.message, 'error');
+            }
         } finally {
             submitBtn.disabled = false;
         }

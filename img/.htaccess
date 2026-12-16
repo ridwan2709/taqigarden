@@ -1,0 +1,10 @@
+# Blokir eksekusi skrip berbahaya di dalam folder gambar
+<FilesMatch "\.(php|phtml|php[0-9]?|phar|cgi|pl|py|sh|exe|bat|cmd)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -1,133 +1,56 @@
 <?php
-header('Content-Type: application/json');
+/**
+ * Authenticated Plant Image Upload Endpoint (Refactored & Hardened)
+ */
+
+require_once __DIR__ . '/api/auth_guard.php';
+require_once __DIR__ . '/api/upload_helper.php';
+
+$secrets = taqi_load_secrets();
+taqi_require_admin($secrets);
+
+$slotMap = [
+    'plantImage' => 'imageUrl',
+    'plantImage2' => 'imageUrl2',
+    'plantImage3' => 'imageUrl3',
+    'plantImage4' => 'imageUrl4',
+    'plantImage5' => 'imageUrl5',
+];
+
+$response = ['success' => false];
 
 try {
-    $folder = 'img/tanaman/';
-    $uploadDir = __DIR__ . '/' . $folder;
-    if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+    $primaryProvided = isset($_FILES['plantImage']) && (int) $_FILES['plantImage']['error'] !== UPLOAD_ERR_NO_FILE;
+    $requirePrimary = ($_POST['requirePrimary'] ?? '1') !== '0';
 
-    if (!isset($_FILES['plantImage'])) {
-        echo json_encode(['success' => false, 'message' => 'File tidak ditemukan']);
-        exit;
+    if ($requirePrimary && !$primaryProvided) {
+        taqi_json_response([
+            'success' => false,
+            'message' => 'Gambar utama tanaman wajib diunggah.'
+        ], 400);
     }
 
-    $file = $_FILES['plantImage'];
-    $fileName = 'plant_' . uniqid() . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
-    $fullPath = $folder . $fileName;
-
-    if (move_uploaded_file($file['tmp_name'], $uploadDir . $fileName)) {
-        // Balikin path ke JS agar JS yang simpan ke Firestore
-            $response['imageUrl'] = $fullPath;
-            $response['success'] = true;
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Gagal simpan file']);
+    foreach ($slotMap as $field => $responseKey) {
+        if (!isset($_FILES[$field])) {
+            continue;
+        }
+        $err = (int) ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($err === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+        $response[$responseKey] = taqi_handle_image_upload($_FILES[$field], 'img/tanaman/', 'plant', 5 * 1024 * 1024);
     }
-} catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+
+    $response['success'] = true;
+    taqi_json_response($response, 200);
+} catch (RuntimeException $e) {
+    taqi_json_response([
+        'success' => false,
+        'message' => $e->getMessage()
+    ], 400);
+} catch (Throwable $e) {
+    taqi_json_response([
+        'success' => false,
+        'message' => 'Terjadi kesalahan saat memproses upload gambar.'
+    ], 500);
 }
-
-if ($_FILES['plantImage2']) {
-    try {
-    $folder = 'img/tanaman/';
-    $uploadDir = __DIR__ . '/' . $folder;
-    if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-
-    if (!isset($_FILES['plantImage2'])) {
-        // echo json_encode(['success' => false, 'message' => 'File tidak ditemukan']);
-        exit;
-    }
-
-    $file = $_FILES['plantImage2'];
-    $fileName = 'plant_' . uniqid() . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
-    $fullPath = $folder . $fileName;
-
-    if (move_uploaded_file($file['tmp_name'], $uploadDir . $fileName)) {
-        // Balikin path ke JS agar JS yang simpan ke Firestore
-            $response['imageUrl2'] = $fullPath;
-            // $response['success'] = true;
-    } else {
-        // echo json_encode(['success' => false, 'message' => 'Gagal simpan file']);
-    }
-    } catch (Exception $e) {
-        // echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-    }
-}
-if ($_FILES['plantImage3']) {
-   try {
-    $folder = 'img/tanaman/';
-    $uploadDir = __DIR__ . '/' . $folder;
-    if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-
-    if (!isset($_FILES['plantImage3'])) {
-        // echo json_encode(['success' => false, 'message' => 'File tidak ditemukan']);
-        exit;
-    }
-    $file = $_FILES['plantImage3'];
-    $fileName = 'plant_' . uniqid() . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
-    $fullPath = $folder . $fileName;
-
-    if (move_uploaded_file($file['tmp_name'], $uploadDir . $fileName)) {
-        // Balikin path ke JS agar JS yang simpan ke Firestore
-            $response['imageUrl3'] = $fullPath;
-            // $response['success'] = true;
-    } else {
-        // echo json_encode(['success' => false, 'message' => 'Gagal simpan file']);
-    }
-    } catch (Exception $e) {
-        // echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-    }
-}
-if ($_FILES['plantImage4']) {
-    try {
-    $folder = 'img/tanaman/';
-    $uploadDir = __DIR__ . '/' . $folder;
-    if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-
-    if (!isset($_FILES['plantImage4'])) {
-        // echo json_encode(['success' => false, 'message' => 'File tidak ditemukan']);
-        exit;
-    }
-
-    $file = $_FILES['plantImage4'];
-    $fileName = 'plant_' . uniqid() . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
-    $fullPath = $folder . $fileName;
-
-    if (move_uploaded_file($file['tmp_name'], $uploadDir . $fileName)) {
-        // Balikin path ke JS agar JS yang simpan ke Firestore
-            $response['imageUrl4'] = $fullPath;
-            // $response['success'] = true;
-    } else {
-        // echo json_encode(['success' => false, 'message' => 'Gagal simpan file']);
-    }
-    } catch (Exception $e) {
-        // echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-    }
-}
-if ($_FILES['plantImage5']) {
-    try {
-    $folder = 'img/tanaman/';
-    $uploadDir = __DIR__ . '/' . $folder;
-    if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-
-    if (!isset($_FILES['plantImage5'])) {
-        // echo json_encode(['success' => false, 'message' => 'File tidak ditemukan']);
-        exit;
-    }
-
-    $file = $_FILES['plantImage5'];
-    $fileName = 'plant_' . uniqid() . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
-    $fullPath = $folder . $fileName;
-
-    if (move_uploaded_file($file['tmp_name'], $uploadDir . $fileName)) {
-        // Balikin path ke JS agar JS yang simpan ke Firestore
-            $response['imageUrl5'] = $fullPath;
-            // $response['success'] = true;
-    } else {
-        // echo json_encode(['success' => false, 'message' => 'Gagal simpan file']);
-    }
-} catch (Exception $e) {
-    // echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-}
-}
-
-echo json_encode($response);

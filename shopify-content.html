@@ -1,0 +1,801 @@
+<!-- Shopify Store Management Section -->
+<section id="shopifyAdminRoot" class="py-4 space-y-6">
+    <!-- Top Banner & Quick Action -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900 brand-font">Shopify Store Manager</h2>
+            <p class="text-sm text-gray-500 mt-0.5">Kelola produk, harga, stok, dan pantau pesanan toko Shopify Anda secara langsung.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a id="openShopifyAdminLink" href="https://admin.shopify.com" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 text-sm font-medium hover:bg-gray-50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d4a3e]">
+                <svg class="w-4 h-4 text-[#2d4a3e]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                </svg>
+                <span>Buka Shopify Admin</span>
+            </a>
+            <button type="button" id="addShopifyProductBtn"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2d4a3e] text-white text-sm font-medium shadow-sm hover:bg-[#4f7962] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d4a3e]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                </svg>
+                <span>Tambah Produk</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Compact 3-Column Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Produk Halaman Ini</p>
+                <p id="shopifyStatProducts" class="text-2xl font-bold text-gray-900 mt-1">-</p>
+            </div>
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#2d4a3e] flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Total Stok (Halaman Ini)</p>
+                <p id="shopifyStatStock" class="text-2xl font-bold text-gray-900 mt-1">-</p>
+            </div>
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#2d4a3e] flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Orders Dimuat</p>
+                <p id="shopifyStatOrders" class="text-2xl font-bold text-gray-900 mt-1">-</p>
+            </div>
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#2d4a3e] flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Switcher -->
+    <div class="border-b border-gray-200 flex items-center gap-6">
+        <button type="button" id="tabBtnProducts"
+            class="py-3 text-sm font-semibold border-b-2 border-[#2d4a3e] text-[#2d4a3e] transition-colors">
+            Produk Shopify
+        </button>
+        <button type="button" id="tabBtnOrders"
+            class="py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition-colors">
+            Pesanan (Orders)
+        </button>
+    </div>
+
+    <!-- PRODUCTS PANEL -->
+    <div id="panelProducts" class="space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="shopifyProductSearch" placeholder="Cari produk Shopify..."
+                        class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] focus:border-transparent outline-none">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                </div>
+                <select id="shopifyStatusFilter"
+                    class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    <option value="ALL">Semua Status</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="DRAFT">Draft</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-auto">
+                <button type="button" id="refreshShopifyProductsBtn" title="Refresh Data"
+                    class="p-2 bg-white border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                </button>
+
+                <!-- Export Shopify Products -->
+                <div class="relative" id="exportShopifyProductContainer">
+                    <button type="button" id="exportShopifyProductBtn" aria-haspopup="true" aria-expanded="false"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#2d4a3e] text-white text-sm font-medium rounded-lg shadow-sm hover:bg-[#4f7962] transition-all duration-200 disabled:opacity-60">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                        <span>Export Data</span>
+                    </button>
+                    <div id="exportShopifyProductMenu" role="menu"
+                        class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 z-30">
+                        <div class="px-3.5 py-2 border-b border-gray-100">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Format Unduhan</p>
+                            <p id="exportShopifyProductCountLabel" class="text-xs text-gray-600 mt-0.5">0 produk</p>
+                        </div>
+                        <button type="button" id="exportShopifyProductCsv" role="menuitem"
+                            class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-emerald-50 hover:text-[#2d4a3e]">Export CSV (Excel)</button>
+                        <button type="button" id="exportShopifyProductJson" role="menuitem"
+                            class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-emerald-50 hover:text-[#2d4a3e]">Export JSON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                        <tr>
+                            <th class="py-3 px-4">Produk</th>
+                            <th class="py-3 px-4">Kategori / Tipe</th>
+                            <th class="py-3 px-4">Harga</th>
+                            <th class="py-3 px-4">Stok</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shopifyProductsBody" class="divide-y divide-gray-100 text-xs sm:text-sm">
+                        <tr>
+                            <td colspan="6" class="py-12 text-center text-gray-500">Memuat produk Shopify...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between text-sm text-gray-600">
+            <span id="shopifyProductPageInfo">Halaman 1</span>
+            <div class="flex gap-2">
+                <button type="button" id="shopifyProdPrev" disabled
+                    class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                <button type="button" id="shopifyProdNext" disabled
+                    class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDERS PANEL -->
+    <div id="panelOrders" class="space-y-4 hidden">
+        <div class="flex justify-between items-center gap-3">
+            <button type="button" id="refreshShopifyOrdersBtn"
+                class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                <span>Refresh Orders</span>
+            </button>
+
+            <div class="relative" id="exportShopifyOrderContainer">
+                <button type="button" id="exportShopifyOrderBtn" aria-haspopup="true" aria-expanded="false"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#2d4a3e] text-white text-sm font-medium rounded-lg shadow-sm hover:bg-[#4f7962] transition disabled:opacity-60">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                    <span>Export Orders</span>
+                </button>
+                <div id="exportShopifyOrderMenu" role="menu"
+                    class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 z-30">
+                    <div class="px-3.5 py-2 border-b border-gray-100">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Format Unduhan</p>
+                        <p id="exportShopifyOrderCountLabel" class="text-xs text-gray-600 mt-0.5">0 order</p>
+                    </div>
+                    <button type="button" id="exportShopifyOrderCsv" role="menuitem"
+                        class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-emerald-50 hover:text-[#2d4a3e]">Export CSV (Excel)</button>
+                    <button type="button" id="exportShopifyOrderJson" role="menuitem"
+                        class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-emerald-50 hover:text-[#2d4a3e]">Export JSON</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                        <tr>
+                            <th class="py-3 px-4">Order</th>
+                            <th class="py-3 px-4">Tanggal</th>
+                            <th class="py-3 px-4">Item</th>
+                            <th class="py-3 px-4">Pembayaran</th>
+                            <th class="py-3 px-4">Pengiriman</th>
+                            <th class="py-3 px-4 text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shopifyOrdersBody" class="divide-y divide-gray-100 text-xs sm:text-sm">
+                        <tr>
+                            <td colspan="6" class="py-12 text-center text-gray-500">Klik Refresh untuk memuat pesanan Shopify.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between text-sm text-gray-600">
+            <span id="shopifyOrderPageInfo">Halaman 1</span>
+            <div class="flex gap-2">
+                <button type="button" id="shopifyOrdPrev" disabled
+                    class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                <button type="button" id="shopifyOrdNext" disabled
+                    class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Add / Edit Shopify Product Modal -->
+<div id="shopifyProductModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl my-8 overflow-hidden">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+            <h3 id="shopifyModalTitle" class="text-lg font-bold text-[#2d4a3e] brand-font">Tambah Produk Shopify</h3>
+            <button type="button" id="closeShopifyModalBtn" class="text-gray-400 hover:text-gray-700 p-1 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <form id="shopifyProductForm" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+            <input type="hidden" id="spId">
+            <input type="hidden" id="spVariantId">
+            <input type="hidden" id="spInventoryItemId">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label for="spTitle" class="block text-sm font-medium text-gray-700 mb-1">Nama Produk *</label>
+                    <input type="text" id="spTitle" required
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="spType" class="block text-sm font-medium text-gray-700 mb-1">Kategori / Product Type</label>
+                    <input type="text" id="spType" placeholder="Contoh: Monstera"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="spStatus" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select id="spStatus" class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                        <option value="ACTIVE">Active (Tampil di Toko)</option>
+                        <option value="DRAFT">Draft (Disembunyikan)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="spPrice" class="block text-sm font-medium text-gray-700 mb-1">Harga *</label>
+                    <input type="number" id="spPrice" step="0.01" min="0" required
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="spStock" class="block text-sm font-medium text-gray-700 mb-1">Stok Tersedia</label>
+                    <input type="number" id="spStock" min="0" value="1"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="spSku" class="block text-sm font-medium text-gray-700 mb-1">SKU (Opsional)</label>
+                    <input type="text" id="spSku"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="spVendor" class="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
+                    <input type="text" id="spVendor" value="Taqi Garden"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="spTags" class="block text-sm font-medium text-gray-700 mb-1">Tags (pisahkan dengan koma)</label>
+                    <input type="text" id="spTags" placeholder="indoor, rare, monstera"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="spImageFile" class="block text-sm font-medium text-gray-700 mb-1">Unggah Gambar Baru (Opsional, maks. 5MB)</label>
+                    <input type="file" id="spImageFile" accept="image/jpeg,image/png,image/gif,image/webp"
+                        class="block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#2d4a3e] file:text-white hover:file:bg-[#4f7962]">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="spDescription" class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Produk</label>
+                    <textarea id="spDescription" rows="3"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none"></textarea>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-gray-100 flex justify-end gap-2.5">
+                <button type="button" id="cancelShopifyModalBtn"
+                    class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50">Batal</button>
+                <button type="submit" id="saveShopifyProductBtn"
+                    class="px-5 py-2 rounded-lg bg-[#2d4a3e] text-white text-sm font-semibold hover:bg-[#4f7962] transition disabled:opacity-60">
+                    Simpan ke Shopify
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Custom Delete Confirm Modal -->
+<div id="shopifyConfirmModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60] hidden">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+        <h3 class="text-lg font-bold text-gray-900">Hapus Produk Shopify?</h3>
+        <p id="shopifyConfirmText" class="text-sm text-gray-600">Produk ini akan dihapus permanen dari toko Shopify Anda.</p>
+        <div class="flex justify-end gap-2.5 pt-2">
+            <button type="button" id="cancelDeleteShopifyBtn"
+                class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">Batal</button>
+            <button type="button" id="confirmDeleteShopifyBtn"
+                class="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-60">Hapus</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var prodState = {
+        items: [],
+        search: '',
+        status: 'ALL',
+        pageNumber: 1,
+        pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null }
+    };
+
+    var ordState = {
+        items: [],
+        loadedOnce: false,
+        pageNumber: 1,
+        pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null }
+    };
+
+    var pendingDeleteId = null;
+
+    function esc(str) {
+        return window.TaqiEscapeHtml ? window.TaqiEscapeHtml(str) : String(str || '');
+    }
+
+    function toast(msg, type) {
+        if (window.TaqiExport && window.TaqiExport.showToast) {
+            window.TaqiExport.showToast(msg, type);
+        }
+    }
+
+    async function callShopifyAdmin(payload, isFormData) {
+        var authHeaders = window.TaqiAuth ? await window.TaqiAuth.getAuthHeaders() : {};
+        var headers = Object.assign({}, authHeaders);
+        var body;
+
+        if (isFormData) {
+            body = payload;
+        } else {
+            headers['Content-Type'] = 'application/json';
+            body = JSON.stringify(payload);
+        }
+
+        var response = await fetch('api/shopify_admin.php', {
+            method: 'POST',
+            headers: headers,
+            body: body
+        });
+        var data = await response.json();
+        if (!response.ok || !data.success) {
+            var err = new Error(data.message || 'Request Shopify Admin gagal.');
+            err.code = data.code || '';
+            throw err;
+        }
+        return data;
+    }
+
+    function renderProductsTable() {
+        var tbody = document.getElementById('shopifyProductsBody');
+        var statProd = document.getElementById('shopifyStatProducts');
+        var statStock = document.getElementById('shopifyStatStock');
+        var pageLabel = document.getElementById('shopifyProductPageInfo');
+        var prevBtn = document.getElementById('shopifyProdPrev');
+        var nextBtn = document.getElementById('shopifyProdNext');
+
+        if (!tbody) return;
+
+        var totalStock = prodState.items.reduce(function (sum, item) {
+            return sum + (Number(item.totalInventory) || 0);
+        }, 0);
+
+        if (statProd) statProd.textContent = String(prodState.items.length);
+        if (statStock) statStock.textContent = String(totalStock);
+        if (pageLabel) pageLabel.textContent = 'Halaman ' + prodState.pageNumber;
+        if (prevBtn) prevBtn.disabled = !prodState.pageInfo.hasPreviousPage || prodState.pageNumber <= 1;
+        if (nextBtn) nextBtn.disabled = !prodState.pageInfo.hasNextPage;
+
+        if (prodState.items.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="py-12 text-center text-gray-500">Belum ada produk ditemukan di Shopify.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = prodState.items.map(function (item) {
+            var badgeClass = item.status === 'ACTIVE'
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-amber-50 text-amber-700';
+            var imgSrc = item.imageUrl || 'img/placeholder.jpg';
+            var stockColor = item.totalInventory > 0 ? 'text-gray-800' : 'text-red-600 font-semibold';
+
+            return [
+                '<tr class="hover:bg-gray-50/70 transition-colors">',
+                '  <td class="py-3 px-4">',
+                '    <div class="flex items-center gap-3">',
+                '      <img src="' + esc(imgSrc) + '" alt="' + esc(item.title) + '" class="w-11 h-11 rounded-lg object-cover bg-gray-100 flex-shrink-0" onerror="this.onerror=null;this.src=\'img/placeholder.jpg\'">',
+                '      <div>',
+                '        <p class="font-semibold text-gray-900 leading-snug">' + esc(item.title) + '</p>',
+                item.sku ? '        <p class="text-[11px] text-gray-400">SKU: ' + esc(item.sku) + '</p>' : '',
+                '      </div>',
+                '    </div>',
+                '  </td>',
+                '  <td class="py-3 px-4 text-gray-600">' + esc(item.productType || '-') + '</td>',
+                '  <td class="py-3 px-4 font-semibold text-[#2d4a3e]">$' + esc(item.price) + '</td>',
+                '  <td class="py-3 px-4 ' + stockColor + '">' + esc(item.totalInventory) + '</td>',
+                '  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + badgeClass + '">' + esc(item.status) + '</span></td>',
+                '  <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">',
+                '    <button type="button" data-sp-action="edit" data-id="' + esc(item.id) + '" class="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-md transition">Edit</button>',
+                '    <button type="button" data-sp-action="delete" data-id="' + esc(item.id) + '" class="px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-md transition">Hapus</button>',
+                '  </td>',
+                '</tr>'
+            ].join('\n');
+        }).join('\n');
+    }
+
+    function renderOrdersTable() {
+        var tbody = document.getElementById('shopifyOrdersBody');
+        var statOrders = document.getElementById('shopifyStatOrders');
+        var pageLabel = document.getElementById('shopifyOrderPageInfo');
+        var prevBtn = document.getElementById('shopifyOrdPrev');
+        var nextBtn = document.getElementById('shopifyOrdNext');
+
+        if (!tbody) return;
+        if (statOrders) statOrders.textContent = String(ordState.items.length);
+        if (pageLabel) pageLabel.textContent = 'Halaman ' + ordState.pageNumber;
+        if (prevBtn) prevBtn.disabled = !ordState.pageInfo.hasPreviousPage || ordState.pageNumber <= 1;
+        if (nextBtn) nextBtn.disabled = !ordState.pageInfo.hasNextPage;
+
+        if (ordState.items.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="py-12 text-center text-gray-500">Belum ada pesanan masuk di Shopify.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = ordState.items.map(function (ord) {
+            var dateFmt = window.TaqiExport ? window.TaqiExport.formatTimestamp(ord.createdAt) : ord.createdAt;
+            return [
+                '<tr class="hover:bg-gray-50/70 transition-colors">',
+                '  <td class="py-3 px-4 font-semibold text-gray-900">' + esc(ord.name) + '</td>',
+                '  <td class="py-3 px-4 text-gray-600">' + esc(dateFmt) + '</td>',
+                '  <td class="py-3 px-4 text-gray-700">' + esc(ord.itemsSummary || '-') + '</td>',
+                '  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">' + esc(ord.financialStatus) + '</span></td>',
+                '  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-[#2d4a3e]">' + esc(ord.fulfillmentStatus) + '</span></td>',
+                '  <td class="py-3 px-4 text-right font-semibold text-[#2d4a3e]">' + esc(ord.currencyCode + ' ' + ord.totalAmount) + '</td>',
+                '</tr>'
+            ].join('\n');
+        }).join('\n');
+    }
+
+    async function loadShopifyProducts(direction) {
+        var tbody = document.getElementById('shopifyProductsBody');
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-gray-500">Memuat produk Shopify...</td></tr>';
+        }
+        try {
+            var payload = {
+                action: 'list_products',
+                search: prodState.search,
+                status: prodState.status
+            };
+            if (direction === 'next' && prodState.pageInfo.endCursor) {
+                payload.first = 12;
+                payload.after = prodState.pageInfo.endCursor;
+            } else if (direction === 'prev' && prodState.pageInfo.startCursor) {
+                payload.last = 12;
+                payload.before = prodState.pageInfo.startCursor;
+            } else {
+                payload.first = 12;
+            }
+
+            var res = await callShopifyAdmin(payload, false);
+            prodState.items = res.items || [];
+            prodState.pageInfo = res.pageInfo || {};
+            renderProductsTable();
+        } catch (err) {
+            console.error('Shopify admin products error:', err);
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-red-600">' + esc(err.message) + '</td></tr>';
+            }
+        }
+    }
+
+    async function loadShopifyOrders(direction) {
+        var tbody = document.getElementById('shopifyOrdersBody');
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-gray-500">Memuat pesanan Shopify...</td></tr>';
+        }
+        try {
+            var payload = { action: 'list_orders' };
+            if (direction === 'next' && ordState.pageInfo.endCursor) {
+                payload.first = 15;
+                payload.after = ordState.pageInfo.endCursor;
+            } else if (direction === 'prev' && ordState.pageInfo.startCursor) {
+                payload.last = 15;
+                payload.before = ordState.pageInfo.startCursor;
+            } else {
+                payload.first = 15;
+            }
+
+            var res = await callShopifyAdmin(payload, false);
+            ordState.items = res.items || [];
+            ordState.pageInfo = res.pageInfo || {};
+            ordState.loadedOnce = true;
+            renderOrdersTable();
+        } catch (err) {
+            console.error('Shopify admin orders error:', err);
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-red-600">' + esc(err.message) + '</td></tr>';
+            }
+        }
+    }
+
+    function openProductModal(item) {
+        var modal = document.getElementById('shopifyProductModal');
+        var form = document.getElementById('shopifyProductForm');
+        var titleEl = document.getElementById('shopifyModalTitle');
+        if (!modal || !form) return;
+
+        form.reset();
+        document.getElementById('spId').value = item ? item.id : '';
+        document.getElementById('spVariantId').value = item ? (item.variantId || '') : '';
+        document.getElementById('spInventoryItemId').value = item ? (item.inventoryItemId || '') : '';
+        document.getElementById('spTitle').value = item ? (item.title || '') : '';
+        document.getElementById('spType').value = item ? (item.productType || '') : '';
+        document.getElementById('spStatus').value = item ? (item.status || 'ACTIVE') : 'ACTIVE';
+        document.getElementById('spPrice').value = item ? (item.price || '0') : '';
+        document.getElementById('spStock').value = item ? String(item.inventoryQuantity || 0) : '1';
+        document.getElementById('spSku').value = item ? (item.sku || '') : '';
+        document.getElementById('spVendor').value = item ? (item.vendor || 'Taqi Garden') : 'Taqi Garden';
+        document.getElementById('spTags').value = item && Array.isArray(item.tags) ? item.tags.join(', ') : '';
+
+        var tmp = document.createElement('div');
+        tmp.innerHTML = item ? (item.descriptionHtml || '') : '';
+        document.getElementById('spDescription').value = tmp.textContent || '';
+
+        if (titleEl) {
+            titleEl.textContent = item ? 'Edit Produk Shopify' : 'Tambah Produk Shopify';
+        }
+        modal.classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+        var modal = document.getElementById('shopifyProductModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function openConfirmDelete(item) {
+        pendingDeleteId = item.id;
+        var textEl = document.getElementById('shopifyConfirmText');
+        if (textEl) {
+            textEl.textContent = 'Produk "' + item.title + '" akan dihapus permanen dari toko Shopify Anda.';
+        }
+        document.getElementById('shopifyConfirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmDelete() {
+        pendingDeleteId = null;
+        document.getElementById('shopifyConfirmModal').classList.add('hidden');
+    }
+
+    function initShopifyPage() {
+        var root = document.getElementById('shopifyAdminRoot');
+        if (!root || root.dataset.initialized === 'true') return;
+        root.dataset.initialized = 'true';
+
+        // Load store status for shortcut link
+        callShopifyAdmin({ action: 'status' }, false).then(function (res) {
+            var link = document.getElementById('openShopifyAdminLink');
+            if (link && res.storeDomain) {
+                var slug = res.storeDomain.replace('.myshopify.com', '');
+                link.href = 'https://admin.shopify.com/store/' + encodeURIComponent(slug);
+            }
+        }).catch(function () {});
+
+        // Tab Switching
+        var tabBtnProducts = document.getElementById('tabBtnProducts');
+        var tabBtnOrders = document.getElementById('tabBtnOrders');
+        var panelProducts = document.getElementById('panelProducts');
+        var panelOrders = document.getElementById('panelOrders');
+
+        tabBtnProducts.addEventListener('click', function () {
+            panelProducts.classList.remove('hidden');
+            panelOrders.classList.add('hidden');
+            tabBtnProducts.className = 'py-3 text-sm font-semibold border-b-2 border-[#2d4a3e] text-[#2d4a3e] transition-colors';
+            tabBtnOrders.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition-colors';
+        });
+
+        tabBtnOrders.addEventListener('click', function () {
+            panelOrders.classList.remove('hidden');
+            panelProducts.classList.add('hidden');
+            tabBtnOrders.className = 'py-3 text-sm font-semibold border-b-2 border-[#2d4a3e] text-[#2d4a3e] transition-colors';
+            tabBtnProducts.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition-colors';
+            if (!ordState.loadedOnce) {
+                loadShopifyOrders();
+            }
+        });
+
+        // Search & Filter
+        var searchTimer;
+        document.getElementById('shopifyProductSearch').addEventListener('input', function (e) {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () {
+                prodState.search = e.target.value.trim();
+                prodState.pageNumber = 1;
+                prodState.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
+                loadShopifyProducts();
+            }, 350);
+        });
+
+        document.getElementById('shopifyStatusFilter').addEventListener('change', function (e) {
+            prodState.status = e.target.value;
+            prodState.pageNumber = 1;
+            prodState.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
+            loadShopifyProducts();
+        });
+
+        document.getElementById('refreshShopifyProductsBtn').addEventListener('click', function () {
+            prodState.pageNumber = 1;
+            loadShopifyProducts();
+        });
+
+        document.getElementById('refreshShopifyOrdersBtn').addEventListener('click', function () {
+            ordState.pageNumber = 1;
+            loadShopifyOrders();
+        });
+
+        // Pagination
+        document.getElementById('shopifyProdPrev').addEventListener('click', function () {
+            if (prodState.pageInfo.hasPreviousPage && prodState.pageNumber > 1) {
+                prodState.pageNumber -= 1;
+                loadShopifyProducts('prev');
+            }
+        });
+        document.getElementById('shopifyProdNext').addEventListener('click', function () {
+            if (prodState.pageInfo.hasNextPage) {
+                prodState.pageNumber += 1;
+                loadShopifyProducts('next');
+            }
+        });
+        document.getElementById('shopifyOrdPrev').addEventListener('click', function () {
+            if (ordState.pageInfo.hasPreviousPage && ordState.pageNumber > 1) {
+                ordState.pageNumber -= 1;
+                loadShopifyOrders('prev');
+            }
+        });
+        document.getElementById('shopifyOrdNext').addEventListener('click', function () {
+            if (ordState.pageInfo.hasNextPage) {
+                ordState.pageNumber += 1;
+                loadShopifyOrders('next');
+            }
+        });
+
+        // Table Delegation (Edit & Delete)
+        document.getElementById('shopifyProductsBody').addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-sp-action]');
+            if (!btn) return;
+            var action = btn.getAttribute('data-sp-action');
+            var id = btn.getAttribute('data-id');
+            var item = prodState.items.find(function (p) { return p.id === id; });
+            if (!item) return;
+
+            if (action === 'edit') openProductModal(item);
+            else if (action === 'delete') openConfirmDelete(item);
+        });
+
+        // Modals & Form Submit
+        document.getElementById('addShopifyProductBtn').addEventListener('click', function () {
+            openProductModal(null);
+        });
+        document.getElementById('closeShopifyModalBtn').addEventListener('click', closeProductModal);
+        document.getElementById('cancelShopifyModalBtn').addEventListener('click', closeProductModal);
+        document.getElementById('cancelDeleteShopifyBtn').addEventListener('click', closeConfirmDelete);
+
+        document.getElementById('confirmDeleteShopifyBtn').addEventListener('click', async function () {
+            if (!pendingDeleteId) return;
+            var btn = this;
+            btn.disabled = true;
+            try {
+                await callShopifyAdmin({ action: 'delete_product', id: pendingDeleteId }, false);
+                toast('Produk Shopify berhasil dihapus.', 'success');
+                closeConfirmDelete();
+                loadShopifyProducts();
+            } catch (err) {
+                toast(err.message || 'Gagal menghapus produk.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('shopifyProductForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var btn = document.getElementById('saveShopifyProductBtn');
+            var originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                var fd = new FormData();
+                fd.append('action', 'save_product');
+                fd.append('id', document.getElementById('spId').value);
+                fd.append('variantId', document.getElementById('spVariantId').value);
+                fd.append('inventoryItemId', document.getElementById('spInventoryItemId').value);
+                fd.append('title', document.getElementById('spTitle').value.trim());
+                fd.append('productType', document.getElementById('spType').value.trim());
+                fd.append('status', document.getElementById('spStatus').value);
+                fd.append('price', document.getElementById('spPrice').value);
+                fd.append('stock', document.getElementById('spStock').value);
+                fd.append('sku', document.getElementById('spSku').value.trim());
+                fd.append('vendor', document.getElementById('spVendor').value.trim());
+                fd.append('tags', document.getElementById('spTags').value.trim());
+
+                var rawDesc = document.getElementById('spDescription').value.trim();
+                var escapedDesc = esc(rawDesc).replace(/\n/g, '<br>');
+                fd.append('descriptionHtml', escapedDesc ? '<p>' + escapedDesc + '</p>' : '');
+
+                var fileInput = document.getElementById('spImageFile');
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                    fd.append('productImage', fileInput.files[0]);
+                }
+
+                await callShopifyAdmin(fd, true);
+                toast('Produk Shopify berhasil disimpan.', 'success');
+                closeProductModal();
+                loadShopifyProducts();
+            } catch (err) {
+                toast(err.message || 'Gagal menyimpan produk Shopify.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        });
+
+        // Export Products & Orders via window.TaqiExport
+        if (window.TaqiExport) {
+            var fmt = window.TaqiExport.formatTimestamp;
+            window.TaqiExport.bindExportMenu({
+                buttonId: 'exportShopifyProductBtn',
+                menuId: 'exportShopifyProductMenu',
+                containerId: 'exportShopifyProductContainer',
+                countLabelId: 'exportShopifyProductCountLabel',
+                csvOptionId: 'exportShopifyProductCsv',
+                jsonOptionId: 'exportShopifyProductJson',
+                filenamePrefix: 'taqi-shopify-products',
+                entityLabel: 'produk Shopify',
+                getData: function () {
+                    return {
+                        rows: prodState.items,
+                        isFiltered: Boolean(prodState.search || prodState.status !== 'ALL')
+                    };
+                },
+                csvColumns: [
+                    { header: 'No', value: function (_p, i) { return i + 1; } },
+                    { header: 'Shopify ID', value: function (p) { return p.id || ''; } },
+                    { header: 'Handle', value: function (p) { return p.handle || ''; } },
+                    { header: 'Nama Produk', value: function (p) { return p.title || ''; } },
+                    { header: 'Kategori', value: function (p) { return p.productType || ''; } },
+                    { header: 'Vendor', value: function (p) { return p.vendor || ''; } },
+                    { header: 'Harga', value: function (p) { return p.price || '0.00'; } },
+                    { header: 'SKU', value: function (p) { return p.sku || ''; } },
+                    { header: 'Stok', value: function (p) { return p.totalInventory; } },
+                    { header: 'Status', value: function (p) { return p.status || ''; } },
+                    { header: 'Tags', value: function (p) { return Array.isArray(p.tags) ? p.tags.join(', ') : ''; } },
+                    { header: 'URL Gambar', value: function (p) { return p.imageUrl || ''; } },
+                    { header: 'Diperbarui Pada', value: function (p) { return fmt(p.updatedAt); } }
+                ]
+            });
+
+            window.TaqiExport.bindExportMenu({
+                buttonId: 'exportShopifyOrderBtn',
+                menuId: 'exportShopifyOrderMenu',
+                containerId: 'exportShopifyOrderContainer',
+                countLabelId: 'exportShopifyOrderCountLabel',
+                csvOptionId: 'exportShopifyOrderCsv',
+                jsonOptionId: 'exportShopifyOrderJson',
+                filenamePrefix: 'taqi-shopify-orders',
+                entityLabel: 'order Shopify',
+                getData: function () {
+                    return { rows: ordState.items, isFiltered: false };
+                },
+                csvColumns: [
+                    { header: 'No', value: function (_o, i) { return i + 1; } },
+                    { header: 'Order', value: function (o) { return o.name || ''; } },
+                    { header: 'Tanggal', value: function (o) { return fmt(o.createdAt); } },
+                    { header: 'Item', value: function (o) { return o.itemsSummary || ''; } },
+                    { header: 'Status Bayar', value: function (o) { return o.financialStatus || ''; } },
+                    { header: 'Fulfillment', value: function (o) { return o.fulfillmentStatus || ''; } },
+                    { header: 'Mata Uang', value: function (o) { return o.currencyCode || ''; } },
+                    { header: 'Total', value: function (o) { return o.totalAmount || '0'; } }
+                ]
+            });
+        }
+
+        // Initial load
+        loadShopifyProducts();
+    }
+
+    window.initializeCollectionPage = initShopifyPage;
+})();
+</script>

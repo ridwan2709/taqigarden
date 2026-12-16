@@ -2,3 +2,7 @@
 ZettBOT.md
 prd.md
 revisi.md
+
+# File rahasia server (JANGAN PERNAH di-commit)
+config/secrets.php
+config/shopify_token_cache.json

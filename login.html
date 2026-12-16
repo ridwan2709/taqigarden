@@ -49,22 +49,13 @@
         <div id="errorMessage" class="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg hidden"></div>
     </div>
 
+    <script src="js/firebase-config.js"></script>
     <script type="module">
         import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        
-        // Firebase configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyA51F2pPZUWmdOaYqsihD78LTrvnXDqXn4",
-            authDomain: "taqi-4a756.firebaseapp.com",
-            projectId: "taqi-4a756",
-            storageBucket: "taqi-4a756.firebasestorage.app",
-            messagingSenderId: "836265831490",
-            appId: "1:836265831490:web:38277600db742f145451db"
-        };
 
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
+        // Initialize Firebase using shared public configuration
+        const app = initializeApp(window.TaqiFirebaseConfig);
         const auth = getAuth(app);
 
         // Handle login form submission
