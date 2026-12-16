@@ -77,7 +77,16 @@
         </div>
 
         <!-- Right Navigation -->
-        <div class="flex items-center space-x-6">
+        <div class="flex items-center space-x-4 md:space-x-6">
+            <!-- Cart Button (Mobile & Desktop) -->
+            <button type="button" id="cartToggleBtn" aria-label="Open shopping cart"
+                class="relative p-1.5 text-gray-700 hover:text-[#2d4a3e] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d4a3e] rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/>
+                </svg>
+                <span id="cartBadge" class="absolute -top-1.5 -right-1.5 bg-[#2d4a3e] text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">0</span>
+            </button>
+
             <!-- Mobile menu button -->
             <button class="md:hidden text-gray-600 hover:text-gray-900 focus:outline-none" aria-label="Open menu">
                 <i class="fas fa-bars text-xl"></i>
@@ -85,13 +94,9 @@
             
             <!-- Desktop Icons -->
             <div class="hidden md:flex items-center space-x-6">
-                <a href="#" class="text-gray-600 hover:text-gray-900">
+                <a href="login.html" class="text-gray-600 hover:text-gray-900" title="Admin Login">
                     <i class="far fa-user"></i>
                 </a>
-                <!-- <a href="#" class="text-gray-600 hover:text-gray-900 relative">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span class="absolute -top-2 -right-2 bg-green-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
-                </a> -->
             </div>
         </div>
     </nav>

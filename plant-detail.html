@@ -94,39 +94,68 @@
                     
                     <!-- Plant Info -->
                     <div class="p-8 md:w-1/2">
-                        <span id="plantCategory" class="inline-block px-3 py-1 text-xs font-semibold text-white bg-[#4f7962] rounded-full mb-4">
-                            Category
-                        </span>
-                        <h1 id="plantName" class="text-3xl md:text-4xl font-bold mb-4">Plant Name</h1>
-                        <p id="plantPrice" class="text-2xl text-[#2d4a3e] font-bold mb-6">Loading price...</p>
+                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                            <span id="plantCategory" class="inline-block px-3 py-1 text-xs font-semibold text-white bg-[#4f7962] rounded-full">
+                                Category
+                            </span>
+                            <span id="plantStockBadge" class="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-800">
+                                In Stock
+                            </span>
+                        </div>
+                        <h1 id="plantName" class="text-3xl md:text-4xl font-bold mb-3">Plant Name</h1>
+                        <div class="flex items-baseline gap-3 mb-6">
+                            <p id="plantPrice" class="text-2xl text-[#2d4a3e] font-bold">Loading price...</p>
+                            <p id="plantComparePrice" class="text-base text-gray-400 line-through hidden"></p>
+                        </div>
                         
-                        <div class="mb-8">
-                            <h3 class="text-lg font-semibold mb-3">Description</h3>
-                            <p id="plantDescription" class="text-gray-600 mb-6">Loading description...</p>
-                            
-                            <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold mb-2">Description</h3>
+                            <div id="plantDescription" class="text-gray-600 text-sm leading-relaxed mb-6">Loading description...</div>
+
+                            <!-- Variant Selector (shown when product has multiple options/variants) -->
+                            <div id="variantSection" class="mb-5 hidden">
+                                <label for="variantSelect" class="block text-sm font-semibold text-gray-700 mb-2">Select Variant</label>
+                                <select id="variantSelect" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-white text-sm focus:ring-2 focus:ring-[#2d4a3e] focus:border-transparent outline-none"></select>
+                            </div>
+
+                            <!-- Product Metadata -->
+                            <div class="grid grid-cols-2 gap-4 p-4 bg-[#f9f7f2] rounded-xl mb-6">
                                 <div>
-                                    <p class="text-sm text-gray-500">Light</p>
-                                    <p id="plantLight" class="font-medium">-</p>
+                                    <p class="text-xs uppercase tracking-wider text-gray-500">Type</p>
+                                    <p id="plantMetaType" class="font-medium text-sm text-gray-800">-</p>
                                 </div>
                                 <div>
-                                    <p class="text-sm text-gray-500">Water</p>
-                                    <p id="plantWater" class="font-medium">-</p>
+                                    <p class="text-xs uppercase tracking-wider text-gray-500">Vendor</p>
+                                    <p id="plantMetaVendor" class="font-medium text-sm text-gray-800">-</p>
                                 </div>
-                                <div>
-                                    <p class="text-sm text-gray-500">Humidity</p>
-                                    <p id="plantHumidity" class="font-medium">-</p>
-                                </div>
-                                <div>
-                                    <p class="text-sm text-gray-500">Toxicity</p>
-                                    <p id="plantToxicity" class="font-medium">-</p>
+                                <div class="col-span-2" id="plantTagsWrapper">
+                                    <p class="text-xs uppercase tracking-wider text-gray-500 mb-1">Tags</p>
+                                    <div id="plantMetaTags" class="flex flex-wrap gap-1.5 text-xs"></div>
                                 </div>
                             </div>
                         </div>
-                        
-                        <button id="contactBtn" class="w-full bg-[#2d4a3e] text-white py-3 rounded-lg hover:bg-[#4f7962] transition font-semibold">
-                            <i class="fab fa-whatsapp mr-2"></i> Contact Us on WhatsApp
-                        </button>
+
+                        <!-- Quantity & Add to Cart + WhatsApp -->
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3">
+                                <div class="inline-flex items-center border border-gray-300 rounded-lg bg-white">
+                                    <button type="button" id="qtyMinus" class="px-3.5 py-2.5 text-gray-700 hover:bg-gray-100 rounded-l-lg font-semibold transition">-</button>
+                                    <input type="number" id="plantQty" value="1" min="1" max="99" class="w-12 text-center text-sm font-semibold focus:outline-none">
+                                    <button type="button" id="qtyPlus" class="px-3.5 py-2.5 text-gray-700 hover:bg-gray-100 rounded-r-lg font-semibold transition">+</button>
+                                </div>
+                                <button type="button" id="addToCartBtn" class="flex-1 bg-[#2d4a3e] text-white py-3 px-6 rounded-lg hover:bg-[#4f7962] transition font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/>
+                                    </svg>
+                                    <span>Add to Cart</span>
+                                </button>
+                            </div>
+
+                            <button type="button" id="contactBtn" class="w-full border-2 border-[#2d4a3e] text-[#2d4a3e] bg-white py-3 rounded-lg hover:bg-[#2d4a3e] hover:text-white transition font-semibold inline-flex items-center justify-center gap-2">
+                                <i class="fab fa-whatsapp text-lg"></i>
+                                <span>Contact Us on WhatsApp</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -172,272 +201,258 @@
         });
     </script>
 
-    <!-- Firebase SDK -->
-    <script type="module">
-        // Import Firebase modules
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-        import { 
-            getFirestore, 
-            doc, 
-            getDoc,
-            collection,
-            query,
-            where,
-            limit,
-            getDocs
-        } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-
-        // Firebase configuration (same as other pages)
-        const firebaseConfig = {
-            apiKey: "AIzaSyA51F2pPZUWmdOaYqsihD78LTrvnXDqXn4",
-            authDomain: "taqi-4a756.firebaseapp.com",
-            projectId: "taqi-4a756",
-            storageBucket: "taqi-4a756.firebasestorage.app",
-            messagingSenderId: "836265831490",
-            appId: "1:836265831490:web:38277600db742f145451db"
-        };
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-
-        // Get plant ID from URL
+    <!-- Shopify Storefront SDK & Cart -->
+    <script src="js/shopify-config.js"></script>
+    <script src="js/shopify-client.js"></script>
+    <script src="js/shopify-cart.js"></script>
+    <script>
         const urlParams = new URLSearchParams(window.location.search);
-        const plantId = urlParams.get('id');
+        const plantHandle = urlParams.get('handle') || urlParams.get('id');
 
-        // Format price to USD
-        function formatPrice(price) {
-            if (!price && price !== 0) return 'Price not available';
-            return new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency: 'USD',
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }).format(price);
+        let currentProduct = null;
+        let selectedVariant = null;
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        // Translation dictionary
-        const translations = {
-            // Categories
-            'indoor': 'Indoor Plant',
-            'outdoor': 'Outdoor Plant',
-            'langka': 'Rare Plant',
-            'sukulen': 'Succulent',
-            'hias': 'Ornamental Plant',
-            'monstera': 'Monstera',
-            'aglaonema': 'Aglaonema',
-            'philodendron': 'Philodendron',
-            
-            // Light conditions
-            'Rendah (teduh)': 'Low (shade)',
-            'Sedang (cahaya tidak langsung)': 'Medium (indirect light)',
-            'Tinggi (cahaya terang)': 'High (bright light)',
-            'Sinar matahari langsung': 'Direct sunlight',
-            
-            // Water needs
-            'Sedikit (biarkan kering di antara penyiraman)': 'Low (let dry between waterings)',
-            'Sedang (siram saat tanah kering)': 'Medium (water when dry)',
-            'Banyak (jaga tanah tetap lembap)': 'High (keep soil moist)',
-            'Sangat banyak (tanah selalu basah)': 'Very high (keep soil wet)',
-            
-            // Humidity
-            'Rendah (kering)': 'Low (dry)',
-            'Sedang (normal)': 'Medium (normal)',
-            'Tinggi (lembap)': 'High (humid)',
-            'Sangat tinggi (sangat lembap)': 'Very high (very humid)',
-            
-            // Toxicity
-            'Aman untuk hewan peliharaan': 'Pet safe',
-            'Beracun jika tertelan': 'Toxic if ingested',
-            'Beracun bagi kucing': 'Toxic to cats',
-            'Beracun bagi anjing': 'Toxic to dogs'
-        };
+        function updateVariantUI(variant) {
+            selectedVariant = variant;
+            const priceEl = document.getElementById('plantPrice');
+            const compareEl = document.getElementById('plantComparePrice');
+            const stockBadge = document.getElementById('plantStockBadge');
+            const addToCartBtn = document.getElementById('addToCartBtn');
+            const mainImg = document.getElementById('plantImage');
 
-        // Function to translate text
-        function translateText(text) {
-            if (!text) return '';
-            return translations[text] || text;
+            if (!variant || !window.ShopifyClient) return;
+
+            priceEl.textContent = window.ShopifyClient.formatMoney(variant.price.amount, variant.price.currencyCode);
+
+            if (variant.compareAtPrice && Number(variant.compareAtPrice.amount) > Number(variant.price.amount)) {
+                compareEl.textContent = window.ShopifyClient.formatMoney(variant.compareAtPrice.amount, variant.compareAtPrice.currencyCode);
+                compareEl.classList.remove('hidden');
+            } else {
+                compareEl.classList.add('hidden');
+            }
+
+            if (variant.availableForSale) {
+                stockBadge.textContent = 'In Stock';
+                stockBadge.className = 'inline-block px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-800';
+                addToCartBtn.disabled = false;
+                addToCartBtn.querySelector('span').textContent = 'Add to Cart';
+            } else {
+                stockBadge.textContent = 'Sold Out';
+                stockBadge.className = 'inline-block px-3 py-1 text-xs font-semibold rounded-full bg-red-50 text-red-700';
+                addToCartBtn.disabled = true;
+                addToCartBtn.querySelector('span').textContent = 'Sold Out';
+            }
+
+            if (variant.image && variant.image.url && mainImg) {
+                mainImg.src = variant.image.url;
+            }
         }
 
-        // Format category name with translation
-        function formatCategory(category) {
-            if (!category) return 'Plant';
-            return translateText(category);
-        }
-
-        // Load plant details
         async function loadPlantDetails() {
-            if (!plantId) {
-                showError();
+            if (!plantHandle || !window.ShopifyClient) {
+                showError('Invalid product link.');
                 return;
             }
 
             try {
-                const docRef = doc(db, 'artifacts/taqi-4a756/public/data/plants', plantId);
-                const docSnap = await getDoc(docRef);
+                const product = await window.ShopifyClient.getProductByHandle(plantHandle);
+                if (!product) {
+                    showError();
+                    return;
+                }
+                currentProduct = product;
 
-                if (docSnap.exists()) {
-                    const plant = { id: docSnap.id, ...docSnap.data() };
+                const categoryName = product.productType || 'Plant';
+                document.title = product.title + ' - Taqi Garden';
+                document.getElementById('plantCategory').textContent = categoryName;
+                document.getElementById('plantName').textContent = product.title;
+                document.getElementById('plantMetaType').textContent = product.productType || '-';
+                document.getElementById('plantMetaVendor').textContent = product.vendor || 'Taqi Garden';
 
-                    // Translate plant data
-                    const translatedPlant = {
-                        ...plant,
-                        category: translateText(plant.category),
-                        light: translateText(plant.light),
-                        water: translateText(plant.water),
-                        humidity: translateText(plant.humidity),
-                        toxicity: translateText(plant.toxicity),
-                        description: translateText(plant.description)
-                    };
+                const descEl = document.getElementById('plantDescription');
+                if (product.descriptionHtml) {
+                    descEl.innerHTML = product.descriptionHtml;
+                } else {
+                    descEl.textContent = product.description || 'No description available.';
+                }
 
-                    // Update the UI with translated plant data
-                    document.getElementById('plantName').textContent = plant.name; // Keep plant name in original language
-                    document.getElementById('plantCategory').textContent = translatedPlant.category;
-                    document.getElementById('plantPrice').textContent = formatPrice(plant.price);
-                    document.getElementById('plantDescription').textContent = translatedPlant.description || 'No description available.';
-                    document.getElementById('plantLight').textContent = translatedPlant.light || '-';
-                    document.getElementById('plantWater').textContent = translatedPlant.water || '-';
-                    document.getElementById('plantHumidity').textContent = translatedPlant.humidity || '-';
-                    document.getElementById('plantToxicity').textContent = translatedPlant.toxicity || '-';
+                // Tags
+                const tagsContainer = document.getElementById('plantMetaTags');
+                const tagsWrapper = document.getElementById('plantTagsWrapper');
+                if (product.tags && product.tags.length > 0) {
+                    tagsContainer.innerHTML = product.tags.map(function (tag) {
+                        return '<span class="px-2 py-0.5 bg-white border border-gray-200 rounded-full text-gray-600">' + escapeHtmlText(tag) + '</span>';
+                    }).join('');
+                } else if (tagsWrapper) {
+                    tagsWrapper.classList.add('hidden');
+                }
 
-                    // Update UI Utama
-                    const mainImg = document.getElementById('plantImage');
-                    mainImg.src = plant.imageUrl || 'https://via.placeholder.com/600x600?text=No+Image';
-                    
-                    // --- LOGIKA GALLERY BARU DIMULAI DISINI ---
-                    const galleryContainer = document.getElementById('imageGallery');
-                    galleryContainer.innerHTML = ''; // Bersihkan gallery sebelumnya
+                // Images & Gallery
+                const images = (product.images && product.images.edges || []).map(function (e) { return e.node; });
+                const mainImg = document.getElementById('plantImage');
+                const galleryContainer = document.getElementById('imageGallery');
+                galleryContainer.innerHTML = '';
 
-                    // Daftar semua kemungkinan field gambar
-                    const imageFields = ['imageUrl', 'imageUrl2', 'imageUrl3', 'imageUrl4', 'imageUrl5'];
-                    
-                    imageFields.forEach(field => {
-                        if (plant[field] && plant[field].trim() !== "") {
-                            // Buat elemen thumbnail
-                            const thumb = document.createElement('img');
-                            thumb.src = plant[field];
-                            thumb.className = "w-20 h-20 object-cover rounded-md cursor-pointer border-2 border-transparent hover:border-[#4f7962] transition shadow-sm";
-                            
-                            // Event klik untuk mengganti gambar utama
-                            thumb.onclick = () => {
-                                mainImg.src = plant[field];
-                                // Reset border semua thumbnail dan beri highlight pada yang aktif
-                                document.querySelectorAll('#imageGallery img').forEach(img => img.classList.remove('border-[#4f7962]'));
-                                thumb.classList.add('border-[#4f7962]');
-                            };
-                            
-                            galleryContainer.appendChild(thumb);
-                        }
+                if (images.length > 0) {
+                    mainImg.src = images[0].url;
+                    mainImg.alt = images[0].altText || product.title;
+
+                    images.forEach(function (img, idx) {
+                        const thumb = document.createElement('img');
+                        thumb.src = img.url;
+                        thumb.alt = img.altText || product.title;
+                        thumb.className = 'w-20 h-20 object-cover rounded-md cursor-pointer border-2 transition shadow-sm ' + (idx === 0 ? 'border-[#4f7962]' : 'border-transparent hover:border-[#4f7962]');
+                        thumb.addEventListener('click', function () {
+                            mainImg.src = img.url;
+                            galleryContainer.querySelectorAll('img').forEach(function (el) {
+                                el.classList.remove('border-[#4f7962]');
+                                el.classList.add('border-transparent');
+                            });
+                            thumb.classList.remove('border-transparent');
+                            thumb.classList.add('border-[#4f7962]');
+                        });
+                        galleryContainer.appendChild(thumb);
                     });
-                    // --- LOGIKA GALLERY BARU BERAKHIR DISINI ---
+                } else {
+                    mainImg.src = 'img/placeholder.jpg';
+                }
 
-                    // Update teks detail lainnya
-                    document.getElementById('plantName').textContent = plant.name;
-                    document.getElementById('plantCategory').textContent = translatedPlant.category;
-                    
-                    // Update WhatsApp button with plant name
-                    const whatsappBtn = document.querySelector('.whatsapp-btn');
-                    whatsappBtn.href = `https://wa.me/6285121090713?text=Hello%20Taqi%20Garden,%20I%20am%20interested%20in%20${encodeURIComponent(plant.name)}.`;
+                // Variants
+                const variants = (product.variants && product.variants.edges || []).map(function (e) { return e.node; });
+                const variantSection = document.getElementById('variantSection');
+                const variantSelect = document.getElementById('variantSelect');
 
-                    // Update contact button
-                    const contactBtn = document.getElementById('contactBtn');
-                    contactBtn.onclick = () => window.open(whatsappBtn.href, '_blank');
+                if (variants.length > 1 || (variants.length === 1 && variants[0].title !== 'Default Title')) {
+                    variantSelect.innerHTML = '';
+                    variants.forEach(function (v) {
+                        const opt = document.createElement('option');
+                        opt.value = v.id;
+                        opt.textContent = v.title + (v.availableForSale ? '' : ' (Sold Out)');
+                        variantSelect.appendChild(opt);
+                    });
+                    const firstAvailable = variants.find(function (v) { return v.availableForSale; }) || variants[0];
+                    variantSelect.value = firstAvailable.id;
+                    updateVariantUI(firstAvailable);
+                    variantSection.classList.remove('hidden');
 
-                    // Load similar plants (passing translated category)
-                    loadSimilarPlants(translatedPlant.category, plant.id);
+                    variantSelect.addEventListener('change', function () {
+                        const chosen = variants.find(function (v) { return v.id === this.value; }, this);
+                        if (chosen) updateVariantUI(chosen);
+                    });
+                } else if (variants.length === 1) {
+                    updateVariantUI(variants[0]);
+                }
 
-                    document.getElementById('loading').classList.add('hidden');
-                    document.getElementById('plantDetail').classList.remove('hidden');
+                // Keep WhatsApp button updated with product name and link
+                const waNum = (window.ShopifyConfig && window.ShopifyConfig.whatsappNumber) || '6285121090713';
+                const waMessage = 'Hello Taqi Garden, I am interested in ' + product.title + ' (' + window.location.href + ').';
+                const waHref = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(waMessage);
+                const whatsappBtn = document.querySelector('.whatsapp-btn');
+                if (whatsappBtn) whatsappBtn.href = waHref;
+                const contactBtn = document.getElementById('contactBtn');
+                if (contactBtn) {
+                    contactBtn.onclick = function () { window.open(waHref, '_blank'); };
+                }
+
+                loadSimilarPlants(product.productType, product.id);
+
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('plantDetail').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error loading Shopify plant detail:', error);
+                if (error && error.code === 'NOT_CONFIGURED') {
+                    showError('Shopify belum dikonfigurasi pada file js/shopify-config.js.');
                 } else {
                     showError();
                 }
-            } catch (error) {
-                console.error("Error loading plant:", error);
-                showError();
             }
         }
 
-        // Load similar plants
-        async function loadSimilarPlants(category, excludeId) {
-            if (!category) return;
-            
-            try {
-                const q = query(
-                    collection(db, 'artifacts/taqi-4a756/public/data/plants'),
-                    where('category', '==', category),
-                    limit(4)
-                );
-                
-                const querySnapshot = await getDocs(q);
-                const similarPlants = [];
-                
-                querySnapshot.forEach((doc) => {
-                    if (doc.id !== excludeId) {
-                        similarPlants.push({ id: doc.id, ...doc.data() });
-                    }
-                });
-                
-                displaySimilarPlants(similarPlants);
-            } catch (error) {
-                console.error("Error loading similar plants:", error);
-            }
-        }
-
-        // Display similar plants
-        function displaySimilarPlants(plants) {
+        async function loadSimilarPlants(productType, excludeId) {
             const container = document.getElementById('similarPlants');
-            
-            if (!plants.length) {
-                container.innerHTML = '<p class="col-span-4 text-center text-gray-500">No similar plants found.</p>';
-                return;
+            if (!container || !window.ShopifyClient) return;
+
+            try {
+                const similar = await window.ShopifyClient.getRelatedProducts(productType, excludeId, 4);
+                if (!similar || similar.length === 0) {
+                    container.innerHTML = '<p class="col-span-4 text-center text-gray-500">No similar plants found.</p>';
+                    return;
+                }
+
+                container.innerHTML = similar.map(function (plant) {
+                    const detailUrl = 'plant-detail.html?handle=' + encodeURIComponent(plant.handle);
+                    const imgSrc = escapeHtmlText(plant.imageUrl || 'img/placeholder.jpg');
+                    const title = escapeHtmlText(plant.title);
+                    const priceText = escapeHtmlText(window.ShopifyClient.formatMoney(plant.price, plant.currencyCode));
+
+                    return [
+                        '<div class="group">',
+                        '  <a href="' + detailUrl + '" class="block">',
+                        '    <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow">',
+                        '      <div class="aspect-square bg-gray-100 overflow-hidden">',
+                        '        <img src="' + imgSrc + '" alt="' + title + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.src=\'img/placeholder.jpg\';">',
+                        '      </div>',
+                        '      <div class="p-4">',
+                        '        <h3 class="font-semibold text-lg mb-1 line-clamp-2">' + title + '</h3>',
+                        '        <p class="text-[#4f7962] font-bold">' + priceText + '</p>',
+                        '      </div>',
+                        '    </div>',
+                        '  </a>',
+                        '</div>'
+                    ].join('\n');
+                }).join('\n');
+            } catch (error) {
+                console.error('Error loading similar Shopify plants:', error);
             }
-            
-            const plantsHTML = plants.map(plant => `
-                <div class="group">
-                    <a href="plant-detail.html?id=${plant.id}" class="block">
-                        <div class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow">
-                            <div class="aspect-square bg-gray-100 overflow-hidden">
-                                <img src="${plant.imageUrl || plant.img || 'https://via.placeholder.com/300x300?text=No+Image'}" 
-                                     alt="${plant.name}" 
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                            </div>
-                            <div class="p-4">
-                                <h3 class="font-semibold text-lg mb-1">${plant.name}</h3>
-                                <p class="text-[#4f7962] font-bold">${formatPrice(plant.price)}</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            `).join('');
-            
-            container.innerHTML = plantsHTML;
         }
 
-        // Show error message
-        function showError() {
+        function showError(customMessage) {
             document.getElementById('loading').classList.add('hidden');
-            document.getElementById('errorMessage').classList.remove('hidden');
+            const errBox = document.getElementById('errorMessage');
+            if (customMessage) {
+                const p = errBox.querySelector('p');
+                if (p) p.textContent = customMessage;
+            }
+            errBox.classList.remove('hidden');
         }
 
-        // Toggle mobile menu
-        function toggleMenu() {
-            const mobileMenu = document.getElementById('mobile-menu');
-            mobileMenu.classList.toggle('translate-x-full');
-            mobileMenu.classList.toggle('translate-x-0');
-        }
+        document.addEventListener('DOMContentLoaded', function () {
+            const qtyInput = document.getElementById('plantQty');
+            const qtyMinus = document.getElementById('qtyMinus');
+            const qtyPlus = document.getElementById('qtyPlus');
+            const addToCartBtn = document.getElementById('addToCartBtn');
 
-       // Event listeners
-document.addEventListener('DOMContentLoaded', () => {
-    // Toggle mobile menu - only if elements exist
-    const menuToggle = document.getElementById('menu-toggle');
-    const menuClose = document.getElementById('menu-close');
-    
-    if (menuToggle) menuToggle.addEventListener('click', toggleMenu);
-    if (menuClose) menuClose.addEventListener('click', toggleMenu);
-    
-    // Load plant details
-    loadPlantDetails();
-});
+            if (qtyMinus && qtyInput) {
+                qtyMinus.addEventListener('click', function () {
+                    const current = parseInt(qtyInput.value, 10) || 1;
+                    if (current > 1) qtyInput.value = String(current - 1);
+                });
+            }
+            if (qtyPlus && qtyInput) {
+                qtyPlus.addEventListener('click', function () {
+                    const current = parseInt(qtyInput.value, 10) || 1;
+                    if (current < 99) qtyInput.value = String(current + 1);
+                });
+            }
+            if (addToCartBtn) {
+                addToCartBtn.addEventListener('click', function () {
+                    if (!selectedVariant || !window.ShopifyCart) return;
+                    const qty = Math.max(1, Math.min(99, parseInt(qtyInput ? qtyInput.value : '1', 10) || 1));
+                    window.ShopifyCart.addItem(selectedVariant.id, qty, addToCartBtn);
+                });
+            }
+
+            loadPlantDetails();
+        });
     </script>
 </body>
 </html>

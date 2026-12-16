@@ -112,10 +112,39 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
+        // Shopify Cart toggle
+        const cartToggleBtn = document.getElementById('cartToggleBtn');
+        if (cartToggleBtn) {
+            cartToggleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (window.ShopifyCart) {
+                    window.ShopifyCart.openDrawer();
+                } else {
+                    window.location.href = 'koleksi.html?cart=open';
+                }
+            });
+        }
+        if (window.ShopifyCart) {
+            window.ShopifyCart.refreshBadge();
+        }
+
         // Search functionality
         const searchToggle = document.getElementById('search-toggle');
         const searchContainer = document.getElementById('search-container');
         const searchClose = document.getElementById('search-close');
+        const searchInput = document.getElementById('search-input');
+
+        if (searchInput) {
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const term = searchInput.value.trim();
+                    if (term) {
+                        window.location.href = 'koleksi.html?search=' + encodeURIComponent(term);
+                    }
+                }
+            });
+        }
 
         if (searchToggle && searchContainer && searchClose) {
             searchToggle.addEventListener('click', (e) => {
