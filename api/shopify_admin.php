@@ -148,14 +148,15 @@ function shopify_inspect_active_scopes(array $cfg, string $token): string
     return implode(', ', array_filter($handles));
 }
 
-function shopify_admin_graphql(array $cfg, string $query, array $variables = [], bool $retried = false): array
+function shopify_admin_graphql_raw(array $cfg, string $query, array $variables = [], bool $retried = false): array
 {
     if (!$cfg['configured']) {
-        taqi_json_response([
-            'success' => false,
+        return [
+            'ok' => false,
+            'status' => 400,
             'code' => 'NOT_CONFIGURED',
-            'message' => 'Konfigurasi Shopify Admin di config/secrets.php belum diisi.'
-        ], 400);
+            'message' => 'Konfigurasi Shopify Admin di config/secrets.php belum diisi.',
+        ];
     }
 
     $activeToken = shopify_get_active_token($cfg, $retried);
@@ -175,25 +176,26 @@ function shopify_admin_graphql(array $cfg, string $query, array $variables = [],
         json_encode($payload)
     );
 
-    // Jika token kadaluarsa (401) dan memakai Client Credentials, refresh otomatis 1x
     if ($res['status'] === 401 && !empty($cfg['has_client_creds']) && !$retried) {
-        return shopify_admin_graphql($cfg, $query, $variables, true);
+        return shopify_admin_graphql_raw($cfg, $query, $variables, true);
     }
 
     if ($res['status'] < 200 || $res['status'] >= 300) {
         $detail = $res['error'] ? (' (' . $res['error'] . ')') : '';
-        taqi_json_response([
-            'success' => false,
-            'message' => 'Shopify Admin API HTTP ' . $res['status'] . $detail
-        ], $res['status'] >= 400 ? $res['status'] : 502);
+        return [
+            'ok' => false,
+            'status' => $res['status'] >= 400 ? $res['status'] : 502,
+            'message' => 'Shopify Admin API HTTP ' . $res['status'] . $detail,
+        ];
     }
 
     $decoded = json_decode($res['body'], true);
     if (!is_array($decoded)) {
-        taqi_json_response([
-            'success' => false,
-            'message' => 'Respons Shopify Admin API bukan JSON yang valid.'
-        ], 502);
+        return [
+            'ok' => false,
+            'status' => 502,
+            'message' => 'Respons Shopify Admin API bukan JSON yang valid.',
+        ];
     }
 
     if (!empty($decoded['errors'])) {
@@ -205,19 +207,37 @@ function shopify_admin_graphql(array $cfg, string $query, array $variables = [],
         if (stripos($combined, 'Access denied') !== false) {
             $activeScopes = shopify_inspect_active_scopes($cfg, $activeToken);
             $scopeHint = $activeScopes !== '' ? (' | Scope aktif pada token ini: [' . $activeScopes . ']') : '';
-            taqi_json_response([
-                'success' => false,
-                'message' => 'Shopify GraphQL error: ' . $combined . $scopeHint . '. Pastikan di Dev Dashboard sudah Release versi terbaru dan App sudah di-Install/Update di toko.'
-            ], 400);
+            return [
+                'ok' => false,
+                'status' => 400,
+                'message' => 'Shopify GraphQL error: ' . $combined . $scopeHint . '. Pastikan di Dev Dashboard sudah Release versi terbaru dan App sudah di-Install/Update di toko.',
+            ];
         }
 
-        taqi_json_response([
-            'success' => false,
-            'message' => 'Shopify GraphQL error: ' . $combined
-        ], 400);
+        return [
+            'ok' => false,
+            'status' => 400,
+            'message' => 'Shopify GraphQL error: ' . $combined,
+        ];
     }
 
-    return $decoded['data'] ?? [];
+    return [
+        'ok' => true,
+        'data' => $decoded['data'] ?? [],
+    ];
+}
+
+function shopify_admin_graphql(array $cfg, string $query, array $variables = [], bool $retried = false): array
+{
+    $result = shopify_admin_graphql_raw($cfg, $query, $variables, $retried);
+    if (empty($result['ok'])) {
+        $resp = ['success' => false, 'message' => $result['message'] ?? 'Shopify GraphQL error'];
+        if (!empty($result['code'])) {
+            $resp['code'] = $result['code'];
+        }
+        taqi_json_response($resp, (int) ($result['status'] ?? 400));
+    }
+    return $result['data'] ?? [];
 }
 
 function shopify_check_user_errors(array $block, string $key): void
@@ -234,35 +254,8 @@ function shopify_check_user_errors(array $block, string $key): void
     }
 }
 
-function shopify_upload_staged_image(array $cfg, array $file): string
+function shopify_upload_staged_file(array $cfg, string $filePath, string $mime, string $filename, int $size): string
 {
-    $errorCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
-    if ($errorCode !== UPLOAD_ERR_OK) {
-        throw new RuntimeException('File gambar tidak valid (kode: ' . $errorCode . ').');
-    }
-
-    $tmpName = (string) ($file['tmp_name'] ?? '');
-    if ($tmpName === '' || !is_uploaded_file($tmpName)) {
-        throw new RuntimeException('Sumber file gambar tidak valid.');
-    }
-
-    $size = (int) ($file['size'] ?? 0);
-    if ($size <= 0 || $size > 5242880) {
-        throw new RuntimeException('Ukuran gambar maksimal 5MB.');
-    }
-
-    $mime = taqi_detect_image_mime($tmpName);
-    $allowed = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/gif' => 'gif',
-        'image/webp' => 'webp',
-    ];
-    if (!isset($allowed[$mime])) {
-        throw new RuntimeException('Format gambar harus JPG, PNG, GIF, atau WebP.');
-    }
-
-    $filename = 'plant_' . bin2hex(random_bytes(6)) . '.' . $allowed[$mime];
     $stagedMutation = <<<'GQL'
 mutation StagedUploadsCreate($input: [StagedUploadInput!]!) {
   stagedUploadsCreate(input: $input) {
@@ -306,7 +299,7 @@ GQL;
     foreach (($target['parameters'] ?? []) as $param) {
         $postFields[$param['name']] = $param['value'];
     }
-    $postFields['file'] = new CURLFile($tmpName, $mime, $filename);
+    $postFields['file'] = new CURLFile($filePath, $mime, $filename);
 
     $ch = curl_init($target['url']);
     curl_setopt_array($ch, [
@@ -316,7 +309,7 @@ GQL;
         CURLOPT_TIMEOUT => 30,
         CURLOPT_SSL_VERIFYPEER => true,
     ]);
-    $uploadResp = curl_exec($ch);
+    curl_exec($ch);
     $uploadStatus = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $uploadErr = curl_error($ch);
     curl_close($ch);
@@ -326,6 +319,229 @@ GQL;
     }
 
     return (string) $target['resourceUrl'];
+}
+
+function shopify_upload_staged_image(array $cfg, array $file): string
+{
+    $errorCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($errorCode !== UPLOAD_ERR_OK) {
+        throw new RuntimeException('File gambar tidak valid (kode: ' . $errorCode . ').');
+    }
+
+    $tmpName = (string) ($file['tmp_name'] ?? '');
+    if ($tmpName === '' || !is_uploaded_file($tmpName)) {
+        throw new RuntimeException('Sumber file gambar tidak valid.');
+    }
+
+    $size = (int) ($file['size'] ?? 0);
+    if ($size <= 0 || $size > 5242880) {
+        throw new RuntimeException('Ukuran gambar maksimal 5MB.');
+    }
+
+    $mime = taqi_detect_image_mime($tmpName);
+    $allowed = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp',
+    ];
+    if (!isset($allowed[$mime])) {
+        throw new RuntimeException('Format gambar harus JPG, PNG, GIF, atau WebP.');
+    }
+
+    $filename = 'plant_' . bin2hex(random_bytes(6)) . '.' . $allowed[$mime];
+    return shopify_upload_staged_file($cfg, $tmpName, $mime, $filename, $size);
+}
+
+function shopify_upload_local_image(array $cfg, string $pathOrUrl): ?string
+{
+    $raw = trim($pathOrUrl);
+    if ($raw === '') {
+        return null;
+    }
+
+    // Jika URL HTTPS eksternal (bukan localhost/.test), gunakan langsung sebagai originalSource
+    if (preg_match('#^https?://#i', $raw)) {
+        $host = (string) parse_url($raw, PHP_URL_HOST);
+        $isLocal = ($host === 'localhost' || $host === '127.0.0.1' || substr($host, -5) === '.test');
+        if (!$isLocal && stripos($raw, 'https://') === 0) {
+            return $raw;
+        }
+        $urlPath = (string) parse_url($raw, PHP_URL_PATH);
+        $raw = ltrim($urlPath, '/');
+    }
+
+    $rel = ltrim(str_replace('\\', '/', $raw), '/');
+    $imgRoot = realpath(dirname(__DIR__) . '/img');
+    $resolved = realpath(dirname(__DIR__) . '/' . $rel);
+    if ($imgRoot === false || $resolved === false) {
+        return null;
+    }
+
+    $normRoot = rtrim(str_replace('\\', '/', $imgRoot), '/') . '/';
+    $normFile = str_replace('\\', '/', $resolved);
+    if (stripos($normFile, $normRoot) !== 0 || !is_file($resolved)) {
+        return null;
+    }
+
+    $size = (int) @filesize($resolved);
+    if ($size <= 0 || $size > 5242880) {
+        return null;
+    }
+
+    $mime = taqi_detect_image_mime($resolved);
+    $allowed = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp',
+    ];
+    if (!isset($allowed[$mime])) {
+        return null;
+    }
+
+    $filename = 'legacy_' . bin2hex(random_bytes(5)) . '.' . $allowed[$mime];
+    return shopify_upload_staged_file($cfg, $resolved, $mime, $filename, $size);
+}
+
+function shopify_publish_to_channels(array $cfg, string $productId): array
+{
+    if ($productId === '') {
+        return ['published' => false, 'note' => 'Product ID kosong'];
+    }
+
+    $pubQuery = <<<'GQL'
+query ListPublications {
+  publications(first: 20) {
+    edges {
+      node {
+        id
+        name
+      }
+    }
+  }
+}
+GQL;
+    $pubRes = shopify_admin_graphql_raw($cfg, $pubQuery);
+    if (empty($pubRes['ok'])) {
+        return [
+            'published' => false,
+            'note' => 'Produk tersimpan, tetapi perlu centang channel Headless manual di Shopify Admin (butuh scope read_publications & write_publications).'
+        ];
+    }
+
+    $edges = $pubRes['data']['publications']['edges'] ?? [];
+    $targetIds = [];
+    $allIds = [];
+    foreach ($edges as $edge) {
+        $id = (string) ($edge['node']['id'] ?? '');
+        $name = strtolower((string) ($edge['node']['name'] ?? ''));
+        if ($id === '') {
+            continue;
+        }
+        $allIds[] = $id;
+        if (strpos($name, 'headless') !== false || strpos($name, 'online store') !== false) {
+            $targetIds[] = $id;
+        }
+    }
+
+    $selectedIds = !empty($targetIds) ? $targetIds : $allIds;
+    if (empty($selectedIds)) {
+        return ['published' => false, 'note' => 'Sales channel publikasi tidak ditemukan.'];
+    }
+
+    $pubInputs = array_map(function ($id) {
+        return ['publicationId' => $id];
+    }, $selectedIds);
+
+    $pubMutation = <<<'GQL'
+mutation PublishablePublish($id: ID!, $input: [PublicationInput!]!) {
+  publishablePublish(id: $id, input: $input) {
+    publishable {
+      availablePublicationsCount {
+        count
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+
+    $mutRes = shopify_admin_graphql_raw($cfg, $pubMutation, [
+        'id' => $productId,
+        'input' => $pubInputs,
+    ]);
+    if (empty($mutRes['ok']) || !empty($mutRes['data']['publishablePublish']['userErrors'])) {
+        return [
+            'published' => false,
+            'note' => 'Produk tersimpan, tetapi publikasi otomatis belum aktif (centang Headless di Shopify Admin atau tambahkan scope write_publications).'
+        ];
+    }
+
+    return ['published' => true, 'note' => 'Otomatis tayang di sales channel Headless.'];
+}
+
+function shopify_finalize_variant_and_stock(
+    array $cfg,
+    string $productId,
+    string $variantId,
+    string $inventoryItemId,
+    string $price,
+    string $sku,
+    $stockRaw,
+    string $status
+): array {
+    if ($productId !== '' && $variantId !== '') {
+        $variantPayload = [
+            'id' => $variantId,
+            'price' => number_format((float) $price, 2, '.', ''),
+            'inventoryItem' => [
+                'tracked' => true,
+            ],
+        ];
+        if ($sku !== '') {
+            $variantPayload['inventoryItem']['sku'] = $sku;
+        }
+
+        $variantMutation = <<<'GQL'
+mutation ProductVariantsBulkUpdate($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+  productVariantsBulkUpdate(productId: $productId, variants: $variants) {
+    productVariants {
+      id
+      inventoryItem {
+        id
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+        $vData = shopify_admin_graphql($cfg, $variantMutation, [
+            'productId' => $productId,
+            'variants' => [$variantPayload],
+        ]);
+        shopify_check_user_errors($vData, 'productVariantsBulkUpdate');
+
+        if ($inventoryItemId === '') {
+            $inventoryItemId = (string) ($vData['productVariantsBulkUpdate']['productVariants'][0]['inventoryItem']['id'] ?? '');
+        }
+    }
+
+    if ($inventoryItemId !== '' && $stockRaw !== null && $stockRaw !== '') {
+        shopify_set_inventory($cfg, $inventoryItemId, (int) $stockRaw);
+    }
+
+    if ($status === 'ACTIVE' && $productId !== '') {
+        return shopify_publish_to_channels($cfg, $productId);
+    }
+
+    return ['published' => false, 'note' => ''];
 }
 
 function shopify_get_primary_location_id(array $cfg): ?string
@@ -572,7 +788,8 @@ GQL;
             'tags' => $tags,
         ];
 
-        if ($productId === '') {
+        $isNewProduct = ($productId === '');
+        if ($isNewProduct) {
             $createMutation = <<<'GQL'
 mutation ProductCreate($product: ProductCreateInput!, $media: [CreateMediaInput!]) {
   productCreate(product: $product, media: $media) {
@@ -631,25 +848,139 @@ GQL;
             shopify_check_user_errors($data, 'productUpdate');
         }
 
-        if ($productId !== '' && $variantId !== '') {
-            $variantPayload = [
-                'id' => $variantId,
-                'price' => number_format((float) $price, 2, '.', ''),
-                'inventoryItem' => [
-                    'tracked' => true,
-                ],
-            ];
-            if ($sku !== '') {
-                $variantPayload['inventoryItem']['sku'] = $sku;
-            }
+        $pubResult = shopify_finalize_variant_and_stock(
+            $cfg,
+            $productId,
+            $variantId,
+            $inventoryItemId,
+            $price,
+            $sku,
+            $stockRaw,
+            $isNewProduct ? $status : ''
+        );
 
-            $variantMutation = <<<'GQL'
-mutation ProductVariantsBulkUpdate($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
-  productVariantsBulkUpdate(productId: $productId, variants: $variants) {
-    productVariants {
-      id
-      inventoryItem {
+        taqi_json_response([
+            'success' => true,
+            'message' => 'Produk Shopify berhasil disimpan.',
+            'productId' => $productId,
+            'published' => $pubResult['published'] ?? false,
+            'publishNote' => $pubResult['note'] ?? '',
+        ]);
+        break;
+
+    case 'import_legacy_product':
+        $legacyId = trim((string) ($input['legacyId'] ?? ''));
+        $title = trim((string) ($input['name'] ?? ''));
+        $category = trim((string) ($input['category'] ?? ''));
+        $price = is_numeric($input['price'] ?? null) ? (string) $input['price'] : '0';
+        $stock = isset($input['stock']) && is_numeric($input['stock']) ? (int) $input['stock'] : 1;
+        $status = strtoupper(trim((string) ($input['status'] ?? 'ACTIVE')));
+        if (!in_array($status, ['ACTIVE', 'DRAFT'], true)) {
+            $status = 'ACTIVE';
+        }
+
+        if ($title === '') {
+            taqi_json_response(['success' => false, 'message' => 'Nama tanaman tidak boleh kosong.'], 400);
+        }
+
+        // Anti-duplikat: cek tag legacy-id atau judul yang sama persis
+        $legacyTag = $legacyId !== '' ? ('legacy-id:' . $legacyId) : '';
+        $safeTitleQuery = preg_replace('/["\\\\:()]/', ' ', $title);
+        $dupQueryParts = ['title:"' . trim((string) $safeTitleQuery) . '"'];
+        if ($legacyTag !== '') {
+            $dupQueryParts[] = 'tag:"' . preg_replace('/["\\\\]/', '', $legacyTag) . '"';
+        }
+        $dupGql = <<<'GQL'
+query CheckDuplicate($query: String!) {
+  products(first: 5, query: $query) {
+    edges {
+      node {
         id
+        title
+        tags
+      }
+    }
+  }
+}
+GQL;
+        $dupData = shopify_admin_graphql($cfg, $dupGql, ['query' => implode(' OR ', $dupQueryParts)]);
+        foreach (($dupData['products']['edges'] ?? []) as $edge) {
+            $node = $edge['node'];
+            $nodeTags = is_array($node['tags'] ?? null) ? $node['tags'] : [];
+            $sameTag = ($legacyTag !== '' && in_array($legacyTag, $nodeTags, true));
+            $sameTitle = (strcasecmp((string) ($node['title'] ?? ''), $title) === 0);
+            if ($sameTag || $sameTitle) {
+                taqi_json_response([
+                    'success' => true,
+                    'skipped' => true,
+                    'message' => 'Produk sudah ada di Shopify (dilewati).',
+                    'productId' => $node['id'],
+                ]);
+            }
+        }
+
+        // Susun deskripsi HTML rapi termasuk detail perawatan tanaman
+        $escHtml = function ($v) {
+            return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        };
+        $descHtmlParts = [];
+        $rawDesc = trim((string) ($input['description'] ?? ''));
+        if ($rawDesc !== '') {
+            $descHtmlParts[] = '<p>' . nl2br($escHtml($rawDesc)) . '</p>';
+        }
+
+        $careRows = [
+            'Light' => trim((string) ($input['light'] ?? '')),
+            'Water' => trim((string) ($input['water'] ?? '')),
+            'Humidity' => trim((string) ($input['humidity'] ?? '')),
+            'Toxicity' => trim((string) ($input['toxicity'] ?? '')),
+        ];
+        $careListItems = [];
+        foreach ($careRows as $label => $val) {
+            if ($val !== '') {
+                $careListItems[] = '<li><strong>' . $escHtml($label) . ':</strong> ' . $escHtml($val) . '</li>';
+            }
+        }
+        if (!empty($careListItems)) {
+            $descHtmlParts[] = '<p><strong>Plant Care Guide</strong></p><ul>' . implode('', $careListItems) . '</ul>';
+        }
+
+        // Unggah hingga 5 gambar lokal ke Shopify CDN
+        $mediaInput = [];
+        $rawImages = is_array($input['images'] ?? null) ? $input['images'] : [];
+        foreach (array_slice($rawImages, 0, 5) as $imgPath) {
+            $stagedUrl = shopify_upload_local_image($cfg, (string) $imgPath);
+            if ($stagedUrl !== null) {
+                $mediaInput[] = [
+                    'originalSource' => $stagedUrl,
+                    'mediaContentType' => 'IMAGE',
+                    'alt' => $title,
+                ];
+            }
+        }
+
+        $tags = [];
+        if ($category !== '') {
+            $tags[] = $category;
+        }
+        if ($legacyTag !== '') {
+            $tags[] = $legacyTag;
+        }
+
+        $createMutation = <<<'GQL'
+mutation ImportLegacyProduct($product: ProductCreateInput!, $media: [CreateMediaInput!]) {
+  productCreate(product: $product, media: $media) {
+    product {
+      id
+      variants(first: 1) {
+        edges {
+          node {
+            id
+            inventoryItem {
+              id
+            }
+          }
+        }
       }
     }
     userErrors {
@@ -659,25 +990,49 @@ mutation ProductVariantsBulkUpdate($productId: ID!, $variants: [ProductVariantsB
   }
 }
 GQL;
-            $vData = shopify_admin_graphql($cfg, $variantMutation, [
-                'productId' => $productId,
-                'variants' => [$variantPayload],
-            ]);
-            shopify_check_user_errors($vData, 'productVariantsBulkUpdate');
 
-            if ($inventoryItemId === '') {
-                $inventoryItemId = (string) ($vData['productVariantsBulkUpdate']['productVariants'][0]['inventoryItem']['id'] ?? '');
-            }
+        $createVars = [
+            'product' => [
+                'title' => $title,
+                'productType' => $category !== '' ? ucwords(str_replace(['_', '-'], ' ', $category)) : 'Plant',
+                'vendor' => 'Taqi Garden',
+                'status' => $status,
+                'descriptionHtml' => implode("\n", $descHtmlParts),
+                'tags' => $tags,
+            ],
+        ];
+        if (!empty($mediaInput)) {
+            $createVars['media'] = $mediaInput;
         }
 
-        if ($inventoryItemId !== '' && $stockRaw !== null && $stockRaw !== '') {
-            shopify_set_inventory($cfg, $inventoryItemId, (int) $stockRaw);
-        }
+        $cData = shopify_admin_graphql($cfg, $createMutation, $createVars);
+        shopify_check_user_errors($cData, 'productCreate');
+
+        $created = $cData['productCreate']['product'] ?? [];
+        $newProductId = (string) ($created['id'] ?? '');
+        $vNode = $created['variants']['edges'][0]['node'] ?? [];
+        $newVariantId = (string) ($vNode['id'] ?? '');
+        $newInvItemId = (string) ($vNode['inventoryItem']['id'] ?? '');
+
+        $pubResult = shopify_finalize_variant_and_stock(
+            $cfg,
+            $newProductId,
+            $newVariantId,
+            $newInvItemId,
+            $price,
+            '',
+            $stock,
+            $status
+        );
 
         taqi_json_response([
             'success' => true,
-            'message' => 'Produk Shopify berhasil disimpan.',
-            'productId' => $productId,
+            'skipped' => false,
+            'message' => 'Berhasil dimigrasi ke Shopify.',
+            'productId' => $newProductId,
+            'uploadedImages' => count($mediaInput),
+            'published' => $pubResult['published'] ?? false,
+            'publishNote' => $pubResult['note'] ?? '',
         ]);
         break;
 
