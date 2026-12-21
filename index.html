@@ -288,6 +288,11 @@
             <button class="dot" onclick="setSlide(1)" aria-label="Go to slide 2"></button>
             <button class="dot" onclick="setSlide(2)" aria-label="Go to slide 3"></button>
         </div>
+
+        <!-- Hero Video Sound Toggle -->
+        <button type="button" id="heroAudioToggleBtn" aria-label="Toggle hero video sound" aria-pressed="false"
+            class="hidden absolute bottom-6 left-4 sm:bottom-7 sm:left-8 z-20 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md text-white border border-white/25 text-xs font-semibold tracking-wide shadow-lg transition focus:outline-none focus:ring-2 focus:ring-white/60">
+        </button>
     </section>
 
     <!-- Categories -->
@@ -1461,10 +1466,18 @@
             const slider = document.querySelector('.slider-container');
             const slidesContainer = document.getElementById('heroSlidesList');
             const dotsContainer = document.getElementById('heroDotsContainer');
+            const audioToggleBtn = document.getElementById('heroAudioToggleBtn');
             let slides = document.querySelectorAll('.slide');
             let dots = document.querySelectorAll('.dot');
             let currentSlide = 0;
-            let slideInterval;
+            let slideTimer = null;
+            let userPrefersAudio = true;
+            let audioAutoplayBlocked = false;
+            let isPointerHovering = false;
+            let isTouching = false;
+
+            const SVG_HERO_SOUND_ON = '<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>';
+            const SVG_HERO_SOUND_OFF = '<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V18.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z"/></svg>';
 
             function escapeHeroText(str) {
                 return String(str || '')
@@ -1488,12 +1501,84 @@
                 return '';
             }
 
+            function clearSlideTimer() {
+                if (slideTimer) {
+                    clearTimeout(slideTimer);
+                    slideTimer = null;
+                }
+            }
+
+            function getActiveVideo() {
+                const activeSlideEl = slides[currentSlide];
+                return activeSlideEl ? activeSlideEl.querySelector('video') : null;
+            }
+
+            function isCurrentSlideVideo() {
+                return Boolean(getActiveVideo());
+            }
+
+            function updateAudioToggleUi(vid) {
+                if (!audioToggleBtn) return;
+                if (!vid) {
+                    audioToggleBtn.classList.add('hidden');
+                    return;
+                }
+                audioToggleBtn.classList.remove('hidden');
+                const isSoundOn = !vid.muted;
+                audioToggleBtn.setAttribute('aria-pressed', isSoundOn ? 'true' : 'false');
+                audioToggleBtn.innerHTML = isSoundOn
+                    ? (SVG_HERO_SOUND_ON + '<span>Sound On</span>')
+                    : (SVG_HERO_SOUND_OFF + '<span>Tap for Sound</span>');
+            }
+
+            function playHeroVideo(vid, totalSlides) {
+                if (!vid) return;
+                vid.loop = (totalSlides <= 1);
+                try {
+                    vid.currentTime = 0;
+                } catch (_e) {}
+
+                vid.muted = !userPrefersAudio;
+                updateAudioToggleUi(vid);
+
+                const playPromise = vid.play();
+                if (playPromise && typeof playPromise.then === 'function') {
+                    playPromise.then(() => {
+                        audioAutoplayBlocked = false;
+                        updateAudioToggleUi(vid);
+                    }).catch(() => {
+                        // Browser blocked unmuted autoplay before user interaction: fallback to muted so background keeps moving
+                        if (!vid.muted) {
+                            audioAutoplayBlocked = true;
+                            vid.muted = true;
+                            updateAudioToggleUi(vid);
+                            const mutedPlay = vid.play();
+                            if (mutedPlay && typeof mutedPlay.catch === 'function') {
+                                mutedPlay.catch(() => {});
+                            }
+                        }
+                    });
+                }
+            }
+
+            function scheduleSlideAdvance() {
+                clearSlideTimer();
+                if (slides.length <= 1) return;
+                if (isCurrentSlideVideo()) return; // Video slides advance on 'ended'
+                if (isPointerHovering || isTouching) return;
+                slideTimer = setTimeout(() => {
+                    nextSlide();
+                }, 5000);
+            }
+
             function showSlide(index) {
-                slides = document.querySelectorAll('.slide');
-                dots = document.querySelectorAll('.dot');
+                slides = document.querySelectorAll('#heroSlidesList .slide');
+                dots = document.querySelectorAll('#heroDotsContainer .dot');
                 if (!slides.length) return;
 
+                clearSlideTimer();
                 currentSlide = (index + slides.length) % slides.length;
+                let activeVideo = null;
 
                 slides.forEach((slide, i) => {
                     const isAct = (i === currentSlide);
@@ -1503,10 +1588,13 @@
                     const vid = slide.querySelector('video');
                     if (vid) {
                         if (isAct) {
-                            const p = vid.play();
-                            if (p && typeof p.catch === 'function') p.catch(() => {});
+                            activeVideo = vid;
                         } else {
                             vid.pause();
+                            vid.muted = true;
+                            try {
+                                vid.currentTime = 0;
+                            } catch (_e) {}
                         }
                     }
                 });
@@ -1514,6 +1602,13 @@
                 dots.forEach((dot, i) => {
                     dot.classList.toggle('active', i === currentSlide);
                 });
+
+                if (activeVideo) {
+                    playHeroVideo(activeVideo, slides.length);
+                } else {
+                    updateAudioToggleUi(null);
+                    scheduleSlideAdvance();
+                }
             }
 
             function nextSlide() {
@@ -1528,26 +1623,78 @@
 
             window.setSlide = function (index) {
                 showSlide(index);
-                resetTimer();
             };
 
-            function resetTimer() {
-                clearInterval(slideInterval);
-                startSlider();
+            function unlockAudioOnFirstInteraction(e) {
+                if (e && e.target && typeof e.target.closest === 'function' && e.target.closest('#heroAudioToggleBtn')) {
+                    return;
+                }
+                if (!audioAutoplayBlocked || !userPrefersAudio) return;
+                const activeVid = getActiveVideo();
+                if (!activeVid) return;
+
+                activeVid.muted = false;
+                const p = activeVid.play();
+                if (p && typeof p.then === 'function') {
+                    p.then(() => {
+                        audioAutoplayBlocked = false;
+                        updateAudioToggleUi(activeVid);
+                        document.removeEventListener('pointerdown', unlockAudioOnFirstInteraction);
+                        document.removeEventListener('keydown', unlockAudioOnFirstInteraction);
+                    }).catch(() => {
+                        activeVid.muted = true;
+                        updateAudioToggleUi(activeVid);
+                    });
+                }
             }
 
-            function startSlider() {
-                clearInterval(slideInterval);
-                if (slides.length <= 1) return;
-                slideInterval = setInterval(() => {
-                    nextSlide();
-                }, 5000);
+            document.addEventListener('pointerdown', unlockAudioOnFirstInteraction);
+            document.addEventListener('keydown', unlockAudioOnFirstInteraction);
+
+            if (audioToggleBtn) {
+                audioToggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const activeVid = getActiveVideo();
+                    if (!activeVid) return;
+                    const wantSound = activeVid.muted;
+                    userPrefersAudio = wantSound;
+                    audioAutoplayBlocked = false;
+                    activeVid.muted = !wantSound;
+                    if (activeVid.paused) {
+                        const p = activeVid.play();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
+                    }
+                    updateAudioToggleUi(activeVid);
+                });
+            }
+
+            function bindHeroVideoEvents() {
+                const videoEls = document.querySelectorAll('#heroSlidesList .slide video');
+                videoEls.forEach((vid) => {
+                    vid.addEventListener('ended', () => {
+                        const activeSlidesNow = document.querySelectorAll('#heroSlidesList .slide');
+                        if (activeSlidesNow.length > 1 && vid.closest('.slide') === activeSlidesNow[currentSlide]) {
+                            nextSlide();
+                        }
+                    });
+                    vid.addEventListener('error', () => {
+                        const activeSlidesNow = document.querySelectorAll('#heroSlidesList .slide');
+                        if (activeSlidesNow.length > 1 && vid.closest('.slide') === activeSlidesNow[currentSlide]) {
+                            clearSlideTimer();
+                            slideTimer = setTimeout(() => {
+                                nextSlide();
+                            }, 5000);
+                        }
+                    });
+                });
             }
 
             function renderDynamicHeroSlides(items) {
                 if (!slidesContainer || !dotsContainer || !Array.isArray(items)) return;
                 const activeSlides = items.filter(s => s && s.active !== false);
                 if (activeSlides.length === 0) return;
+
+                const singleSlideLoop = activeSlides.length === 1 ? ' loop' : '';
 
                 slidesContainer.innerHTML = activeSlides.map((s, idx) => {
                     const isVideo = String(s.mediaType || '').toUpperCase() === 'VIDEO';
@@ -1560,7 +1707,7 @@
 
                     const bgAttr = !isVideo ? (' style="background-image: url(\'' + escapeHeroText(mediaSrc) + '\')"') : '';
                     const videoEl = isVideo
-                        ? ('<video class="hero-bg-video" src="' + escapeHeroText(mediaSrc) + '"' + (posterSrc ? (' poster="' + escapeHeroText(posterSrc) + '"') : '') + ' autoplay muted loop playsinline preload="metadata"></video>')
+                        ? ('<video class="hero-bg-video" src="' + escapeHeroText(mediaSrc) + '"' + (posterSrc ? (' poster="' + escapeHeroText(posterSrc) + '"') : '') + singleSlideLoop + ' playsinline preload="auto"></video>')
                         : '';
 
                     return [
@@ -1585,12 +1732,11 @@
                     dotsContainer.classList.add('hidden');
                 }
 
+                bindHeroVideoEvents();
                 showSlide(0);
-                resetTimer();
             }
 
             showSlide(0);
-            startSlider();
 
             fetch('data/hero-slides.json?v=' + Date.now())
                 .then(res => {
@@ -1609,14 +1755,16 @@
                 const minSwipeDistance = 50;
 
                 slider.addEventListener('touchstart', e => {
+                    isTouching = true;
                     touchStartX = e.touches[0].clientX;
-                    clearInterval(slideInterval);
+                    clearSlideTimer();
                 }, { passive: true });
 
                 slider.addEventListener('touchend', e => {
+                    isTouching = false;
                     touchEndX = e.changedTouches[0].clientX;
                     handleSwipe();
-                    resetTimer();
+                    scheduleSlideAdvance();
                 }, { passive: true });
 
                 function handleSwipe() {
@@ -1630,13 +1778,17 @@
                     }
                 }
 
-                // Pause on hover (desktop)
+                // Pause photo timer on hover (desktop)
                 slider.addEventListener('mouseenter', () => {
-                    clearInterval(slideInterval);
+                    isPointerHovering = true;
+                    if (!isCurrentSlideVideo()) {
+                        clearSlideTimer();
+                    }
                 });
 
                 slider.addEventListener('mouseleave', () => {
-                    resetTimer();
+                    isPointerHovering = false;
+                    scheduleSlideAdvance();
                 });
             }
         });
