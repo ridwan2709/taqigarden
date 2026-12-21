@@ -1,0 +1,35 @@
+[
+    {
+        "id": "hero_default_1",
+        "title": "Bring Nature's Freshness Home",
+        "subtitle": "Premium ornamental plant collection to beautify every corner of your home.",
+        "buttonText": "Explore Collection",
+        "buttonLink": "#shop",
+        "mediaType": "VIDEO",
+        "mediaUrl": "img/hero/videos/hero_vid_1ed448b25f8c10d5.mp4",
+        "posterUrl": "",
+        "active": true
+    },
+    {
+        "id": "hero_default_2",
+        "title": "Exotic Indoor Plants",
+        "subtitle": "The best choice for fresher air circulation and minimalist aesthetics.",
+        "buttonText": "View Products",
+        "buttonLink": "#shop",
+        "mediaType": "IMAGE",
+        "mediaUrl": "img/slide2.jpeg",
+        "posterUrl": "img/slide2.jpeg",
+        "active": true
+    },
+    {
+        "id": "hero_default_3",
+        "title": "Rare Monstera Collection",
+        "subtitle": "Get unique Monstera varieties rarely found elsewhere.",
+        "buttonText": "Check Plants",
+        "buttonLink": "#shop",
+        "mediaType": "IMAGE",
+        "mediaUrl": "img/hero/hero_img_c8cf0e598be7815b.jpg",
+        "posterUrl": "img/hero/hero_img_c8cf0e598be7815b.jpg",
+        "active": true
+    }
+]

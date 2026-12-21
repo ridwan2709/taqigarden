@@ -59,7 +59,18 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.4);
+            background: rgba(0, 0, 0, 0.42);
+            z-index: 2;
+        }
+
+        .hero-bg-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            pointer-events: none;
         }
 
         .slide-content {
@@ -233,44 +244,46 @@
 
     <!-- Hero Slider Section -->
     <section id="home" class="slider-container">
-        <!-- Slide 1 -->
-        <div class="slide active" style="background-image: url('img/slide1.jpeg')">
-            <div class="slide-content max-w-3xl">
-                <h1 class="text-5xl md:text-7xl mb-6">Bring Nature's Freshness Home</h1>
-                <p class="text-lg md:text-xl mb-10 font-light opacity-90">Premium ornamental plant collection to
-                    beautify every corner of your home.</p>
-                <a href="#shop"
-                    class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">Explore
-                    Collection</a>
+        <div id="heroSlidesList" class="relative w-full h-full">
+            <!-- Slide 1 -->
+            <div class="slide active" style="background-image: url('img/slide1.jpeg')">
+                <div class="slide-content max-w-3xl">
+                    <h1 class="text-5xl md:text-7xl mb-6">Bring Nature's Freshness Home</h1>
+                    <p class="text-lg md:text-xl mb-10 font-light opacity-90">Premium ornamental plant collection to
+                        beautify every corner of your home.</p>
+                    <a href="#shop"
+                        class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">Explore
+                        Collection</a>
+                </div>
             </div>
-        </div>
 
-        <!-- Slide 2 -->
-        <div class="slide" style="background-image: url('img/slide2.jpeg')">
-            <div class="slide-content max-w-3xl">
-                <h1 class="text-5xl md:text-7xl mb-6">Exotic Indoor Plants</h1>
-                <p class="text-lg md:text-xl mb-10 font-light opacity-90">The best choice for fresher air circulation
-                    and minimalist aesthetics.</p>
-                <a href="#shop"
-                    class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">View
-                    Products</a>
+            <!-- Slide 2 -->
+            <div class="slide" style="background-image: url('img/slide2.jpeg')">
+                <div class="slide-content max-w-3xl">
+                    <h1 class="text-5xl md:text-7xl mb-6">Exotic Indoor Plants</h1>
+                    <p class="text-lg md:text-xl mb-10 font-light opacity-90">The best choice for fresher air circulation
+                        and minimalist aesthetics.</p>
+                    <a href="#shop"
+                        class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">View
+                        Products</a>
+                </div>
             </div>
-        </div>
 
-        <!-- Slide 3 -->
-        <div class="slide" style="background-image: url('img/slide3.jpeg')">
-            <div class="slide-content max-w-3xl">
-                <h1 class="text-5xl md:text-7xl mb-6">Rare Monstera Collection</h1>
-                <p class="text-lg md:text-xl mb-10 font-light opacity-90">Get unique Monstera varieties rarely found
-                    elsewhere.</p>
-                <a href="#shop"
-                    class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">Check
-                    Plants</a>
+            <!-- Slide 3 -->
+            <div class="slide" style="background-image: url('img/slide3.jpeg')">
+                <div class="slide-content max-w-3xl">
+                    <h1 class="text-5xl md:text-7xl mb-6">Rare Monstera Collection</h1>
+                    <p class="text-lg md:text-xl mb-10 font-light opacity-90">Get unique Monstera varieties rarely found
+                        elsewhere.</p>
+                    <a href="#shop"
+                        class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">Check
+                        Plants</a>
+                </div>
             </div>
         </div>
 
         <!-- Dots Navigation -->
-        <div class="dots">
+        <div id="heroDotsContainer" class="dots">
             <button class="dot active" onclick="setSlide(0)" aria-label="Go to slide 1"></button>
             <button class="dot" onclick="setSlide(1)" aria-label="Go to slide 2"></button>
             <button class="dot" onclick="setSlide(2)" aria-label="Go to slide 3"></button>
@@ -303,6 +316,9 @@
                     </div>
                 </a>
             </div>
+
+            <!-- Dynamic Accepted Payment Methods (Managed via Dashboard > Settings) -->
+            <div id="paymentMethodsBox" class="hidden mt-12 bg-white rounded-2xl border border-[#2d4a3e]/10 p-6 sm:p-8 shadow-sm"></div>
         </div>
     </section>
 
@@ -668,6 +684,9 @@
                     <span>Need Help? Chat WhatsApp</span>
                 </a>
             </div>
+
+            <!-- Dynamic Accepted Payment Methods (Managed via Dashboard > Settings) -->
+            <div id="paymentMethodsBox" class="hidden mt-12 bg-white rounded-2xl border border-[#2d4a3e]/10 p-6 sm:p-8 shadow-sm"></div>
         </div>
     </section>
 
@@ -776,6 +795,7 @@
     <script src="js/shopify-config.js?v=20261221f"></script>
     <script src="js/shopify-client.js?v=20261221g"></script>
     <script src="js/shopify-cart.js?v=20261221g"></script>
+    <script src="js/site-settings-loader.js?v=20261221"></script>
     <script>
         function escapeHtmlText(str) {
             return String(str || '')
@@ -1438,67 +1458,149 @@
     </script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Slider elements
             const slider = document.querySelector('.slider-container');
-            const slides = document.querySelectorAll('.slide');
-            const dots = document.querySelectorAll('.dot');
+            const slidesContainer = document.getElementById('heroSlidesList');
+            const dotsContainer = document.getElementById('heroDotsContainer');
+            let slides = document.querySelectorAll('.slide');
+            let dots = document.querySelectorAll('.dot');
             let currentSlide = 0;
             let slideInterval;
 
-            // Function to show a specific slide
+            function escapeHeroText(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function sanitizeHeroLink(url) {
+                const raw = String(url || '').trim();
+                if (!raw || /^(javascript|data|vbscript):/i.test(raw)) return '#shop';
+                return raw;
+            }
+
+            function sanitizeHeroMedia(url) {
+                const raw = String(url || '').trim();
+                if (!raw || raw.indexOf('..') !== -1) return '';
+                if (/^(https?:\/\/|img\/)/i.test(raw)) return raw;
+                return '';
+            }
+
             function showSlide(index) {
-                // Wrap around if index is out of bounds
+                slides = document.querySelectorAll('.slide');
+                dots = document.querySelectorAll('.dot');
+                if (!slides.length) return;
+
                 currentSlide = (index + slides.length) % slides.length;
 
-                // Update slides
                 slides.forEach((slide, i) => {
-                    if (i === currentSlide) {
-                        slide.style.opacity = '1';
-                        slide.style.visibility = 'visible';
-                    } else {
-                        slide.style.opacity = '0';
-                        slide.style.visibility = 'hidden';
+                    const isAct = (i === currentSlide);
+                    slide.classList.toggle('active', isAct);
+                    slide.style.opacity = isAct ? '1' : '0';
+                    slide.style.visibility = isAct ? 'visible' : 'hidden';
+                    const vid = slide.querySelector('video');
+                    if (vid) {
+                        if (isAct) {
+                            const p = vid.play();
+                            if (p && typeof p.catch === 'function') p.catch(() => {});
+                        } else {
+                            vid.pause();
+                        }
                     }
                 });
 
-                // Update dots
                 dots.forEach((dot, i) => {
                     dot.classList.toggle('active', i === currentSlide);
                 });
             }
 
-            // Go to next slide
             function nextSlide() {
+                if (slides.length <= 1) return;
                 showSlide(currentSlide + 1);
             }
 
-            // Go to previous slide
             function prevSlide() {
+                if (slides.length <= 1) return;
                 showSlide(currentSlide - 1);
             }
 
-            // Set slide by index
             window.setSlide = function (index) {
                 showSlide(index);
                 resetTimer();
             };
 
-            // Reset the timer
             function resetTimer() {
                 clearInterval(slideInterval);
                 startSlider();
             }
 
-            // Start the slider
             function startSlider() {
+                clearInterval(slideInterval);
+                if (slides.length <= 1) return;
                 slideInterval = setInterval(() => {
                     nextSlide();
-                }, 5000); // Change slide every 5 seconds
+                }, 5000);
             }
 
-            // Initialize slider
+            function renderDynamicHeroSlides(items) {
+                if (!slidesContainer || !dotsContainer || !Array.isArray(items)) return;
+                const activeSlides = items.filter(s => s && s.active !== false);
+                if (activeSlides.length === 0) return;
+
+                slidesContainer.innerHTML = activeSlides.map((s, idx) => {
+                    const isVideo = String(s.mediaType || '').toUpperCase() === 'VIDEO';
+                    const mediaSrc = sanitizeHeroMedia(s.mediaUrl) || 'img/slide1.jpeg';
+                    const posterSrc = sanitizeHeroMedia(s.posterUrl);
+                    const btnHref = escapeHeroText(sanitizeHeroLink(s.buttonLink));
+                    const btnLabel = escapeHeroText(s.buttonText || 'Explore Collection');
+                    const titleHtml = escapeHeroText(s.title || '');
+                    const subtitleHtml = escapeHeroText(s.subtitle || '');
+
+                    const bgAttr = !isVideo ? (' style="background-image: url(\'' + escapeHeroText(mediaSrc) + '\')"') : '';
+                    const videoEl = isVideo
+                        ? ('<video class="hero-bg-video" src="' + escapeHeroText(mediaSrc) + '"' + (posterSrc ? (' poster="' + escapeHeroText(posterSrc) + '"') : '') + ' autoplay muted loop playsinline preload="metadata"></video>')
+                        : '';
+
+                    return [
+                        '<div class="slide' + (idx === 0 ? ' active' : '') + '"' + bgAttr + '>',
+                        '  ' + videoEl,
+                        '  <div class="slide-content max-w-3xl">',
+                        '    <h1 class="text-5xl md:text-7xl mb-6">' + titleHtml + '</h1>',
+                        subtitleHtml ? '    <p class="text-lg md:text-xl mb-10 font-light opacity-90">' + subtitleHtml + '</p>' : '',
+                        '    <a href="' + btnHref + '" class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">' + btnLabel + '</a>',
+                        '  </div>',
+                        '</div>'
+                    ].join('\n');
+                }).join('\n');
+
+                if (activeSlides.length > 1) {
+                    dotsContainer.classList.remove('hidden');
+                    dotsContainer.innerHTML = activeSlides.map((_, idx) => {
+                        return '<button class="dot' + (idx === 0 ? ' active' : '') + '" onclick="setSlide(' + idx + ')" aria-label="Go to slide ' + (idx + 1) + '"></button>';
+                    }).join('\n');
+                } else {
+                    dotsContainer.innerHTML = '';
+                    dotsContainer.classList.add('hidden');
+                }
+
+                showSlide(0);
+                resetTimer();
+            }
+
             showSlide(0);
             startSlider();
+
+            fetch('data/hero-slides.json?v=' + Date.now())
+                .then(res => {
+                    if (!res.ok) throw new Error('Hero config not found');
+                    return res.json();
+                })
+                .then(data => {
+                    renderDynamicHeroSlides(data);
+                })
+                .catch(() => {});
 
             // Touch events for mobile
             if (slider) {

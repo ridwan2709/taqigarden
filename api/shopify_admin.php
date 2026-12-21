@@ -3131,6 +3131,48 @@ GRAPHQL;
         ]);
         break;
 
+    case 'get_shop_overview':
+        $shopGql = <<<'GRAPHQL'
+query ShopOverview {
+  shop {
+    name
+    contactEmail
+    currencyCode
+    myshopifyDomain
+    primaryDomain {
+      url
+    }
+  }
+}
+GRAPHQL;
+        $rawShop = shopify_admin_graphql_raw($cfg, $shopGql);
+        if (empty($rawShop['ok'])) {
+            taqi_json_response([
+                'success' => true,
+                'storeDomain' => $cfg['domain'],
+                'shop' => [
+                    'name' => 'Taqi Garden',
+                    'currencyCode' => 'USD',
+                    'myshopifyDomain' => $cfg['domain'],
+                    'contactEmail' => '',
+                    'primaryUrl' => '',
+                ],
+            ]);
+        }
+        $sNode = $rawShop['data']['shop'] ?? [];
+        taqi_json_response([
+            'success' => true,
+            'storeDomain' => $cfg['domain'],
+            'shop' => [
+                'name' => $sNode['name'] ?? 'Taqi Garden',
+                'currencyCode' => $sNode['currencyCode'] ?? 'USD',
+                'myshopifyDomain' => $sNode['myshopifyDomain'] ?? $cfg['domain'],
+                'contactEmail' => $sNode['contactEmail'] ?? '',
+                'primaryUrl' => $sNode['primaryDomain']['url'] ?? '',
+            ],
+        ]);
+        break;
+
     default:
         taqi_json_response([
             'success' => false,

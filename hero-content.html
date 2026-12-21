@@ -1,0 +1,554 @@
+<!-- Hero Banner / Slider Management -->
+<section id="heroAdminRoot" class="py-4 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900 brand-font">Pengaturan Hero Banner Beranda</h2>
+            <p class="text-sm text-gray-500 mt-0.5">Kelola slide banner utama di halaman depan website — mendukung latar Foto maupun Video (MP4 / WebM / MOV).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="index.html#home" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 text-sm font-medium hover:bg-gray-50 transition">
+                <svg class="w-4 h-4 text-[#2d4a3e]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Preview Beranda</span>
+            </a>
+            <button type="button" id="addHeroSlideBtn"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2d4a3e] hover:bg-[#4f7962] text-white text-sm font-semibold shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <span>Tambah Slide Banner</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="heroSlidesGrid" class="space-y-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-400 text-sm">Memuat daftar slide banner...</div>
+    </div>
+</section>
+
+<!-- Add / Edit Hero Slide Modal -->
+<div id="heroSlideModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl my-8 overflow-hidden">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+            <h3 id="heroModalTitle" class="text-lg font-bold text-[#2d4a3e] brand-font">Edit Slide Banner</h3>
+            <button type="button" id="closeHeroModalBtn" class="text-gray-400 hover:text-gray-700 p-1 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <form id="heroSlideForm" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+            <input type="hidden" id="hsId">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label for="hsTitle" class="block text-sm font-medium text-gray-700 mb-1">Judul Utama Banner *</label>
+                    <input type="text" id="hsTitle" required placeholder="Bring Nature's Freshness Home"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="hsSubtitle" class="block text-sm font-medium text-gray-700 mb-1">Subjudul / Keterangan</label>
+                    <textarea id="hsSubtitle" rows="2" placeholder="Premium ornamental plant collection to beautify every corner of your home."
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none"></textarea>
+                </div>
+                <div>
+                    <label for="hsBtnText" class="block text-sm font-medium text-gray-700 mb-1">Teks Tombol</label>
+                    <input type="text" id="hsBtnText" value="Explore Collection"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="hsBtnLink" class="block text-sm font-medium text-gray-700 mb-1">Link Tujuan Tombol</label>
+                    <input type="text" id="hsBtnLink" value="#shop" placeholder="#shop atau koleksi.html"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+
+                <!-- Media Type Switch -->
+                <div class="sm:col-span-2 pt-1">
+                    <span class="block text-sm font-medium text-gray-700 mb-2">Tipe Media Latar Belakang *</span>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 cursor-pointer hover:border-[#2d4a3e] transition has-[:checked]:border-[#2d4a3e] has-[:checked]:bg-emerald-50/60">
+                            <input type="radio" name="hsMediaType" value="IMAGE" checked class="text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Foto / Gambar</p>
+                                <p class="text-[11px] text-gray-500">JPG, PNG, WebP, GIF</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 cursor-pointer hover:border-[#2d4a3e] transition has-[:checked]:border-[#2d4a3e] has-[:checked]:bg-emerald-50/60">
+                            <input type="radio" name="hsMediaType" value="VIDEO" class="text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Video Background</p>
+                                <p class="text-[11px] text-gray-500">MP4, WebM, MOV (Autoplay Loop)</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Image Media Inputs -->
+                <div id="hsImageInputsWrap" class="sm:col-span-2 space-y-3 bg-gray-50 border border-gray-200 rounded-xl p-4">
+                    <div>
+                        <label for="hsImageFile" class="block text-xs font-semibold text-gray-700 mb-1">Unggah Foto Baru (Maks. 5MB)</label>
+                        <input type="file" id="hsImageFile" accept="image/jpeg,image/png,image/gif,image/webp"
+                            class="block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#2d4a3e] file:text-white hover:file:bg-[#4f7962]">
+                    </div>
+                    <div>
+                        <label for="hsMediaUrl" class="block text-xs font-semibold text-gray-700 mb-1">Atau Path / URL Gambar Langsung</label>
+                        <input type="text" id="hsMediaUrl" placeholder="img/slide1.jpeg atau https://..."
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                </div>
+
+                <!-- Video Media Inputs -->
+                <div id="hsVideoInputsWrap" class="sm:col-span-2 hidden space-y-3 bg-gray-50 border border-gray-200 rounded-xl p-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="hsVideoFile" class="block text-xs font-semibold text-gray-700">Unggah File Video (MP4 / WebM / MOV)</label>
+                            <span id="heroServerLimitNote" class="text-[11px] text-amber-700 font-medium"></span>
+                        </div>
+                        <input type="file" id="hsVideoFile" accept="video/mp4,video/webm,video/quicktime"
+                            class="block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#2d4a3e] file:text-white hover:file:bg-[#4f7962]">
+                    </div>
+                    <div>
+                        <label for="hsVideoUrl" class="block text-xs font-semibold text-gray-700 mb-1">Atau Tempel URL Video (.mp4 / Shopify CDN)</label>
+                        <input type="text" id="hsVideoUrl" placeholder="https://cdn.shopify.com/.../hero.mp4 atau img/hero/videos/..."
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                        <p class="text-[11px] text-gray-500 mt-1">Jika file video terlalu besar melebihi batas server PHP, Anda bisa mengunggah videonya lalu menempelkan link URL `.mp4` di sini.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-gray-200">
+                        <div>
+                            <label for="hsPosterFile" class="block text-xs font-semibold text-gray-700 mb-1">Poster Cadangan (Opsional)</label>
+                            <input type="file" id="hsPosterFile" accept="image/jpeg,image/png,image/gif,image/webp"
+                                class="block w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white">
+                        </div>
+                        <div>
+                            <label for="hsPosterUrl" class="block text-xs font-semibold text-gray-700 mb-1">Atau Path/URL Poster</label>
+                            <input type="text" id="hsPosterUrl" placeholder="img/slide1.jpeg"
+                                class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Preview Box -->
+                <div class="sm:col-span-2">
+                    <span class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Preview Media</span>
+                    <div id="hsPreviewBox" class="relative w-full h-44 rounded-xl overflow-hidden bg-gray-900 border border-gray-200 flex items-center justify-center text-gray-400 text-xs">
+                        Belum ada media dipilih
+                    </div>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
+                        <input type="checkbox" id="hsActive" checked class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                        <span>Tampilkan slide ini di halaman utama</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-3 border-t border-gray-100">
+                <button type="button" id="cancelHeroModalBtn"
+                    class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50">Batal</button>
+                <button type="submit" id="saveHeroSlideBtn"
+                    class="px-5 py-2 rounded-lg bg-[#2d4a3e] text-white text-sm font-semibold hover:bg-[#4f7962] transition disabled:opacity-60">
+                    Simpan Slide Banner
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Confirm Delete Hero Slide Modal -->
+<div id="heroConfirmModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60] hidden">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+        <h3 class="text-lg font-bold text-gray-900">Hapus Slide Banner?</h3>
+        <p id="heroConfirmText" class="text-sm text-gray-600">Slide ini akan dihapus dari banner beranda website.</p>
+        <div class="flex justify-end gap-2.5 pt-2">
+            <button type="button" id="cancelDeleteHeroBtn"
+                class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">Batal</button>
+            <button type="button" id="confirmDeleteHeroBtn"
+                class="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-60">Hapus</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var heroState = {
+        slides: [],
+        serverLimits: null,
+        pendingDeleteId: '',
+        previewObjectUrls: []
+    };
+
+    function esc(str) {
+        return window.TaqiEscapeHtml ? window.TaqiEscapeHtml(str) : String(str || '');
+    }
+
+    function toast(msg, type) {
+        if (window.TaqiExport && window.TaqiExport.showToast) {
+            window.TaqiExport.showToast(msg, type);
+        }
+    }
+
+    function clearPreviewObjectUrls() {
+        heroState.previewObjectUrls.forEach(function (u) {
+            try { URL.revokeObjectURL(u); } catch (_e) {}
+        });
+        heroState.previewObjectUrls = [];
+    }
+
+    async function callHeroApi(payload, isFormData) {
+        var authHeaders = window.TaqiAuth ? await window.TaqiAuth.getAuthHeaders() : {};
+        var headers = Object.assign({}, authHeaders);
+        var body;
+        if (isFormData) {
+            body = payload;
+        } else {
+            headers['Content-Type'] = 'application/json';
+            body = JSON.stringify(payload);
+        }
+
+        var response = await fetch('api/hero_banner.php', {
+            method: 'POST',
+            headers: headers,
+            body: body
+        });
+        var data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Gagal memproses permintaan Hero Banner.');
+        }
+        return data;
+    }
+
+    function renderSlidesList() {
+        var grid = document.getElementById('heroSlidesGrid');
+        if (!grid) return;
+
+        if (!heroState.slides || heroState.slides.length === 0) {
+            grid.innerHTML = '<div class="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-500 text-sm">Belum ada slide banner. Klik "Tambah Slide Banner" untuk membuat yang baru.</div>';
+            return;
+        }
+
+        grid.innerHTML = heroState.slides.map(function (slide, idx) {
+            var isVideo = String(slide.mediaType || '').toUpperCase() === 'VIDEO';
+            var mediaThumbHtml = isVideo
+                ? '<video src="' + esc(slide.mediaUrl) + '" poster="' + esc(slide.posterUrl || '') + '" muted loop playsinline autoplay class="w-full h-full object-cover"></video>'
+                : '<img src="' + esc(slide.mediaUrl || 'img/slide1.jpeg') + '" alt="' + esc(slide.title) + '" class="w-full h-full object-cover" onerror="this.onerror=null;this.src=\'img/placeholder.jpg\'">';
+
+            var typeBadge = isVideo
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 uppercase">Video</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 uppercase">Foto</span>';
+
+            var statusBadge = slide.active !== false
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">Aktif</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600">Disembunyikan</span>';
+
+            var isFirst = idx === 0;
+            var isLast = idx === heroState.slides.length - 1;
+
+            return [
+                '<div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 flex flex-col md:flex-row gap-4 items-stretch md:items-center">',
+                '  <div class="relative w-full md:w-56 h-36 rounded-xl overflow-hidden bg-gray-900 flex-shrink-0">',
+                '    ' + mediaThumbHtml,
+                '    <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/65 text-white text-[10px] font-bold">Slide #' + (idx + 1) + '</span>',
+                '  </div>',
+                '  <div class="flex-1 min-w-0 space-y-1.5">',
+                '    <div class="flex flex-wrap items-center gap-2">' + typeBadge + statusBadge + '</div>',
+                '    <h3 class="text-base sm:text-lg font-bold text-gray-900 truncate">' + esc(slide.title) + '</h3>',
+                '    <p class="text-xs sm:text-sm text-gray-600 line-clamp-2">' + esc(slide.subtitle || '-') + '</p>',
+                '    <p class="text-xs text-gray-400 truncate">Tombol: <strong class="text-gray-600">' + esc(slide.buttonText || 'Explore Collection') + '</strong> &rarr; ' + esc(slide.buttonLink || '#shop') + '</p>',
+                '  </div>',
+                '  <div class="flex flex-wrap md:flex-col items-center md:items-end justify-between gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-gray-100">',
+                '    <div class="flex items-center gap-1">',
+                '      <button type="button" data-hero-move="up" data-id="' + esc(slide.id) + '" ' + (isFirst ? 'disabled' : '') + ' title="Naikkan urutan" class="p-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40">',
+                '        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg>',
+                '      </button>',
+                '      <button type="button" data-hero-move="down" data-id="' + esc(slide.id) + '" ' + (isLast ? 'disabled' : '') + ' title="Turunkan urutan" class="p-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40">',
+                '        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>',
+                '      </button>',
+                '    </div>',
+                '    <div class="flex items-center gap-1.5">',
+                '      <button type="button" data-hero-toggle="' + esc(slide.id) + '" data-next="' + (slide.active !== false ? '0' : '1') + '" class="px-2.5 py-1.5 rounded-lg text-xs font-medium ' + (slide.active !== false ? 'bg-amber-50 text-amber-800 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100') + '">' + (slide.active !== false ? 'Sembunyikan' : 'Aktifkan') + '</button>',
+                '      <button type="button" data-hero-edit="' + esc(slide.id) + '" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100">Edit</button>',
+                '      <button type="button" data-hero-delete="' + esc(slide.id) + '" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-700 hover:bg-red-100">Hapus</button>',
+                '    </div>',
+                '  </div>',
+                '</div>'
+            ].join('\n');
+        }).join('\n');
+    }
+
+    async function loadHeroSlides() {
+        var grid = document.getElementById('heroSlidesGrid');
+        try {
+            var res = await callHeroApi({ action: 'list' }, false);
+            heroState.slides = res.slides || [];
+            heroState.serverLimits = res.serverLimits || null;
+            var limitNote = document.getElementById('heroServerLimitNote');
+            if (limitNote && heroState.serverLimits && heroState.serverLimits.uploadMaxFilesize) {
+                limitNote.textContent = 'Batas upload PHP: ' + heroState.serverLimits.uploadMaxFilesize;
+            }
+            renderSlidesList();
+        } catch (err) {
+            if (grid) {
+                grid.innerHTML = '<div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-6 text-center text-sm">' + esc(err.message) + '</div>';
+            }
+        }
+    }
+
+    function getSelectedMediaType() {
+        var checked = document.querySelector('input[name="hsMediaType"]:checked');
+        return checked ? checked.value : 'IMAGE';
+    }
+
+    function renderModalPreview() {
+        clearPreviewObjectUrls();
+        var box = document.getElementById('hsPreviewBox');
+        if (!box) return;
+        var mType = getSelectedMediaType();
+
+        if (mType === 'VIDEO') {
+            var vidInput = document.getElementById('hsVideoFile');
+            var vidUrlInput = document.getElementById('hsVideoUrl');
+            var posterUrlInput = document.getElementById('hsPosterUrl');
+            var srcUrl = '';
+            if (vidInput && vidInput.files && vidInput.files[0]) {
+                srcUrl = URL.createObjectURL(vidInput.files[0]);
+                heroState.previewObjectUrls.push(srcUrl);
+            } else if (vidUrlInput && vidUrlInput.value.trim()) {
+                srcUrl = vidUrlInput.value.trim();
+            }
+            if (!srcUrl) {
+                box.innerHTML = '<span>Unggah file video atau tempel URL video untuk melihat preview</span>';
+                return;
+            }
+            var posterAttr = (posterUrlInput && posterUrlInput.value.trim()) ? (' poster="' + esc(posterUrlInput.value.trim()) + '"') : '';
+            box.innerHTML = '<video src="' + esc(srcUrl) + '"' + posterAttr + ' muted loop autoplay playsinline controls class="w-full h-full object-cover"></video>';
+        } else {
+            var imgInput = document.getElementById('hsImageFile');
+            var imgUrlInput = document.getElementById('hsMediaUrl');
+            var imgSrc = '';
+            if (imgInput && imgInput.files && imgInput.files[0]) {
+                imgSrc = URL.createObjectURL(imgInput.files[0]);
+                heroState.previewObjectUrls.push(imgSrc);
+            } else if (imgUrlInput && imgUrlInput.value.trim()) {
+                imgSrc = imgUrlInput.value.trim();
+            }
+            if (!imgSrc) {
+                box.innerHTML = '<span>Pilih foto atau masukkan URL gambar untuk melihat preview</span>';
+                return;
+            }
+            box.innerHTML = '<img src="' + esc(imgSrc) + '" alt="Hero preview" class="w-full h-full object-cover" onerror="this.onerror=null;this.src=\'img/placeholder.jpg\'">';
+        }
+    }
+
+    function syncMediaTypeFields() {
+        var mType = getSelectedMediaType();
+        var imgWrap = document.getElementById('hsImageInputsWrap');
+        var vidWrap = document.getElementById('hsVideoInputsWrap');
+        if (imgWrap) imgWrap.classList.toggle('hidden', mType !== 'IMAGE');
+        if (vidWrap) vidWrap.classList.toggle('hidden', mType !== 'VIDEO');
+        renderModalPreview();
+    }
+
+    function openHeroSlideModal(slide) {
+        var modal = document.getElementById('heroSlideModal');
+        var form = document.getElementById('heroSlideForm');
+        var titleEl = document.getElementById('heroModalTitle');
+        if (!modal || !form) return;
+
+        form.reset();
+        clearPreviewObjectUrls();
+        document.getElementById('hsId').value = slide ? (slide.id || '') : '';
+        document.getElementById('hsTitle').value = slide ? (slide.title || '') : '';
+        document.getElementById('hsSubtitle').value = slide ? (slide.subtitle || '') : '';
+        document.getElementById('hsBtnText').value = slide ? (slide.buttonText || 'Explore Collection') : 'Explore Collection';
+        document.getElementById('hsBtnLink').value = slide ? (slide.buttonLink || '#shop') : '#shop';
+        document.getElementById('hsActive').checked = slide ? (slide.active !== false) : true;
+
+        var mType = slide && String(slide.mediaType || '').toUpperCase() === 'VIDEO' ? 'VIDEO' : 'IMAGE';
+        var radio = document.querySelector('input[name="hsMediaType"][value="' + mType + '"]');
+        if (radio) radio.checked = true;
+
+        document.getElementById('hsMediaUrl').value = (slide && mType === 'IMAGE') ? (slide.mediaUrl || '') : '';
+        document.getElementById('hsVideoUrl').value = (slide && mType === 'VIDEO') ? (slide.mediaUrl || '') : '';
+        document.getElementById('hsPosterUrl').value = (slide && mType === 'VIDEO') ? (slide.posterUrl || '') : '';
+
+        if (titleEl) titleEl.textContent = slide ? 'Edit Slide Banner' : 'Tambah Slide Banner';
+        syncMediaTypeFields();
+        modal.classList.remove('hidden');
+    }
+
+    function closeHeroSlideModal() {
+        var modal = document.getElementById('heroSlideModal');
+        if (modal) modal.classList.add('hidden');
+        clearPreviewObjectUrls();
+    }
+
+    function openConfirmDeleteHero(slide) {
+        heroState.pendingDeleteId = slide.id || '';
+        if (!heroState.pendingDeleteId) return;
+        document.getElementById('heroConfirmText').textContent = 'Slide "' + (slide.title || 'Banner') + '" akan dihapus permanen.';
+        document.getElementById('heroConfirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmDeleteHero() {
+        heroState.pendingDeleteId = '';
+        document.getElementById('heroConfirmModal').classList.add('hidden');
+    }
+
+    function initHeroPage() {
+        var root = document.getElementById('heroAdminRoot');
+        if (!root || root.dataset.initialized === 'true') return;
+        root.dataset.initialized = 'true';
+
+        document.getElementById('addHeroSlideBtn').addEventListener('click', function () {
+            openHeroSlideModal(null);
+        });
+        document.getElementById('closeHeroModalBtn').addEventListener('click', closeHeroSlideModal);
+        document.getElementById('cancelHeroModalBtn').addEventListener('click', closeHeroSlideModal);
+        document.getElementById('cancelDeleteHeroBtn').addEventListener('click', closeConfirmDeleteHero);
+
+        document.querySelectorAll('input[name="hsMediaType"]').forEach(function (r) {
+            r.addEventListener('change', syncMediaTypeFields);
+        });
+
+        ['hsImageFile', 'hsMediaUrl', 'hsVideoFile', 'hsVideoUrl', 'hsPosterUrl'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', renderModalPreview);
+                if (el.tagName === 'INPUT' && el.type === 'text') {
+                    el.addEventListener('input', renderModalPreview);
+                }
+            }
+        });
+
+        document.getElementById('heroSlideForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var btn = document.getElementById('saveHeroSlideBtn');
+            var origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                var mType = getSelectedMediaType();
+                var fd = new FormData();
+                fd.append('action', 'save_slide');
+                fd.append('id', document.getElementById('hsId').value);
+                fd.append('title', document.getElementById('hsTitle').value.trim());
+                fd.append('subtitle', document.getElementById('hsSubtitle').value.trim());
+                fd.append('buttonText', document.getElementById('hsBtnText').value.trim());
+                fd.append('buttonLink', document.getElementById('hsBtnLink').value.trim());
+                fd.append('mediaType', mType);
+                fd.append('active', document.getElementById('hsActive').checked ? '1' : '0');
+
+                if (mType === 'IMAGE') {
+                    fd.append('mediaUrl', document.getElementById('hsMediaUrl').value.trim());
+                    var imgFile = document.getElementById('hsImageFile').files[0];
+                    if (imgFile) {
+                        if (imgFile.size > 5242880) throw new Error('Ukuran gambar maksimal 5MB.');
+                        fd.append('mediaFile', imgFile);
+                    }
+                } else {
+                    fd.append('mediaUrl', document.getElementById('hsVideoUrl').value.trim());
+                    fd.append('posterUrl', document.getElementById('hsPosterUrl').value.trim());
+                    var vidFile = document.getElementById('hsVideoFile').files[0];
+                    if (vidFile) {
+                        if (heroState.serverLimits && heroState.serverLimits.effectiveMaxBytes > 0 && vidFile.size > heroState.serverLimits.effectiveMaxBytes) {
+                            throw new Error('Ukuran video (' + (vidFile.size / 1048576).toFixed(1) + 'MB) melebihi batas upload PHP server (' + heroState.serverLimits.uploadMaxFilesize + '). Perkecil ukuran video atau gunakan URL video langsung.');
+                        }
+                        btn.textContent = 'Mengunggah video...';
+                        fd.append('videoFile', vidFile);
+                    }
+                    var posterFile = document.getElementById('hsPosterFile').files[0];
+                    if (posterFile) {
+                        if (posterFile.size > 5242880) throw new Error('Ukuran poster gambar maksimal 5MB.');
+                        fd.append('posterFile', posterFile);
+                    }
+                }
+
+                var res = await callHeroApi(fd, true);
+                heroState.slides = res.slides || heroState.slides;
+                toast(res.message || 'Slide Hero Banner berhasil disimpan.', 'success');
+                closeHeroSlideModal();
+                renderSlidesList();
+            } catch (err) {
+                toast(err.message || 'Gagal menyimpan slide.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        });
+
+        document.getElementById('heroSlidesGrid').addEventListener('click', async function (e) {
+            var editBtn = e.target.closest('[data-hero-edit]');
+            if (editBtn) {
+                var eid = editBtn.getAttribute('data-hero-edit');
+                var slide = heroState.slides.find(function (s) { return s.id === eid; });
+                if (slide) openHeroSlideModal(slide);
+                return;
+            }
+
+            var delBtn = e.target.closest('[data-hero-delete]');
+            if (delBtn) {
+                var did = delBtn.getAttribute('data-hero-delete');
+                var dSlide = heroState.slides.find(function (s) { return s.id === did; });
+                if (dSlide) openConfirmDeleteHero(dSlide);
+                return;
+            }
+
+            var toggleBtn = e.target.closest('[data-hero-toggle]');
+            if (toggleBtn) {
+                var tid = toggleBtn.getAttribute('data-hero-toggle');
+                var nextActive = toggleBtn.getAttribute('data-next') === '1';
+                toggleBtn.disabled = true;
+                try {
+                    var res = await callHeroApi({ action: 'toggle_slide', id: tid, active: nextActive }, false);
+                    heroState.slides = res.slides || heroState.slides;
+                    toast(res.message || 'Status diperbarui.', 'success');
+                    renderSlidesList();
+                } catch (err) {
+                    toast(err.message || 'Gagal mengubah status.', 'error');
+                    toggleBtn.disabled = false;
+                }
+                return;
+            }
+
+            var moveBtn = e.target.closest('[data-hero-move]');
+            if (moveBtn && !moveBtn.disabled) {
+                var mid = moveBtn.getAttribute('data-id');
+                var dir = moveBtn.getAttribute('data-hero-move');
+                moveBtn.disabled = true;
+                try {
+                    var mRes = await callHeroApi({ action: 'reorder_slide', id: mid, direction: dir }, false);
+                    heroState.slides = mRes.slides || heroState.slides;
+                    renderSlidesList();
+                } catch (err) {
+                    toast(err.message || 'Gagal mengubah urutan.', 'error');
+                    moveBtn.disabled = false;
+                }
+            }
+        });
+
+        document.getElementById('confirmDeleteHeroBtn').addEventListener('click', async function () {
+            if (!heroState.pendingDeleteId) return;
+            var btn = this;
+            var orig = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menghapus...';
+            try {
+                var res = await callHeroApi({ action: 'delete_slide', id: heroState.pendingDeleteId }, false);
+                heroState.slides = res.slides || heroState.slides;
+                toast(res.message || 'Slide dihapus.', 'success');
+                closeConfirmDeleteHero();
+                renderSlidesList();
+            } catch (err) {
+                toast(err.message || 'Gagal menghapus slide.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = orig;
+            }
+        });
+
+        loadHeroSlides();
+    }
+
+    window.initializeCollectionPage = initHeroPage;
+})();
+</script>

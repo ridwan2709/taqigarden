@@ -19,9 +19,14 @@ Options -Indexes
     RewriteRule ^api/(auth_guard|upload_helper)\.php$ - [F,L]
 </IfModule>
 
-# Security Headers dasar
+# Security Headers dasar & anti-cache HTML/JSON agar update selalu langsung terbaca
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    <FilesMatch "\.(html|json)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
 </IfModule>

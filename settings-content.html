@@ -1,0 +1,329 @@
+<!-- Settings: Payment Info, Shopify Shortcuts & Contact Configuration -->
+<section id="settingsAdminRoot" class="py-4 space-y-6 max-w-5xl">
+    <div>
+        <h2 class="text-2xl font-bold text-gray-900 brand-font">Pengaturan Website &amp; Pembayaran</h2>
+        <p class="text-sm text-gray-500 mt-0.5">Kelola info metode pembayaran ekspor website (Wise, Bank, PayPal), pintasan setting Shopify Checkout, dan informasi "Hubungi Kami".</p>
+    </div>
+
+    <!-- Shopify Integration Status & Quick Links -->
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h3 class="text-base font-bold text-[#2d4a3e]">Pembayaran &amp; Ongkir Shopify Checkout</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Gateway kasir checkout Shopify (PayPal, Xendit/Midtrans, Bogus Gateway, &amp; Manual Checkout) dikelola langsung dari Shopify Admin demi standar keamanan PCI-DSS.</p>
+            </div>
+            <span id="setShopMetaBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-[#2d4a3e]">
+                Memuat toko Shopify...
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+            <a id="linkShopifyPayments" href="https://admin.shopify.com" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-between gap-2 p-3.5 rounded-xl border border-gray-200 hover:border-[#2d4a3e] hover:bg-emerald-50/40 transition text-sm font-medium text-gray-800">
+                <span>Shopify Payments</span>
+                <svg class="w-4 h-4 text-[#2d4a3e] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+            </a>
+            <a id="linkShopifyShipping" href="https://admin.shopify.com" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-between gap-2 p-3.5 rounded-xl border border-gray-200 hover:border-[#2d4a3e] hover:bg-emerald-50/40 transition text-sm font-medium text-gray-800">
+                <span>Shipping &amp; Delivery</span>
+                <svg class="w-4 h-4 text-[#2d4a3e] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+            </a>
+            <a id="linkShopifyMarkets" href="https://admin.shopify.com" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-between gap-2 p-3.5 rounded-xl border border-gray-200 hover:border-[#2d4a3e] hover:bg-emerald-50/40 transition text-sm font-medium text-gray-800">
+                <span>Markets (Negara)</span>
+                <svg class="w-4 h-4 text-[#2d4a3e] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+            </a>
+            <a id="linkShopifyGeneral" href="https://admin.shopify.com" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-between gap-2 p-3.5 rounded-xl border border-gray-200 hover:border-[#2d4a3e] hover:bg-emerald-50/40 transition text-sm font-medium text-gray-800">
+                <span>Nama Toko &amp; Umum</span>
+                <svg class="w-4 h-4 text-[#2d4a3e] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <form id="siteSettingsForm" class="space-y-6">
+        <!-- Payment Methods Display & Manual Account Details -->
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-5">
+            <div>
+                <h3 class="text-base font-bold text-[#2d4a3e]">Metode Pembayaran yang Ditampilkan di Website</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Info di bawah ini muncul di bagian panduan pembayaran (#how-to-order) beranda untuk pembeli online maupun transfer manual WhatsApp.</p>
+            </div>
+
+            <label class="inline-flex items-center gap-2.5 text-sm font-medium text-gray-800 cursor-pointer select-none">
+                <input type="checkbox" id="setShopifyCheckoutEnabled" class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                <span>Tampilkan badge <strong>Shopify Secure Checkout</strong> (Visa / MasterCard / Payment Gateway Shopify)</span>
+            </label>
+
+            <!-- Wise Settings -->
+            <div class="bg-[#f9f7f2] border border-emerald-900/10 rounded-xl p-4 space-y-3">
+                <label class="inline-flex items-center gap-2.5 text-sm font-bold text-[#2d4a3e] cursor-pointer select-none">
+                    <input type="checkbox" id="setWiseEnabled" class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                    <span>Aktifkan Info Pembayaran Wise Transfer</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="setWiseTitle" class="block text-xs font-medium text-gray-700 mb-1">Judul Label Wise</label>
+                        <input type="text" id="setWiseTitle" placeholder="Wise Transfer (USD / International)"
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div>
+                        <label for="setWiseAccountName" class="block text-xs font-medium text-gray-700 mb-1">Nama Pemilik Akun Wise</label>
+                        <input type="text" id="setWiseAccountName" placeholder="PT Taqi Garden / Nama Anda"
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="setWiseDetails" class="block text-xs font-medium text-gray-700 mb-1">Detail Rekening / Routing / Email Wise</label>
+                        <textarea id="setWiseDetails" rows="2" placeholder="Account Number: ... | Routing/SWIFT: ... | Wise Email: ..."
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bank Wire Settings -->
+            <div class="bg-[#f9f7f2] border border-emerald-900/10 rounded-xl p-4 space-y-3">
+                <label class="inline-flex items-center gap-2.5 text-sm font-bold text-[#2d4a3e] cursor-pointer select-none">
+                    <input type="checkbox" id="setBankEnabled" class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                    <span>Aktifkan Info Transfer Bank (BCA / Mandiri / Wire)</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="setBankTitle" class="block text-xs font-medium text-gray-700 mb-1">Judul Label Bank</label>
+                        <input type="text" id="setBankTitle" placeholder="Bank Wire Transfer"
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div>
+                        <label for="setBankName" class="block text-xs font-medium text-gray-700 mb-1">Nama Bank &amp; Atas Nama</label>
+                        <input type="text" id="setBankName" placeholder="BCA a.n. Taqi Garden"
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div>
+                        <label for="setBankAccount" class="block text-xs font-medium text-gray-700 mb-1">Nomor Rekening</label>
+                        <input type="text" id="setBankAccount" placeholder="1234567890"
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label for="setBankDetails" class="block text-xs font-medium text-gray-700 mb-1">Kode SWIFT / Keterangan Tambahan (Opsional)</label>
+                        <input type="text" id="setBankDetails" placeholder="SWIFT: CENAIDJA"
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PayPal Info Settings -->
+            <div class="bg-[#f9f7f2] border border-emerald-900/10 rounded-xl p-4 space-y-3">
+                <label class="inline-flex items-center gap-2.5 text-sm font-bold text-[#2d4a3e] cursor-pointer select-none">
+                    <input type="checkbox" id="setPaypalEnabled" class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                    <span>Aktifkan Info Pembayaran PayPal</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="setPaypalEmail" class="block text-xs font-medium text-gray-700 mb-1">Email PayPal</label>
+                        <input type="email" id="setPaypalEmail" placeholder="paypal@taqigarden.com"
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div>
+                        <label for="setPaypalLink" class="block text-xs font-medium text-gray-700 mb-1">Link PayPal.Me (Opsional)</label>
+                        <input type="url" id="setPaypalLink" placeholder="https://paypal.me/taqigarden"
+                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="setPaymentNote" class="block text-xs font-semibold text-gray-700 mb-1">Catatan Pembayaran untuk Pembeli</label>
+                <input type="text" id="setPaymentNote" placeholder="Use your Order Number (#1001) as payment reference."
+                    class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+            </div>
+        </div>
+
+        <!-- Hubungi Kami / Contact Settings -->
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
+            <div>
+                <h3 class="text-base font-bold text-[#2d4a3e]">Pengaturan Kontak &amp; "Hubungi Kami"</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Perubahan otomatis memperbarui tombol WhatsApp di website publik serta halaman Contact Us (`contact.html`).</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="setWhatsapp" class="block text-sm font-medium text-gray-700 mb-1">Nomor WhatsApp Admin *</label>
+                    <input type="text" id="setWhatsapp" required placeholder="6285121090713"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    <p class="text-[11px] text-gray-400 mt-1">Gunakan format kode negara tanpa `+` (contoh: `6285121090713`).</p>
+                </div>
+                <div>
+                    <label for="setPhoneDisplay" class="block text-sm font-medium text-gray-700 mb-1">Nomor Telepon Tampil (Contact Page)</label>
+                    <input type="text" id="setPhoneDisplay" placeholder="+62 858-6290-7657"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="setEmail" class="block text-sm font-medium text-gray-700 mb-1">Email Resmi</label>
+                    <input type="email" id="setEmail" placeholder="info@taqigarden.com"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="setHours" class="block text-sm font-medium text-gray-700 mb-1">Jam Operasional</label>
+                    <input type="text" id="setHours" placeholder="Mon - Fri, 9:00 AM - 5:00 PM WIB"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="setAddress" class="block text-sm font-medium text-gray-700 mb-1">Alamat Lengkap Greenhouse</label>
+                    <textarea id="setAddress" rows="3"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end">
+            <button type="submit" id="saveSiteSettingsBtn"
+                class="px-6 py-2.5 rounded-xl bg-[#2d4a3e] hover:bg-[#4f7962] text-white text-sm font-semibold shadow-sm transition disabled:opacity-60">
+                Simpan Pengaturan
+            </button>
+        </div>
+    </form>
+</section>
+
+<script>
+(function () {
+    'use strict';
+
+    function toast(msg, type) {
+        if (window.TaqiExport && window.TaqiExport.showToast) {
+            window.TaqiExport.showToast(msg, type);
+        }
+    }
+
+    async function callJsonApi(url, payload) {
+        var authHeaders = window.TaqiAuth ? await window.TaqiAuth.getAuthHeaders() : {};
+        var headers = Object.assign({ 'Content-Type': 'application/json' }, authHeaders);
+        var res = await fetch(url, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(payload)
+        });
+        var data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Gagal memproses permintaan.');
+        }
+        return data;
+    }
+
+    function applyShopOverview(res) {
+        var domain = (res && res.storeDomain) ? res.storeDomain : '';
+        var shop = (res && res.shop) ? res.shop : {};
+        var slug = domain.replace('.myshopify.com', '');
+        var badge = document.getElementById('setShopMetaBadge');
+        if (badge) {
+            badge.textContent = (shop.name || 'Shopify Store') + ' • ' + (shop.currencyCode || 'USD');
+        }
+        if (slug) {
+            var base = 'https://admin.shopify.com/store/' + encodeURIComponent(slug);
+            var map = {
+                linkShopifyPayments: base + '/settings/payments',
+                linkShopifyShipping: base + '/settings/shipping',
+                linkShopifyMarkets: base + '/settings/markets',
+                linkShopifyGeneral: base + '/settings/general'
+            };
+            Object.keys(map).forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.href = map[id];
+            });
+        }
+    }
+
+    function populateSettingsForm(settings) {
+        var c = (settings && settings.contact) || {};
+        var p = (settings && settings.payments) || {};
+
+        document.getElementById('setWhatsapp').value = c.whatsappNumber || '6285121090713';
+        document.getElementById('setPhoneDisplay').value = c.phoneDisplay || '';
+        document.getElementById('setEmail').value = c.email || '';
+        document.getElementById('setHours').value = c.businessHours || '';
+        document.getElementById('setAddress').value = c.address || '';
+
+        document.getElementById('setShopifyCheckoutEnabled').checked = p.shopifyCheckoutEnabled !== false;
+        document.getElementById('setWiseEnabled').checked = Boolean(p.wiseEnabled);
+        document.getElementById('setWiseTitle').value = p.wiseTitle || 'Wise Transfer (USD / International)';
+        document.getElementById('setWiseAccountName').value = p.wiseAccountName || '';
+        document.getElementById('setWiseDetails').value = p.wiseDetails || '';
+
+        document.getElementById('setBankEnabled').checked = Boolean(p.bankEnabled);
+        document.getElementById('setBankTitle').value = p.bankTitle || 'Bank Wire Transfer';
+        document.getElementById('setBankName').value = p.bankName || '';
+        document.getElementById('setBankAccount').value = p.bankAccount || '';
+        document.getElementById('setBankDetails').value = p.bankDetails || '';
+
+        document.getElementById('setPaypalEnabled').checked = Boolean(p.paypalEnabled);
+        document.getElementById('setPaypalEmail').value = p.paypalEmail || '';
+        document.getElementById('setPaypalLink').value = p.paypalLink || '';
+        document.getElementById('setPaymentNote').value = p.paymentNote || '';
+    }
+
+    function initSettingsPage() {
+        var root = document.getElementById('settingsAdminRoot');
+        if (!root || root.dataset.initialized === 'true') return;
+        root.dataset.initialized = 'true';
+
+        callJsonApi('api/shopify_admin.php', { action: 'get_shop_overview' })
+            .then(applyShopOverview)
+            .catch(function () {
+                var badge = document.getElementById('setShopMetaBadge');
+                if (badge) badge.textContent = 'Shopify Terhubung';
+            });
+
+        callJsonApi('api/site_settings.php', { action: 'get' })
+            .then(function (res) {
+                populateSettingsForm(res.settings);
+            })
+            .catch(function (err) {
+                toast(err.message || 'Gagal memuat pengaturan.', 'error');
+            });
+
+        document.getElementById('siteSettingsForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var btn = document.getElementById('saveSiteSettingsBtn');
+            var orig = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                var payload = {
+                    action: 'save',
+                    contact: {
+                        whatsappNumber: document.getElementById('setWhatsapp').value.trim(),
+                        phoneDisplay: document.getElementById('setPhoneDisplay').value.trim(),
+                        email: document.getElementById('setEmail').value.trim(),
+                        businessHours: document.getElementById('setHours').value.trim(),
+                        address: document.getElementById('setAddress').value.trim()
+                    },
+                    payments: {
+                        shopifyCheckoutEnabled: document.getElementById('setShopifyCheckoutEnabled').checked,
+                        wiseEnabled: document.getElementById('setWiseEnabled').checked,
+                        wiseTitle: document.getElementById('setWiseTitle').value.trim(),
+                        wiseAccountName: document.getElementById('setWiseAccountName').value.trim(),
+                        wiseDetails: document.getElementById('setWiseDetails').value.trim(),
+                        bankEnabled: document.getElementById('setBankEnabled').checked,
+                        bankTitle: document.getElementById('setBankTitle').value.trim(),
+                        bankName: document.getElementById('setBankName').value.trim(),
+                        bankAccount: document.getElementById('setBankAccount').value.trim(),
+                        bankDetails: document.getElementById('setBankDetails').value.trim(),
+                        paypalEnabled: document.getElementById('setPaypalEnabled').checked,
+                        paypalEmail: document.getElementById('setPaypalEmail').value.trim(),
+                        paypalLink: document.getElementById('setPaypalLink').value.trim(),
+                        paymentNote: document.getElementById('setPaymentNote').value.trim()
+                    }
+                };
+                var res = await callJsonApi('api/site_settings.php', payload);
+                populateSettingsForm(res.settings);
+                toast(res.message || 'Pengaturan disimpan.', 'success');
+            } catch (err) {
+                toast(err.message || 'Gagal menyimpan pengaturan.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = orig;
+            }
+        });
+    }
+
+    window.initializeCollectionPage = initSettingsPage;
+})();
+</script>
