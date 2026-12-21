@@ -179,14 +179,27 @@
 
     <!-- ORDERS PANEL -->
     <div id="panelOrders" class="space-y-4 hidden">
-        <div class="flex justify-between items-center gap-3">
-            <button type="button" id="refreshShopifyOrdersBtn"
-                class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                <span>Refresh Orders</span>
-            </button>
+        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="shopifyOrderSearch" placeholder="Cari nomor order (#1001)..."
+                        class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] focus:border-transparent outline-none">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                </div>
+                <select id="shopifyOrderStatusFilter"
+                    class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    <option value="ALL">Semua Pengiriman</option>
+                    <option value="UNFULFILLED">Belum Dikirim (Unfulfilled)</option>
+                    <option value="FULFILLED">Sudah Dikirim (Fulfilled)</option>
+                </select>
+                <button type="button" id="refreshShopifyOrdersBtn" title="Refresh Orders"
+                    class="inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                    <span>Refresh Orders</span>
+                </button>
+            </div>
 
-            <div class="relative" id="exportShopifyOrderContainer">
+            <div class="relative self-end sm:self-auto" id="exportShopifyOrderContainer">
                 <button type="button" id="exportShopifyOrderBtn" aria-haspopup="true" aria-expanded="false"
                     class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#2d4a3e] text-white text-sm font-medium rounded-lg shadow-sm hover:bg-[#4f7962] transition disabled:opacity-60">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
@@ -217,11 +230,12 @@
                             <th class="py-3 px-4">Pembayaran</th>
                             <th class="py-3 px-4">Pengiriman</th>
                             <th class="py-3 px-4 text-right">Total</th>
+                            <th class="py-3 px-4 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="shopifyOrdersBody" class="divide-y divide-gray-100 text-xs sm:text-sm">
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-500">Klik Refresh untuk memuat pesanan Shopify.</td>
+                            <td colspan="7" class="py-12 text-center text-gray-500">Klik Refresh untuk memuat pesanan Shopify.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -351,6 +365,125 @@
     </div>
 </div>
 
+<!-- Order Detail & Fulfillment Tracking Modal -->
+<div id="shopifyOrderDetailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-3xl shadow-2xl my-8 overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 id="ordModalTitle" class="text-xl font-bold text-[#2d4a3e] brand-font">Detail Pesanan</h3>
+                    <span id="ordModalFinancialBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">-</span>
+                    <span id="ordModalFulfillmentBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800">-</span>
+                </div>
+                <p id="ordModalDate" class="text-xs text-gray-500 mt-0.5"></p>
+            </div>
+            <button type="button" id="closeOrderDetailModalBtn" aria-label="Tutup modal pesanan"
+                class="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div id="ordModalLoading" class="py-16 text-center text-gray-500">
+            <svg class="w-7 h-7 animate-spin mx-auto text-[#2d4a3e] mb-2" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            <p class="text-sm">Memuat rincian pesanan...</p>
+        </div>
+
+        <div id="ordModalBody" class="hidden p-6 space-y-6 overflow-y-auto">
+            <!-- Customer & Shipping Address -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-[#f9f7f2] rounded-xl p-4 border border-[#2d4a3e]/10">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Informasi Pembeli</p>
+                    <p id="ordCustomerName" class="text-sm font-semibold text-gray-900">-</p>
+                    <p id="ordCustomerEmail" class="text-xs text-gray-600 mt-0.5"></p>
+                    <p id="ordCustomerPhone" class="text-xs text-gray-600 mt-0.5"></p>
+                    <div id="ordNoteWrap" class="hidden mt-3 pt-2.5 border-t border-gray-200/80">
+                        <p class="text-[11px] font-semibold text-gray-500 uppercase">Catatan Order:</p>
+                        <p id="ordNoteText" class="text-xs text-gray-700 mt-0.5"></p>
+                    </div>
+                </div>
+
+                <div class="bg-[#f9f7f2] rounded-xl p-4 border border-[#2d4a3e]/10 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Alamat Pengiriman Ekspor</p>
+                            <button type="button" id="copyOrderAddrBtn"
+                                class="hidden inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-white border border-gray-200 text-[#2d4a3e] rounded-lg hover:bg-emerald-50 transition">
+                                Salin Alamat
+                            </button>
+                        </div>
+                        <p id="ordShippingAddress" class="text-xs text-gray-700 leading-relaxed whitespace-pre-line">-</p>
+                    </div>
+                    <p id="ordPiiNotice" class="hidden mt-2 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                        Akses detail alamat/kontak dibatasi kebijakan Protected Customer Data Shopify pada App ini.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Line Items -->
+            <div>
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2.5">Item Tanaman Dipesan</h4>
+                <div class="border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100" id="ordLineItemsList"></div>
+                <div class="mt-3 flex flex-col items-end gap-1 text-xs text-gray-600">
+                    <div>Subtotal: <span id="ordSubtotalText" class="font-medium text-gray-800">-</span></div>
+                    <div>Ongkos Kirim: <span id="ordShippingText" class="font-medium text-gray-800">-</span></div>
+                    <div class="text-sm font-bold text-[#2d4a3e] pt-1 border-t border-gray-200">Total: <span id="ordTotalText">-</span></div>
+                </div>
+            </div>
+
+            <!-- Existing Tracking History -->
+            <div id="ordTrackingHistoryWrap" class="hidden">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2.5">Riwayat Pengiriman &amp; Resi</h4>
+                <div id="ordTrackingHistoryList" class="space-y-2"></div>
+            </div>
+
+            <!-- Fulfillment / Tracking Input Form -->
+            <form id="shopifyFulfillmentForm" class="hidden bg-emerald-50/60 border border-[#2d4a3e]/20 rounded-xl p-5 space-y-4">
+                <div>
+                    <h4 class="text-sm font-bold text-[#2d4a3e]">Kirim Pesanan &amp; Input Nomor Resi</h4>
+                    <p class="text-xs text-gray-600 mt-0.5">Menyimpan nomor resi di Shopify sekaligus menandai pesanan sebagai terkirim (<em>Fulfilled</em>).</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="ordTrackingCompany" class="block text-xs font-semibold text-gray-700 mb-1">Kurir / Ekspedisi</label>
+                        <select id="ordTrackingCompany" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                            <option value="DHL Express">DHL Express</option>
+                            <option value="FedEx">FedEx</option>
+                            <option value="UPS">UPS</option>
+                            <option value="USPS">USPS</option>
+                            <option value="Other">Air Cargo / Kurir Lain</option>
+                        </select>
+                        <input type="text" id="ordTrackingCompanyCustom" placeholder="Nama kurir / Air Cargo"
+                            class="hidden mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div>
+                        <label for="ordTrackingNumber" class="block text-xs font-semibold text-gray-700 mb-1">Nomor Resi *</label>
+                        <input type="text" id="ordTrackingNumber" required placeholder="Contoh: 1234567890"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="ordTrackingUrl" class="block text-xs font-semibold text-gray-700 mb-1">Link Lacak Resi (Opsional, HTTPS)</label>
+                        <input type="url" id="ordTrackingUrl" placeholder="Kosongkan untuk auto-link dari DHL/FedEx/UPS"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div class="sm:col-span-2 flex items-center gap-2">
+                        <input type="checkbox" id="ordNotifyCustomer" checked class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                        <label for="ordNotifyCustomer" class="text-xs text-gray-700">Kirim notifikasi email resi pengiriman ke pembeli</label>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" id="submitFulfillmentBtn"
+                        class="px-5 py-2.5 rounded-lg bg-[#2d4a3e] hover:bg-[#4f7962] text-white text-xs sm:text-sm font-semibold transition disabled:opacity-60">
+                        Simpan Resi &amp; Tandai Terkirim
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
 (function () {
     'use strict';
@@ -366,10 +499,14 @@
 
     var ordState = {
         items: [],
+        search: '',
+        fulfillmentStatus: 'ALL',
         loadedOnce: false,
         pageNumber: 1,
         pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null }
     };
+    var activeOrderId = '';
+    var activeShippingAddrCopyText = '';
 
     var pendingDeleteIds = [];
     var selectedProductIds = new Set();
@@ -516,20 +653,33 @@
         if (nextBtn) nextBtn.disabled = !ordState.pageInfo.hasNextPage;
 
         if (ordState.items.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="py-12 text-center text-gray-500">Belum ada pesanan masuk di Shopify.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" class="py-12 text-center text-gray-500">Belum ada pesanan masuk di Shopify.</td></tr>';
             return;
         }
 
         tbody.innerHTML = ordState.items.map(function (ord) {
             var dateFmt = window.TaqiExport ? window.TaqiExport.formatTimestamp(ord.createdAt) : ord.createdAt;
+            var fulUpper = String(ord.fulfillmentStatus || '').toUpperCase();
+            var fulBadgeClass = fulUpper === 'FULFILLED'
+                ? 'bg-emerald-50 text-[#2d4a3e]'
+                : 'bg-amber-50 text-amber-800';
+            var trackingLine = ord.trackingSummary
+                ? '<p class="text-[11px] text-gray-500 mt-1">' + esc(ord.trackingSummary) + '</p>'
+                : '';
+
             return [
                 '<tr class="hover:bg-gray-50/70 transition-colors">',
-                '  <td class="py-3 px-4 font-semibold text-gray-900">' + esc(ord.name) + '</td>',
+                '  <td class="py-3 px-4 font-semibold text-gray-900">',
+                '    <button type="button" data-ord-detail="' + esc(ord.id) + '" class="hover:text-[#2d4a3e] hover:underline text-left">' + esc(ord.name) + '</button>',
+                '  </td>',
                 '  <td class="py-3 px-4 text-gray-600">' + esc(dateFmt) + '</td>',
                 '  <td class="py-3 px-4 text-gray-700">' + esc(ord.itemsSummary || '-') + '</td>',
                 '  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">' + esc(ord.financialStatus) + '</span></td>',
-                '  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-[#2d4a3e]">' + esc(ord.fulfillmentStatus) + '</span></td>',
+                '  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + fulBadgeClass + '">' + esc(ord.fulfillmentStatus) + '</span>' + trackingLine + '</td>',
                 '  <td class="py-3 px-4 text-right font-semibold text-[#2d4a3e]">' + esc(ord.currencyCode + ' ' + ord.totalAmount) + '</td>',
+                '  <td class="py-3 px-4 text-right whitespace-nowrap">',
+                '    <button type="button" data-ord-detail="' + esc(ord.id) + '" class="px-3 py-1.5 text-xs font-semibold text-[#2d4a3e] bg-emerald-50 hover:bg-emerald-100 rounded-lg transition">Detail / Resi</button>',
+                '  </td>',
                 '</tr>'
             ].join('\n');
         }).join('\n');
@@ -574,10 +724,14 @@
     async function loadShopifyOrders(direction) {
         var tbody = document.getElementById('shopifyOrdersBody');
         if (tbody) {
-            tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-gray-500">Memuat pesanan Shopify...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-gray-500">Memuat pesanan Shopify...</td></tr>';
         }
         try {
-            var payload = { action: 'list_orders' };
+            var payload = {
+                action: 'list_orders',
+                fulfillmentStatus: ordState.fulfillmentStatus,
+                search: ordState.search
+            };
             if (direction === 'next' && ordState.pageInfo.endCursor) {
                 payload.first = 15;
                 payload.after = ordState.pageInfo.endCursor;
@@ -596,8 +750,154 @@
         } catch (err) {
             console.error('Shopify admin orders error:', err);
             if (tbody) {
-                tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-red-600">' + esc(err.message) + '</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-red-600">' + esc(err.message) + '</td></tr>';
             }
+        }
+    }
+
+    function closeOrderDetailModal() {
+        var modal = document.getElementById('shopifyOrderDetailModal');
+        if (modal) modal.classList.add('hidden');
+        activeOrderId = '';
+        activeShippingAddrCopyText = '';
+    }
+
+    function renderOrderDetailData(ord, piiRestricted) {
+        var fmtTime = window.TaqiExport ? window.TaqiExport.formatTimestamp : function (s) { return s; };
+        document.getElementById('ordModalTitle').textContent = 'Pesanan ' + (ord.name || '');
+        document.getElementById('ordModalDate').textContent = fmtTime(ord.createdAt || '');
+        document.getElementById('ordModalFinancialBadge').textContent = ord.financialStatus || '-';
+
+        var fulBadge = document.getElementById('ordModalFulfillmentBadge');
+        var isFulfilled = String(ord.fulfillmentStatus || '').toUpperCase() === 'FULFILLED';
+        fulBadge.textContent = ord.fulfillmentStatus || '-';
+        fulBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold ' + (isFulfilled ? 'bg-emerald-50 text-[#2d4a3e]' : 'bg-amber-50 text-amber-800');
+
+        var cust = ord.customer || {};
+        document.getElementById('ordCustomerName').textContent = cust.displayName || (piiRestricted ? 'Pembeli (Terbatas)' : '-');
+        document.getElementById('ordCustomerEmail').textContent = cust.email ? ('Email: ' + cust.email) : '';
+        document.getElementById('ordCustomerPhone').textContent = cust.phone ? ('Telp: ' + cust.phone) : '';
+
+        var noteWrap = document.getElementById('ordNoteWrap');
+        var noteText = document.getElementById('ordNoteText');
+        if (ord.note && String(ord.note).trim() !== '') {
+            noteWrap.classList.remove('hidden');
+            noteText.textContent = ord.note;
+        } else {
+            noteWrap.classList.add('hidden');
+            noteText.textContent = '';
+        }
+
+        var addr = ord.shippingAddress;
+        var addrEl = document.getElementById('ordShippingAddress');
+        var copyBtn = document.getElementById('copyOrderAddrBtn');
+        var piiNotice = document.getElementById('ordPiiNotice');
+        if (addr) {
+            var lines = [
+                addr.name || '',
+                addr.address1 || '',
+                addr.address2 || '',
+                [addr.city, addr.province, addr.zip].filter(Boolean).join(', '),
+                addr.country || '',
+                addr.phone ? ('Phone: ' + addr.phone) : ''
+            ].filter(Boolean);
+            activeShippingAddrCopyText = lines.join('\n');
+            addrEl.textContent = activeShippingAddrCopyText || '-';
+            copyBtn.classList.toggle('hidden', !activeShippingAddrCopyText);
+        } else {
+            activeShippingAddrCopyText = '';
+            addrEl.textContent = piiRestricted ? 'Alamat pengiriman disembunyikan Shopify.' : 'Tidak ada alamat pengiriman.';
+            copyBtn.classList.add('hidden');
+        }
+        if (piiNotice) piiNotice.classList.toggle('hidden', !piiRestricted);
+
+        var itemsListEl = document.getElementById('ordLineItemsList');
+        var lineItems = Array.isArray(ord.lineItems) ? ord.lineItems : [];
+        if (lineItems.length === 0) {
+            itemsListEl.innerHTML = '<div class="p-4 text-xs text-gray-500 text-center">Tidak ada detail item.</div>';
+        } else {
+            itemsListEl.innerHTML = lineItems.map(function (li) {
+                var thumb = li.imageUrl || 'img/placeholder.jpg';
+                var variantLine = li.variantTitle && li.variantTitle !== 'Default Title'
+                    ? '<p class="text-[11px] text-gray-500">Varian: ' + esc(li.variantTitle) + '</p>'
+                    : '';
+                return [
+                    '<div class="p-3 flex items-center justify-between gap-3 bg-white">',
+                    '  <div class="flex items-center gap-3 min-w-0">',
+                    '    <img src="' + esc(thumb) + '" alt="' + esc(li.title) + '" class="w-11 h-11 rounded-lg object-cover bg-gray-100 flex-shrink-0" onerror="this.onerror=null;this.src=\'img/placeholder.jpg\'">',
+                    '    <div class="min-w-0">',
+                    '      <p class="text-xs sm:text-sm font-semibold text-gray-900 truncate">' + esc(li.title) + '</p>',
+                    '      ' + variantLine,
+                    '      <p class="text-[11px] text-gray-500">Qty: ' + esc(li.quantity) + '</p>',
+                    '    </div>',
+                    '  </div>',
+                    '  <div class="text-xs sm:text-sm font-semibold text-[#2d4a3e] whitespace-nowrap">' + esc((li.currencyCode || 'USD') + ' ' + (li.amount || '0')) + '</div>',
+                    '</div>'
+                ].join('\n');
+            }).join('\n');
+        }
+
+        document.getElementById('ordSubtotalText').textContent = (ord.subtotal.currencyCode || 'USD') + ' ' + (ord.subtotal.amount || '0');
+        document.getElementById('ordShippingText').textContent = (ord.shipping.currencyCode || 'USD') + ' ' + (ord.shipping.amount || '0');
+        document.getElementById('ordTotalText').textContent = (ord.total.currencyCode || 'USD') + ' ' + (ord.total.amount || '0');
+
+        var trackWrap = document.getElementById('ordTrackingHistoryWrap');
+        var trackList = document.getElementById('ordTrackingHistoryList');
+        var fulfillments = Array.isArray(ord.fulfillments) ? ord.fulfillments : [];
+        if (fulfillments.length > 0) {
+            trackWrap.classList.remove('hidden');
+            trackList.innerHTML = fulfillments.map(function (f) {
+                var tArr = Array.isArray(f.trackingInfo) ? f.trackingInfo : [];
+                var tHtml = tArr.map(function (ti) {
+                    var linkHtml = ti.url
+                        ? '<a href="' + esc(ti.url) + '" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#2d4a3e] underline ml-2">Lacak Resi</a>'
+                        : '';
+                    return '<div class="text-xs text-gray-700 mt-1">Kurir: <span class="font-semibold">' + esc(ti.company || '-') + '</span> &bull; No. Resi: <span class="font-mono font-semibold text-gray-900">' + esc(ti.number || '-') + '</span>' + linkHtml + '</div>';
+                }).join('');
+                return [
+                    '<div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">',
+                    '  <div class="flex items-center justify-between gap-2">',
+                    '    <span class="text-xs font-bold text-[#2d4a3e]">Status: ' + esc(f.displayStatus || f.status || 'FULFILLED') + '</span>',
+                    '    <span class="text-[11px] text-gray-400">' + esc(fmtTime(f.createdAt || '')) + '</span>',
+                    '  </div>',
+                    tHtml || '<p class="text-xs text-gray-500 mt-1">Terkirim tanpa nomor resi.</p>',
+                    '</div>'
+                ].join('\n');
+            }).join('\n');
+        } else {
+            trackWrap.classList.add('hidden');
+            trackList.innerHTML = '';
+        }
+
+        var fulForm = document.getElementById('shopifyFulfillmentForm');
+        var openFos = Array.isArray(ord.openFulfillmentOrders) ? ord.openFulfillmentOrders : [];
+        if (fulForm) {
+            fulForm.reset();
+            var customInput = document.getElementById('ordTrackingCompanyCustom');
+            if (customInput) customInput.classList.add('hidden');
+            fulForm.classList.toggle('hidden', openFos.length === 0);
+        }
+    }
+
+    async function openOrderDetailModal(orderId) {
+        var modal = document.getElementById('shopifyOrderDetailModal');
+        var loadingEl = document.getElementById('ordModalLoading');
+        var bodyEl = document.getElementById('ordModalBody');
+        if (!modal || !orderId) return;
+
+        activeOrderId = orderId;
+        loadingEl.classList.remove('hidden');
+        bodyEl.classList.add('hidden');
+        modal.classList.remove('hidden');
+
+        try {
+            var res = await callShopifyAdmin({ action: 'get_order_detail', id: orderId }, false);
+            renderOrderDetailData(res.order, Boolean(res.piiRestricted));
+            loadingEl.classList.add('hidden');
+            bodyEl.classList.remove('hidden');
+        } catch (err) {
+            toast(err.message || 'Gagal memuat detail pesanan.', 'error');
+            closeOrderDetailModal();
         }
     }
 
@@ -794,7 +1094,101 @@
 
         document.getElementById('refreshShopifyOrdersBtn').addEventListener('click', function () {
             ordState.pageNumber = 1;
+            ordState.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
             loadShopifyOrders();
+        });
+
+        var ordSearchTimer;
+        var ordSearchEl = document.getElementById('shopifyOrderSearch');
+        if (ordSearchEl) {
+            ordSearchEl.addEventListener('input', function (e) {
+                clearTimeout(ordSearchTimer);
+                ordSearchTimer = setTimeout(function () {
+                    ordState.search = e.target.value.trim();
+                    ordState.pageNumber = 1;
+                    ordState.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
+                    loadShopifyOrders();
+                }, 350);
+            });
+        }
+
+        var ordFilterEl = document.getElementById('shopifyOrderStatusFilter');
+        if (ordFilterEl) {
+            ordFilterEl.addEventListener('change', function (e) {
+                ordState.fulfillmentStatus = e.target.value;
+                ordState.pageNumber = 1;
+                ordState.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
+                loadShopifyOrders();
+            });
+        }
+
+        document.getElementById('shopifyOrdersBody').addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-ord-detail]');
+            if (!btn) return;
+            var ordId = btn.getAttribute('data-ord-detail');
+            if (ordId) openOrderDetailModal(ordId);
+        });
+
+        document.getElementById('closeOrderDetailModalBtn').addEventListener('click', closeOrderDetailModal);
+        document.getElementById('shopifyOrderDetailModal').addEventListener('click', function (e) {
+            if (e.target === this) closeOrderDetailModal();
+        });
+
+        document.getElementById('copyOrderAddrBtn').addEventListener('click', async function () {
+            if (!activeShippingAddrCopyText) return;
+            try {
+                await navigator.clipboard.writeText(activeShippingAddrCopyText);
+                toast('Alamat pengiriman berhasil disalin.', 'success');
+            } catch (_e) {
+                toast('Gagal menyalin otomatis, silakan salin manual.', 'warning');
+            }
+        });
+
+        var ordCourierSelect = document.getElementById('ordTrackingCompany');
+        var ordCourierCustom = document.getElementById('ordTrackingCompanyCustom');
+        if (ordCourierSelect && ordCourierCustom) {
+            ordCourierSelect.addEventListener('change', function () {
+                var isOther = this.value === 'Other';
+                ordCourierCustom.classList.toggle('hidden', !isOther);
+                if (isOther) ordCourierCustom.focus();
+            });
+        }
+
+        document.getElementById('shopifyFulfillmentForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!activeOrderId) return;
+            var btn = document.getElementById('submitFulfillmentBtn');
+            var origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan resi...';
+
+            try {
+                var selectedCompany = ordCourierSelect ? ordCourierSelect.value : 'DHL Express';
+                var company = selectedCompany === 'Other'
+                    ? ((ordCourierCustom ? ordCourierCustom.value.trim() : '') || 'Air Cargo')
+                    : selectedCompany;
+                var trackNum = document.getElementById('ordTrackingNumber').value.trim();
+                var trackUrl = document.getElementById('ordTrackingUrl').value.trim();
+                var notify = Boolean(document.getElementById('ordNotifyCustomer').checked);
+
+                await callShopifyAdmin({
+                    action: 'create_fulfillment',
+                    orderId: activeOrderId,
+                    trackingCompany: company,
+                    trackingNumber: trackNum,
+                    trackingUrl: trackUrl,
+                    notifyCustomer: notify
+                }, false);
+
+                toast('Resi pengiriman berhasil disimpan.', 'success');
+                await openOrderDetailModal(activeOrderId);
+                loadShopifyOrders();
+            } catch (err) {
+                toast(err.message || 'Gagal menyimpan resi pengiriman.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
         });
 
         // Pagination

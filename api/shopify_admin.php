@@ -1294,10 +1294,26 @@ GQL;
         $last = isset($input['last']) ? max(1, min(50, (int) $input['last'])) : null;
         $after = !empty($input['after']) ? (string) $input['after'] : null;
         $before = !empty($input['before']) ? (string) $input['before'] : null;
+        $fulfillmentFilter = strtoupper(trim((string) ($input['fulfillmentStatus'] ?? 'ALL')));
+        $search = trim((string) ($input['search'] ?? ''));
+
+        $orderQueryParts = [];
+        if ($fulfillmentFilter === 'UNFULFILLED') {
+            $orderQueryParts[] = 'fulfillment_status:unshipped';
+        } elseif ($fulfillmentFilter === 'FULFILLED') {
+            $orderQueryParts[] = 'fulfillment_status:shipped';
+        }
+        if ($search !== '') {
+            $safeSearch = preg_replace('/["\\\\:()]/', ' ', $search);
+            if (trim((string) $safeSearch) !== '') {
+                $orderQueryParts[] = trim((string) $safeSearch);
+            }
+        }
+        $orderQueryStr = implode(' AND ', $orderQueryParts);
 
         $gql = <<<'GQL'
-query AdminOrders($first: Int, $after: String, $last: Int, $before: String) {
-  orders(first: $first, after: $after, last: $last, before: $before, sortKey: CREATED_AT, reverse: true) {
+query AdminOrders($first: Int, $after: String, $last: Int, $before: String, $query: String) {
+  orders(first: $first, after: $after, last: $last, before: $before, query: $query, sortKey: CREATED_AT, reverse: true) {
     pageInfo {
       hasNextPage
       hasPreviousPage
@@ -1317,6 +1333,12 @@ query AdminOrders($first: Int, $after: String, $last: Int, $before: String) {
             currencyCode
           }
         }
+        fulfillments(first: 3) {
+          trackingInfo {
+            company
+            number
+          }
+        }
         lineItems(first: 10) {
           edges {
             node {
@@ -1331,8 +1353,8 @@ query AdminOrders($first: Int, $after: String, $last: Int, $before: String) {
 }
 GQL;
         $vars = ($last && $before)
-            ? ['last' => $last, 'before' => $before]
-            : ['first' => $first, 'after' => $after];
+            ? ['last' => $last, 'before' => $before, 'query' => $orderQueryStr !== '' ? $orderQueryStr : null]
+            : ['first' => $first, 'after' => $after, 'query' => $orderQueryStr !== '' ? $orderQueryStr : null];
 
         $data = shopify_admin_graphql($cfg, $gql, $vars);
         $conn = $data['orders'] ?? [];
@@ -1342,6 +1364,14 @@ GQL;
                 return $lEdge['node']['quantity'] . 'x ' . $lEdge['node']['title'];
             }, $n['lineItems']['edges'] ?? []);
             $money = $n['totalPriceSet']['shopMoney'] ?? ['amount' => '0', 'currencyCode' => 'USD'];
+            $trackingNumbers = [];
+            foreach (($n['fulfillments'] ?? []) as $ful) {
+                foreach (($ful['trackingInfo'] ?? []) as $ti) {
+                    if (!empty($ti['number'])) {
+                        $trackingNumbers[] = trim((string) (($ti['company'] ?? '') ? ($ti['company'] . ': ' . $ti['number']) : $ti['number']));
+                    }
+                }
+            }
 
             return [
                 'id' => $n['id'],
@@ -1352,6 +1382,7 @@ GQL;
                 'totalAmount' => $money['amount'],
                 'currencyCode' => $money['currencyCode'],
                 'itemsSummary' => implode(', ', $lines),
+                'trackingSummary' => implode(' | ', $trackingNumbers),
             ];
         }, $conn['edges'] ?? []);
 
@@ -1364,6 +1395,307 @@ GQL;
                 'startCursor' => null,
                 'endCursor' => null,
             ],
+        ]);
+        break;
+
+    case 'get_order_detail':
+        $orderId = trim((string) ($input['id'] ?? ''));
+        if ($orderId === '') {
+            taqi_json_response(['success' => false, 'message' => 'ID pesanan wajib diisi.'], 400);
+        }
+
+        $detailGqlFull = <<<'GQL'
+query OrderDetailFull($id: ID!) {
+  order(id: $id) {
+    id
+    name
+    createdAt
+    note
+    displayFinancialStatus
+    displayFulfillmentStatus
+    subtotalPriceSet { shopMoney { amount currencyCode } }
+    totalShippingPriceSet { shopMoney { amount currencyCode } }
+    totalPriceSet { shopMoney { amount currencyCode } }
+    customer {
+      displayName
+      email
+      phone
+    }
+    shippingAddress {
+      name
+      address1
+      address2
+      city
+      province
+      country
+      zip
+      phone
+    }
+    lineItems(first: 50) {
+      edges {
+        node {
+          title
+          variantTitle
+          quantity
+          originalTotalSet { shopMoney { amount currencyCode } }
+          image { url }
+        }
+      }
+    }
+    fulfillments(first: 10) {
+      id
+      status
+      displayStatus
+      createdAt
+      trackingInfo {
+        company
+        number
+        url
+      }
+    }
+    fulfillmentOrders(first: 10) {
+      nodes {
+        id
+        status
+        requestStatus
+        lineItems(first: 50) {
+          nodes {
+            id
+            totalQuantity
+            remainingQuantity
+            lineItem {
+              title
+              variantTitle
+            }
+          }
+        }
+      }
+    }
+  }
+}
+GQL;
+        $piiRestricted = false;
+        $rawRes = shopify_admin_graphql_raw($cfg, $detailGqlFull, ['id' => $orderId]);
+        if (empty($rawRes['ok'])) {
+            $errMsg = (string) ($rawRes['message'] ?? '');
+            if (stripos($errMsg, 'customer') !== false || stripos($errMsg, 'shippingAddress') !== false || stripos($errMsg, 'protected') !== false) {
+                $piiRestricted = true;
+                $detailGqlBasic = <<<'GQL'
+query OrderDetailBasic($id: ID!) {
+  order(id: $id) {
+    id
+    name
+    createdAt
+    note
+    displayFinancialStatus
+    displayFulfillmentStatus
+    subtotalPriceSet { shopMoney { amount currencyCode } }
+    totalShippingPriceSet { shopMoney { amount currencyCode } }
+    totalPriceSet { shopMoney { amount currencyCode } }
+    lineItems(first: 50) {
+      edges {
+        node {
+          title
+          variantTitle
+          quantity
+          originalTotalSet { shopMoney { amount currencyCode } }
+          image { url }
+        }
+      }
+    }
+    fulfillments(first: 10) {
+      id
+      status
+      displayStatus
+      createdAt
+      trackingInfo {
+        company
+        number
+        url
+      }
+    }
+    fulfillmentOrders(first: 10) {
+      nodes {
+        id
+        status
+        requestStatus
+        lineItems(first: 50) {
+          nodes {
+            id
+            totalQuantity
+            remainingQuantity
+            lineItem {
+              title
+              variantTitle
+            }
+          }
+        }
+      }
+    }
+  }
+}
+GQL;
+                $data = shopify_admin_graphql($cfg, $detailGqlBasic, ['id' => $orderId]);
+            } else {
+                taqi_json_response(['success' => false, 'message' => $errMsg], (int) ($rawRes['status'] ?? 400));
+            }
+        } else {
+            $data = $rawRes['data'] ?? [];
+        }
+
+        $ord = $data['order'] ?? null;
+        if (!$ord) {
+            taqi_json_response(['success' => false, 'message' => 'Pesanan tidak ditemukan di Shopify.'], 404);
+        }
+
+        $lineItems = array_map(function ($edge) {
+            $n = $edge['node'];
+            $money = $n['originalTotalSet']['shopMoney'] ?? ['amount' => '0', 'currencyCode' => 'USD'];
+            return [
+                'title' => $n['title'] ?? '',
+                'variantTitle' => $n['variantTitle'] ?? '',
+                'quantity' => (int) ($n['quantity'] ?? 1),
+                'amount' => $money['amount'],
+                'currencyCode' => $money['currencyCode'],
+                'imageUrl' => $n['image']['url'] ?? '',
+            ];
+        }, $ord['lineItems']['edges'] ?? []);
+
+        $openFulfillmentOrders = [];
+        foreach (($ord['fulfillmentOrders']['nodes'] ?? []) as $fo) {
+            $foStatus = strtoupper((string) ($fo['status'] ?? ''));
+            $remainingTotal = 0;
+            foreach (($fo['lineItems']['nodes'] ?? []) as $foLine) {
+                $remainingTotal += (int) ($foLine['remainingQuantity'] ?? 0);
+            }
+            if (in_array($foStatus, ['OPEN', 'IN_PROGRESS'], true) && $remainingTotal > 0) {
+                $openFulfillmentOrders[] = [
+                    'id' => $fo['id'],
+                    'status' => $foStatus,
+                    'remainingCount' => $remainingTotal,
+                ];
+            }
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'piiRestricted' => $piiRestricted,
+            'order' => [
+                'id' => $ord['id'],
+                'name' => $ord['name'],
+                'createdAt' => $ord['createdAt'],
+                'note' => $ord['note'] ?? '',
+                'financialStatus' => $ord['displayFinancialStatus'] ?? '-',
+                'fulfillmentStatus' => $ord['displayFulfillmentStatus'] ?? '-',
+                'subtotal' => $ord['subtotalPriceSet']['shopMoney'] ?? ['amount' => '0', 'currencyCode' => 'USD'],
+                'shipping' => $ord['totalShippingPriceSet']['shopMoney'] ?? ['amount' => '0', 'currencyCode' => 'USD'],
+                'total' => $ord['totalPriceSet']['shopMoney'] ?? ['amount' => '0', 'currencyCode' => 'USD'],
+                'customer' => $ord['customer'] ?? null,
+                'shippingAddress' => $ord['shippingAddress'] ?? null,
+                'lineItems' => $lineItems,
+                'fulfillments' => $ord['fulfillments'] ?? [],
+                'openFulfillmentOrders' => $openFulfillmentOrders,
+            ],
+        ]);
+        break;
+
+    case 'create_fulfillment':
+        $orderId = trim((string) ($input['orderId'] ?? ''));
+        $trackingCompany = trim((string) ($input['trackingCompany'] ?? ''));
+        $trackingNumber = trim((string) ($input['trackingNumber'] ?? ''));
+        $trackingUrl = trim((string) ($input['trackingUrl'] ?? ''));
+        $notifyCustomer = isset($input['notifyCustomer']) ? (bool) $input['notifyCustomer'] : true;
+
+        if ($orderId === '' || $trackingNumber === '') {
+            taqi_json_response(['success' => false, 'message' => 'ID pesanan dan nomor resi wajib diisi.'], 400);
+        }
+
+        $foQuery = <<<'GQL'
+query OrderFulfillmentOrders($id: ID!) {
+  order(id: $id) {
+    id
+    fulfillmentOrders(first: 10) {
+      nodes {
+        id
+        status
+        lineItems(first: 50) {
+          nodes {
+            id
+            remainingQuantity
+          }
+        }
+      }
+    }
+  }
+}
+GQL;
+        $foData = shopify_admin_graphql($cfg, $foQuery, ['id' => $orderId]);
+        $foNodes = $foData['order']['fulfillmentOrders']['nodes'] ?? [];
+        $lineItemsByFo = [];
+        foreach ($foNodes as $fo) {
+            $status = strtoupper((string) ($fo['status'] ?? ''));
+            $hasRemaining = false;
+            foreach (($fo['lineItems']['nodes'] ?? []) as $line) {
+                if ((int) ($line['remainingQuantity'] ?? 0) > 0) {
+                    $hasRemaining = true;
+                    break;
+                }
+            }
+            if (in_array($status, ['OPEN', 'IN_PROGRESS'], true) && $hasRemaining) {
+                $lineItemsByFo[] = [
+                    'fulfillmentOrderId' => (string) $fo['id'],
+                ];
+            }
+        }
+
+        if (empty($lineItemsByFo)) {
+            taqi_json_response([
+                'success' => false,
+                'message' => 'Tidak ada item tersisa yang perlu dikirim (pesanan mungkin sudah terkirim atau belum siap fulfillment).'
+            ], 400);
+        }
+
+        $trackingInfo = ['number' => $trackingNumber];
+        if ($trackingCompany !== '') {
+            $trackingInfo['company'] = $trackingCompany;
+        }
+        if ($trackingUrl !== '' && filter_var($trackingUrl, FILTER_VALIDATE_URL) && stripos($trackingUrl, 'https://') === 0) {
+            $trackingInfo['url'] = $trackingUrl;
+        }
+
+        $fulfillMutation = <<<'GQL'
+mutation CreateOrderFulfillment($fulfillment: FulfillmentInput!) {
+  fulfillmentCreate(fulfillment: $fulfillment) {
+    fulfillment {
+      id
+      status
+      displayStatus
+      trackingInfo {
+        company
+        number
+        url
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+        $fData = shopify_admin_graphql($cfg, $fulfillMutation, [
+            'fulfillment' => [
+                'lineItemsByFulfillmentOrder' => $lineItemsByFo,
+                'trackingInfo' => $trackingInfo,
+                'notifyCustomer' => $notifyCustomer,
+            ],
+        ]);
+        shopify_check_user_errors($fData, 'fulfillmentCreate');
+
+        taqi_json_response([
+            'success' => true,
+            'message' => 'Resi pengiriman berhasil disimpan dan status order diperbarui.',
+            'fulfillment' => $fData['fulfillmentCreate']['fulfillment'] ?? null,
         ]);
         break;
 
