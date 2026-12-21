@@ -42,6 +42,19 @@
         '  id',
         '  checkoutUrl',
         '  totalQuantity',
+        '  discountCodes {',
+        '    code',
+        '    applicable',
+        '  }',
+        '  discountAllocations {',
+        '    discountedAmount { amount currencyCode }',
+        '    ... on CartCodeDiscountAllocation {',
+        '      code',
+        '    }',
+        '    ... on CartAutomaticDiscountAllocation {',
+        '      title',
+        '    }',
+        '  }',
         '  cost {',
         '    subtotalAmount { amount currencyCode }',
         '    totalAmount { amount currencyCode }',
@@ -204,6 +217,11 @@
             '        id',
             '        handle',
             '        title',
+            '        description',
+            '        image {',
+            '          url(transform: { maxWidth: 900 })',
+            '          altText',
+            '        }',
             '      }',
             '    }',
             '  }',
@@ -212,7 +230,17 @@
 
         var data = await request(query, { first: limit }, true);
         var edges = (data && data.collections && data.collections.edges) || [];
-        return edges.map(function (edge) { return edge.node; });
+        return edges.map(function (edge) {
+            var n = edge.node || {};
+            return {
+                id: n.id || '',
+                handle: n.handle || '',
+                title: n.title || '',
+                description: n.description || '',
+                imageUrl: n.image && n.image.url ? n.image.url : '',
+                imageAlt: (n.image && n.image.altText) ? n.image.altText : (n.title || '')
+            };
+        });
     }
 
     async function queryProductsByFilter(options) {
@@ -495,6 +523,25 @@
         return result ? result.cart : null;
     }
 
+    async function updateCartDiscountCodes(cartId, discountCodes) {
+        var query = [
+            CART_FRAGMENT,
+            'mutation CartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]!) {',
+            '  cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {',
+            '    cart { ...CartFields }',
+            '    userErrors { field message }',
+            '  }',
+            '}'
+        ].join('\n');
+        var codes = Array.isArray(discountCodes) ? discountCodes : [];
+        var data = await request(query, { cartId: cartId, discountCodes: codes }, false);
+        var result = data && data.cartDiscountCodesUpdate;
+        if (result && result.userErrors && result.userErrors.length > 0) {
+            throw new Error(result.userErrors.map(function (e) { return e.message; }).join('; '));
+        }
+        return result ? result.cart : null;
+    }
+
     function pickBestVideoSource(sources) {
         if (!Array.isArray(sources) || sources.length === 0) return null;
         var valid = sources.filter(function (s) { return s && s.url; });
@@ -723,6 +770,7 @@
         addCartLines: addCartLines,
         updateCartLines: updateCartLines,
         removeCartLines: removeCartLines,
+        updateCartDiscountCodes: updateCartDiscountCodes,
         clearCache: clearCache
     };
 })(window);

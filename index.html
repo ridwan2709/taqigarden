@@ -216,7 +216,7 @@
 
     <!-- Header will be loaded here by JavaScript -->
     <div id="header-placeholder"></div>
-    <script src="js/header-loader.js?v=20261221d"></script>
+    <script src="js/header-loader.js?v=20261221f"></script>
 
     <!-- Mobile Menu Overlay -->
     <div id="overlay" class="fixed inset-0 bg-black/50 z-50 hidden md:hidden" onclick="toggleMenu()"></div>
@@ -280,28 +280,28 @@
     <!-- Categories -->
     <section class="py-20 bg-white">
         <div class="container mx-auto px-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="relative group overflow-hidden cursor-pointer h-80">
+            <div id="homeCategoryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <a href="koleksi.html?category=indoor-plants" class="block relative group overflow-hidden cursor-pointer h-80 rounded-xl shadow-sm">
                     <img src="img/bunga1.jpeg" alt="Indoor Plants"
                         class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
-                    <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                    <div class="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition flex items-center justify-center p-4 text-center">
                         <h3 class="text-white text-2xl font-bold uppercase tracking-widest">Indoor Plants</h3>
                     </div>
-                </div>
-                <div class="relative group overflow-hidden cursor-pointer h-80">
+                </a>
+                <a href="koleksi.html?category=rare-collection" class="block relative group overflow-hidden cursor-pointer h-80 rounded-xl shadow-sm">
                     <img src="img/bunga2.jpeg" alt="Rare Collection"
                         class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
-                    <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                    <div class="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition flex items-center justify-center p-4 text-center">
                         <h3 class="text-white text-2xl font-bold uppercase tracking-widest">Rare Collection</h3>
                     </div>
-                </div>
-                <div class="relative group overflow-hidden cursor-pointer h-80">
-                    <img src="img/bunga3.jpeg" alt="Aroid Plant"
+                </a>
+                <a href="koleksi.html?category=aroid-plants" class="block relative group overflow-hidden cursor-pointer h-80 rounded-xl shadow-sm">
+                    <img src="img/bunga3.jpeg" alt="Aroid Plants"
                         class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
-                    <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                    <div class="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition flex items-center justify-center p-4 text-center">
                         <h3 class="text-white text-2xl font-bold uppercase tracking-widest">Aroid Plants</h3>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
     </section>
@@ -677,9 +677,9 @@
         </div>
     </footer>
 
-    <script src="js/shopify-config.js?v=20261221e"></script>
-    <script src="js/shopify-client.js?v=20261221e"></script>
-    <script src="js/shopify-cart.js?v=20261221e"></script>
+    <script src="js/shopify-config.js?v=20261221f"></script>
+    <script src="js/shopify-client.js?v=20261221g"></script>
+    <script src="js/shopify-cart.js?v=20261221g"></script>
     <script>
         function escapeHtmlText(str) {
             return String(str || '')
@@ -1223,9 +1223,70 @@
             });
         }
 
+        async function loadHomeCategoryCards() {
+            var grid = document.getElementById('homeCategoryGrid');
+            if (!grid || !window.ShopifyClient || typeof window.ShopifyClient.getCollections !== 'function') return;
+
+            var fallbackCards = [
+                { title: 'Indoor Plants', handle: 'indoor-plants', imageUrl: 'img/bunga1.jpeg' },
+                { title: 'Rare Collection', handle: 'rare-collection', imageUrl: 'img/bunga2.jpeg' },
+                { title: 'Aroid Plants', handle: 'aroid-plants', imageUrl: 'img/bunga3.jpeg' }
+            ];
+
+            try {
+                var cols = await window.ShopifyClient.getCollections(12);
+                if (!Array.isArray(cols) || cols.length === 0) return;
+
+                var nonBest = cols.filter(function (c) {
+                    var h = String(c.handle || '').toLowerCase();
+                    return h !== 'best-selected' && h !== 'best-selected-plants';
+                });
+                var chosen = (nonBest.length > 0 ? nonBest : cols).slice(0, 3);
+
+                var finalCards = [];
+                for (var i = 0; i < 3; i++) {
+                    if (chosen[i]) {
+                        finalCards.push({
+                            title: chosen[i].title,
+                            handle: chosen[i].handle,
+                            imageUrl: chosen[i].imageUrl || fallbackCards[i].imageUrl,
+                            fallbackImg: fallbackCards[i].imageUrl
+                        });
+                    } else {
+                        finalCards.push({
+                            title: fallbackCards[i].title,
+                            handle: fallbackCards[i].handle,
+                            imageUrl: fallbackCards[i].imageUrl,
+                            fallbackImg: fallbackCards[i].imageUrl
+                        });
+                    }
+                }
+
+                grid.innerHTML = finalCards.map(function (card) {
+                    var href = 'koleksi.html?category=' + encodeURIComponent(card.handle);
+                    var title = escapeHtmlText(card.title);
+                    var imgSrc = escapeHtmlText(card.imageUrl);
+                    var fbImg = escapeHtmlText(card.fallbackImg);
+                    return [
+                        '<a href="' + href + '" class="block relative group overflow-hidden cursor-pointer h-80 rounded-xl shadow-sm">',
+                        '  <img src="' + imgSrc + '" alt="' + title + '" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" onerror="this.onerror=null; this.src=\'' + fbImg + '\';">',
+                        '  <div class="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition flex items-center justify-center p-4 text-center">',
+                        '    <h3 class="text-white text-2xl font-bold uppercase tracking-widest">' + title + '</h3>',
+                        '  </div>',
+                        '</a>'
+                    ].join('\n');
+                }).join('\n');
+            } catch (err) {
+                if (!err || err.code !== 'NOT_CONFIGURED') {
+                    console.warn('Home categories fallback active:', err);
+                }
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             initShowcaseInteractions();
             initShippingProcessModal();
+            loadHomeCategoryCards();
             loadShowcaseCarousel();
             loadBestSelectedProducts();
             loadFeaturedProducts();

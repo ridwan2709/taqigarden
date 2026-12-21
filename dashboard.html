@@ -91,6 +91,22 @@
         font-size: 1.1em;
     }
 
+    .nav-link svg {
+        width: 18px;
+        height: 18px;
+        margin-right: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    .nav-group-label {
+        padding: 1rem 1.5rem 0.35rem;
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #9ca3af;
+    }
+
     /* Pagination Styles */
 .pagination-btn {
     width: 2.5rem;
@@ -231,24 +247,54 @@
             </div>
         </div>
         
-        <nav class="py-4">
-        <a href="dashboard.html?page=shopify" class="nav-link" data-page="shopify">
-            <i class="fas fa-store w-6 mr-3 text-center"></i>
-            <span>Shopify Store</span>
-        </a>
-        <a href="dashboard.html?page=koleksi" class="nav-link" data-page="koleksi">
-            <i class="fas fa-leaf w-6 mr-3 text-center"></i>
-            <span>Plant Collection (Legacy)</span>
-        </a>
-        <a href="dashboard.html?page=article" class="nav-link" data-page="article">
-            <i class="fas fa-newspaper w-6 mr-3 text-center"></i>
-            <span>Article Management</span>
-        </a>
-        <a href="#" id="logoutBtn" class="nav-link text-red-600 hover:bg-red-50 hover:text-red-700 mt-8">
-            <i class="fas fa-sign-out-alt w-6 mr-3 text-center"></i>
-            <span>Logout</span>
-        </a>
-    </nav>
+        <nav class="pb-6">
+            <!-- Kelas 1: Toko Shopify -->
+            <div class="nav-group-label">Toko Shopify</div>
+            <a href="dashboard.html?page=shopify&tab=products" class="nav-link" data-page="shopify" data-tab="products">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+                <span>Produk Shopify</span>
+            </a>
+            <a href="dashboard.html?page=shopify&tab=orders" class="nav-link" data-page="shopify" data-tab="orders">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg>
+                <span>Pesanan &amp; Resi</span>
+            </a>
+            <a href="dashboard.html?page=shopify&tab=collections" class="nav-link" data-page="shopify" data-tab="collections">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
+                <span>Collections</span>
+            </a>
+            <a href="dashboard.html?page=shopify&tab=discounts" class="nav-link" data-page="shopify" data-tab="discounts">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z"/></svg>
+                <span>Discounts</span>
+            </a>
+
+            <!-- Kelas 2: Konten Website -->
+            <div class="nav-group-label border-t border-gray-100 mt-3">Konten Website</div>
+            <a href="dashboard.html?page=article" class="nav-link" data-page="article">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5"/></svg>
+                <span>Article Management</span>
+            </a>
+
+            <!-- Kelas 3: Arsip & Migrasi -->
+            <div class="nav-group-label border-t border-gray-100 mt-3">Arsip &amp; Migrasi</div>
+            <a href="dashboard.html?page=koleksi" class="nav-link justify-between" data-page="koleksi">
+                <span class="flex items-center">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+                    <span>Plant Collection</span>
+                </span>
+                <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-50 text-amber-700">Legacy</span>
+            </a>
+
+            <!-- Sistem -->
+            <div class="nav-group-label border-t border-gray-100 mt-4">Sistem</div>
+            <a href="index.html" target="_blank" rel="noopener noreferrer" class="nav-link">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                <span>Lihat Website</span>
+            </a>
+            <a href="#" id="logoutBtn" class="nav-link text-red-600 hover:bg-red-50 hover:text-red-700">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+                <span>Logout</span>
+            </a>
+        </nav>
     </aside>
     <button id="sidebarToggle" class="md:hidden fixed top-2 left-4 z-50 p-3 bg-white/90 backdrop-blur-sm rounded-full shadow-lg text-gray-700 hover:bg-white hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#2d4a3e] focus:ring-opacity-50">
         <i class="fas fa-bars text-lg"></i>
@@ -309,16 +355,43 @@
         const queryString = window.location.search;
         const urlParams = new URLSearchParams(queryString);
         const allowedPages = ['shopify', 'koleksi', 'article'];
+        const allowedTabs = ['products', 'orders', 'collections', 'discounts'];
         const requestedPage = urlParams.get('page') || 'shopify';
+        const requestedTab = urlParams.get('tab') || 'products';
         const page = allowedPages.includes(requestedPage) ? requestedPage : 'shopify';
+        const initialTab = allowedTabs.includes(requestedTab) ? requestedTab : 'products';
         const pageElement = page + '-content.html';
         let pageLoaded = false;
 
+        function syncDashboardSidebarActive(activePage, activeTab) {
+            document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+                const lPage = link.getAttribute('data-page');
+                const lTab = link.getAttribute('data-tab');
+                const isMatch = activePage === 'shopify'
+                    ? (lPage === 'shopify' && lTab === (activeTab || 'products'))
+                    : (lPage === activePage);
+                link.classList.toggle('active', isMatch);
+            });
+        }
+        window.syncDashboardSidebarActive = syncDashboardSidebarActive;
+        window.initialShopifyTab = initialTab;
+
         // Highlight active sidebar menu item
-        document.querySelectorAll('.nav-link[data-page]').forEach(link => {
-            if (link.getAttribute('data-page') === page) {
-                link.classList.add('active');
-            }
+        syncDashboardSidebarActive(page, initialTab);
+
+        // Instant in-memory switch between Shopify sidebar sub-menus without reload
+        document.querySelectorAll('.nav-link[data-page="shopify"][data-tab]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                if (page === 'shopify' && typeof window.switchShopifyPanel === 'function') {
+                    e.preventDefault();
+                    const targetTab = link.getAttribute('data-tab') || 'products';
+                    window.switchShopifyPanel(targetTab);
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState(null, '', 'dashboard.html?page=shopify&tab=' + encodeURIComponent(targetTab));
+                    }
+                    syncDashboardSidebarActive('shopify', targetTab);
+                }
+            });
         });
 
         // Check authentication state

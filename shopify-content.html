@@ -55,16 +55,19 @@
         </div>
     </div>
 
-    <!-- Tab Switcher -->
-    <div class="border-b border-gray-200 flex items-center gap-6">
-        <button type="button" id="tabBtnProducts"
-            class="py-3 text-sm font-semibold border-b-2 border-[#2d4a3e] text-[#2d4a3e] transition-colors">
-            Produk Shopify
-        </button>
-        <button type="button" id="tabBtnOrders"
-            class="py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition-colors">
-            Pesanan (Orders)
-        </button>
+    <!-- Active Sub-Menu Context Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-3">
+        <div class="flex items-center gap-2 text-sm">
+            <span class="text-gray-400 font-medium">Toko Shopify</span>
+            <span class="text-gray-300">/</span>
+            <span id="shopifyPanelHeading" class="font-bold text-[#2d4a3e]">Produk Shopify</span>
+        </div>
+        <div class="flex items-center gap-1.5 md:hidden flex-wrap">
+            <button type="button" data-sp-tab="products" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#2d4a3e] text-white">Produk</button>
+            <button type="button" data-sp-tab="orders" class="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700">Pesanan</button>
+            <button type="button" data-sp-tab="collections" class="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700">Collections</button>
+            <button type="button" data-sp-tab="discounts" class="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700">Discounts</button>
+        </div>
     </div>
 
     <!-- PRODUCTS PANEL -->
@@ -252,6 +255,113 @@
             </div>
         </div>
     </div>
+
+    <!-- COLLECTIONS PANEL -->
+    <div id="panelCollections" class="space-y-4 hidden">
+        <div class="bg-emerald-50/70 border border-[#2d4a3e]/15 rounded-xl px-4 py-3 text-xs text-[#2d4a3e] flex flex-wrap items-center justify-between gap-2">
+            <span><strong>Tips Kurasi:</strong> Collection dengan handle <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200">best-selected</code> otomatis ditampilkan di section <strong>Best Selected Plants</strong> pada halaman beranda.</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="shopifyCollectionSearch" placeholder="Cari collection..."
+                        class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] focus:border-transparent outline-none">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                </div>
+                <button type="button" id="refreshShopifyCollectionsBtn" title="Refresh Collections"
+                    class="inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+
+            <button type="button" id="addShopifyCollectionBtn"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#2d4a3e] text-white text-sm font-medium shadow-sm hover:bg-[#4f7962] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <span>Tambah Collection</span>
+            </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                        <tr>
+                            <th class="py-3 px-4">Collection</th>
+                            <th class="py-3 px-4">Handle</th>
+                            <th class="py-3 px-4">Tipe</th>
+                            <th class="py-3 px-4">Jumlah Produk</th>
+                            <th class="py-3 px-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shopifyCollectionsBody" class="divide-y divide-gray-100 text-xs sm:text-sm">
+                        <tr>
+                            <td colspan="5" class="py-12 text-center text-gray-500">Memuat daftar collections Shopify...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between text-sm text-gray-600">
+            <span id="shopifyCollectionPageInfo">Halaman 1</span>
+            <div class="flex gap-2">
+                <button type="button" id="shopifyColPrev" disabled
+                    class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                <button type="button" id="shopifyColNext" disabled
+                    class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DISCOUNTS PANEL -->
+    <div id="panelDiscounts" class="space-y-4 hidden">
+        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="shopifyDiscountSearch" placeholder="Cari kode promo..."
+                        class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] focus:border-transparent outline-none">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="refreshShopifyDiscountsBtn"
+                    class="px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 text-sm font-medium transition flex items-center gap-1.5"
+                    title="Refresh Discounts">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                    Refresh
+                </button>
+                <button type="button" id="addShopifyDiscountBtn"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#2d4a3e] hover:bg-[#4f7962] text-white text-sm font-semibold transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    Buat Kode Promo
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            <th class="py-3.5 px-4">Kode Promo &amp; Judul</th>
+                            <th class="py-3.5 px-4">Tipe &amp; Nilai</th>
+                            <th class="py-3.5 px-4">Syarat &amp; Periode</th>
+                            <th class="py-3.5 px-4">Pemakaian</th>
+                            <th class="py-3.5 px-4">Status</th>
+                            <th class="py-3.5 px-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shopifyDiscountsBody" class="divide-y divide-gray-100 text-sm">
+                        <tr>
+                            <td colspan="6" class="py-12 text-center text-gray-400">Memuat kode promo Shopify...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </section>
 
 <!-- Add / Edit Shopify Product Modal -->
@@ -354,7 +464,7 @@
 <!-- Custom Delete Confirm Modal -->
 <div id="shopifyConfirmModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60] hidden">
     <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4">
-        <h3 class="text-lg font-bold text-gray-900">Hapus Produk Shopify?</h3>
+        <h3 id="shopifyConfirmTitle" class="text-lg font-bold text-gray-900">Hapus Produk Shopify?</h3>
         <p id="shopifyConfirmText" class="text-sm text-gray-600">Produk ini akan dihapus permanen dari toko Shopify Anda.</p>
         <div class="flex justify-end gap-2.5 pt-2">
             <button type="button" id="cancelDeleteShopifyBtn"
@@ -484,12 +594,165 @@
     </div>
 </div>
 
+<!-- Add / Edit Collection & Products Manager Modal -->
+<div id="shopifyCollectionModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-3xl shadow-2xl my-8 overflow-hidden flex flex-col max-h-[92vh]">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+            <h3 id="shopifyColModalTitle" class="text-lg font-bold text-[#2d4a3e] brand-font">Tambah Collection Shopify</h3>
+            <button type="button" id="closeShopifyColModalBtn" class="text-gray-400 hover:text-gray-700 p-1 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div class="p-6 space-y-6 overflow-y-auto">
+            <form id="shopifyCollectionForm" class="space-y-4">
+                <input type="hidden" id="colId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="colTitle" class="block text-sm font-medium text-gray-700 mb-1">Judul Collection *</label>
+                        <input type="text" id="colTitle" required placeholder="Contoh: Best Selected Plants"
+                            class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div>
+                        <label for="colHandle" class="block text-sm font-medium text-gray-700 mb-1">Handle URL (Opsional)</label>
+                        <input type="text" id="colHandle" placeholder="Contoh: best-selected"
+                            class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none font-mono">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="colImageFile" class="block text-sm font-medium text-gray-700 mb-1">Unggah Gambar Cover Collection (Opsional, maks. 5MB)</label>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <img id="colCurrentCoverImg" src="" alt="Cover" class="hidden w-14 h-14 rounded-lg object-cover border border-gray-200 bg-gray-50">
+                            <input type="file" id="colImageFile" accept="image/jpeg,image/png,image/gif,image/webp"
+                                class="block flex-1 text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#2d4a3e] file:text-white hover:file:bg-[#4f7962]">
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="colDescription" class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Collection</label>
+                        <textarea id="colDescription" rows="2"
+                            class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" id="cancelShopifyColModalBtn"
+                        class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50">Tutup</button>
+                    <button type="submit" id="saveShopifyCollectionBtn"
+                        class="px-5 py-2 rounded-lg bg-[#2d4a3e] text-white text-sm font-semibold hover:bg-[#4f7962] transition disabled:opacity-60">
+                        Simpan Collection
+                    </button>
+                </div>
+            </form>
+
+            <!-- Product Membership Manager (shown when editing existing collection) -->
+            <div id="colProductsManagerWrap" class="hidden border-t border-gray-200 pt-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-sm font-bold text-[#2d4a3e]">Daftar Produk di Dalam Collection</h4>
+                    <span id="colMembersCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#2d4a3e]">0 produk</span>
+                </div>
+
+                <div id="colSmartNotice" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs">
+                    Collection ini bertipe <strong>Otomatis (Smart)</strong>. Produk di dalamnya otomatis dikelola berdasarkan aturan tag/kondisi di Shopify.
+                </div>
+
+                <div id="colManualPickerWrap" class="space-y-2">
+                    <div class="flex gap-2">
+                        <input type="text" id="colProductPickerSearch" placeholder="Cari produk toko untuk ditambahkan..."
+                            class="flex-1 px-3.5 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                        <button type="button" id="colSearchProdBtn"
+                            class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                            Cari Produk
+                        </button>
+                    </div>
+                    <div id="colProductPickerResults" class="hidden max-h-44 overflow-y-auto border border-gray-200 rounded-xl divide-y divide-gray-100 bg-gray-50"></div>
+                </div>
+
+                <div id="colMembersList" class="border border-gray-200 rounded-xl divide-y divide-gray-100 max-h-60 overflow-y-auto bg-white">
+                    <div class="p-4 text-center text-xs text-gray-500">Memuat daftar produk...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Discount Modal -->
+<div id="shopifyDiscountModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl my-8 overflow-hidden">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+            <h3 class="text-lg font-bold text-[#2d4a3e] brand-font">Buat Kode Promo Shopify</h3>
+            <button type="button" id="closeShopifyDiscountModalBtn" class="text-gray-400 hover:text-gray-700 p-1 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <form id="shopifyDiscountForm" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="discCode" class="block text-sm font-medium text-gray-700 mb-1">Kode Voucher *</label>
+                    <input type="text" id="discCode" required placeholder="TAQI15"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm uppercase font-mono focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="discTitle" class="block text-sm font-medium text-gray-700 mb-1">Judul Promo (Opsional)</label>
+                    <input type="text" id="discTitle" placeholder="Diskon Spesial Tanaman"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="discType" class="block text-sm font-medium text-gray-700 mb-1">Tipe Diskon *</label>
+                    <select id="discType" class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                        <option value="PERCENTAGE">Persentase (%)</option>
+                        <option value="FIXED_AMOUNT">Potongan Nominal ($)</option>
+                        <option value="FREE_SHIPPING">Gratis Ongkir</option>
+                    </select>
+                </div>
+                <div id="discValueWrap">
+                    <label for="discValue" id="discValueLabel" class="block text-sm font-medium text-gray-700 mb-1">Nilai Diskon (%) *</label>
+                    <input type="number" id="discValue" step="0.01" min="0.01" required placeholder="15"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="discMinSubtotal" class="block text-sm font-medium text-gray-700 mb-1">Minimal Belanja ($)</label>
+                    <input type="number" id="discMinSubtotal" step="0.01" min="0" placeholder="Kosongkan jika bebas"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="discUsageLimit" class="block text-sm font-medium text-gray-700 mb-1">Batas Pemakaian Total</label>
+                    <input type="number" id="discUsageLimit" min="1" step="1" placeholder="Tidak terbatas"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="discStartsAt" class="block text-sm font-medium text-gray-700 mb-1">Mulai Berlaku</label>
+                    <input type="datetime-local" id="discStartsAt"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="discEndsAt" class="block text-sm font-medium text-gray-700 mb-1">Berakhir Pada (Opsional)</label>
+                    <input type="datetime-local" id="discEndsAt"
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
+                        <input type="checkbox" id="discOncePerCustomer" checked class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                        <span>Batasi 1 kali penggunaan per pelanggan</span>
+                    </label>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-3 border-t border-gray-100">
+                <button type="button" id="cancelShopifyDiscountModalBtn"
+                    class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50">Batal</button>
+                <button type="submit" id="saveShopifyDiscountBtn"
+                    class="px-5 py-2 rounded-lg bg-[#2d4a3e] text-white text-sm font-semibold hover:bg-[#4f7962] transition disabled:opacity-60">
+                    Simpan Kode Promo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 (function () {
     'use strict';
 
     var prodState = {
         items: [],
+        loadedOnce: false,
         search: '',
         status: 'ALL',
         perPage: 12,
@@ -505,10 +768,24 @@
         pageNumber: 1,
         pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null }
     };
+    var colState = {
+        items: [],
+        search: '',
+        loadedOnce: false,
+        pageNumber: 1,
+        pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null }
+    };
+    var discState = {
+        items: [],
+        search: '',
+        loadedOnce: false
+    };
     var activeOrderId = '';
     var activeShippingAddrCopyText = '';
+    var activeCollectionDetail = null;
 
     var pendingDeleteIds = [];
+    var pendingDeleteKind = 'product';
     var selectedProductIds = new Set();
 
     function esc(str) {
@@ -712,6 +989,7 @@
             var res = await callShopifyAdmin(payload, false);
             prodState.items = res.items || [];
             prodState.pageInfo = res.pageInfo || {};
+            prodState.loadedOnce = true;
             renderProductsTable();
         } catch (err) {
             console.error('Shopify admin products error:', err);
@@ -901,6 +1179,188 @@
         }
     }
 
+    function renderCollectionsTable() {
+        var tbody = document.getElementById('shopifyCollectionsBody');
+        var pageLabel = document.getElementById('shopifyCollectionPageInfo');
+        var prevBtn = document.getElementById('shopifyColPrev');
+        var nextBtn = document.getElementById('shopifyColNext');
+        if (!tbody) return;
+
+        if (pageLabel) pageLabel.textContent = 'Halaman ' + colState.pageNumber;
+        if (prevBtn) prevBtn.disabled = !colState.pageInfo.hasPreviousPage || colState.pageNumber <= 1;
+        if (nextBtn) nextBtn.disabled = !colState.pageInfo.hasNextPage;
+
+        if (!colState.items || colState.items.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="py-12 text-center text-gray-500">Belum ada collection ditemukan di Shopify.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = colState.items.map(function (col) {
+            var thumb = col.imageUrl || 'img/placeholder.jpg';
+            var typeBadge = col.isSmart
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700">Otomatis (Smart)</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#2d4a3e]">Manual</span>';
+
+            return [
+                '<tr class="hover:bg-gray-50/70 transition-colors">',
+                '  <td class="py-3 px-4">',
+                '    <div class="flex items-center gap-3">',
+                '      <img src="' + esc(thumb) + '" alt="' + esc(col.title) + '" class="w-10 h-10 rounded-lg object-cover bg-gray-100 flex-shrink-0" onerror="this.onerror=null;this.src=\'img/placeholder.jpg\'">',
+                '      <span class="font-semibold text-gray-900">' + esc(col.title) + '</span>',
+                '    </div>',
+                '  </td>',
+                '  <td class="py-3 px-4 font-mono text-xs text-gray-500">' + esc(col.handle) + '</td>',
+                '  <td class="py-3 px-4">' + typeBadge + '</td>',
+                '  <td class="py-3 px-4 font-semibold text-gray-700">' + esc(col.productsCount) + ' produk</td>',
+                '  <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">',
+                '    <button type="button" data-col-action="edit" data-id="' + esc(col.id) + '" class="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-md transition">Kelola / Edit</button>',
+                '    <button type="button" data-col-action="delete" data-id="' + esc(col.id) + '" class="px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-md transition">Hapus</button>',
+                '  </td>',
+                '</tr>'
+            ].join('\n');
+        }).join('\n');
+    }
+
+    async function loadShopifyCollections(direction) {
+        var tbody = document.getElementById('shopifyCollectionsBody');
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-gray-500">Memuat collections Shopify...</td></tr>';
+        }
+        try {
+            var payload = {
+                action: 'list_collections',
+                search: colState.search
+            };
+            if (direction === 'next' && colState.pageInfo.endCursor) {
+                payload.first = 25;
+                payload.after = colState.pageInfo.endCursor;
+            } else if (direction === 'prev' && colState.pageInfo.startCursor) {
+                payload.last = 25;
+                payload.before = colState.pageInfo.startCursor;
+            } else {
+                payload.first = 25;
+            }
+            var res = await callShopifyAdmin(payload, false);
+            colState.items = res.items || [];
+            colState.pageInfo = res.pageInfo || {};
+            colState.loadedOnce = true;
+            renderCollectionsTable();
+        } catch (err) {
+            console.error('Shopify collections error:', err);
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-red-600">' + esc(err.message) + '</td></tr>';
+            }
+        }
+    }
+
+    function renderCollectionMembers(col) {
+        activeCollectionDetail = col || null;
+        var wrap = document.getElementById('colProductsManagerWrap');
+        var countBadge = document.getElementById('colMembersCountBadge');
+        var smartNotice = document.getElementById('colSmartNotice');
+        var manualWrap = document.getElementById('colManualPickerWrap');
+        var listEl = document.getElementById('colMembersList');
+        if (!wrap || !listEl) return;
+
+        if (!col || !col.id) {
+            wrap.classList.add('hidden');
+            return;
+        }
+        wrap.classList.remove('hidden');
+        var isSmart = Boolean(col.isSmart);
+        if (smartNotice) smartNotice.classList.toggle('hidden', !isSmart);
+        if (manualWrap) manualWrap.classList.toggle('hidden', isSmart);
+
+        var members = Array.isArray(col.products) ? col.products : [];
+        if (countBadge) countBadge.textContent = (col.productsCount || members.length) + ' produk';
+
+        if (members.length === 0) {
+            listEl.innerHTML = '<div class="p-4 text-center text-xs text-gray-500">Belum ada produk di dalam collection ini.</div>';
+            return;
+        }
+
+        listEl.innerHTML = members.map(function (p) {
+            var thumb = p.imageUrl || 'img/placeholder.jpg';
+            var remBtn = isSmart
+                ? ''
+                : '<button type="button" data-col-rem-prod="' + esc(p.id) + '" class="px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-md transition">Keluarkan</button>';
+            return [
+                '<div class="p-2.5 flex items-center justify-between gap-3">',
+                '  <div class="flex items-center gap-2.5 min-w-0">',
+                '    <img src="' + esc(thumb) + '" alt="' + esc(p.title) + '" class="w-9 h-9 rounded-md object-cover bg-gray-100 flex-shrink-0" onerror="this.onerror=null;this.src=\'img/placeholder.jpg\'">',
+                '    <div class="min-w-0">',
+                '      <p class="text-xs font-semibold text-gray-900 truncate">' + esc(p.title) + '</p>',
+                '      <p class="text-[11px] text-gray-500">$' + esc(p.price) + ' &bull; ' + esc(p.status) + '</p>',
+                '    </div>',
+                '  </div>',
+                '  ' + remBtn,
+                '</div>'
+            ].join('\n');
+        }).join('\n');
+    }
+
+    async function refreshActiveCollectionDetail(colId) {
+        var listEl = document.getElementById('colMembersList');
+        if (listEl) listEl.innerHTML = '<div class="p-4 text-center text-xs text-gray-500">Memuat produk collection...</div>';
+        var res = await callShopifyAdmin({ action: 'get_collection_detail', id: colId }, false);
+        renderCollectionMembers(res.collection);
+    }
+
+    async function openCollectionModal(colItem) {
+        var modal = document.getElementById('shopifyCollectionModal');
+        var form = document.getElementById('shopifyCollectionForm');
+        var titleEl = document.getElementById('shopifyColModalTitle');
+        var coverImg = document.getElementById('colCurrentCoverImg');
+        var pickerResults = document.getElementById('colProductPickerResults');
+        if (!modal || !form) return;
+
+        form.reset();
+        activeCollectionDetail = null;
+        if (pickerResults) {
+            pickerResults.classList.add('hidden');
+            pickerResults.innerHTML = '';
+        }
+
+        document.getElementById('colId').value = colItem ? colItem.id : '';
+        document.getElementById('colTitle').value = colItem ? (colItem.title || '') : '';
+        document.getElementById('colHandle').value = colItem ? (colItem.handle || '') : '';
+        var tmp = document.createElement('div');
+        tmp.innerHTML = colItem ? (colItem.descriptionHtml || '') : '';
+        document.getElementById('colDescription').value = tmp.textContent || '';
+
+        if (coverImg) {
+            if (colItem && colItem.imageUrl) {
+                coverImg.src = colItem.imageUrl;
+                coverImg.classList.remove('hidden');
+            } else {
+                coverImg.classList.add('hidden');
+                coverImg.removeAttribute('src');
+            }
+        }
+
+        if (titleEl) {
+            titleEl.textContent = colItem ? ('Kelola Collection: ' + colItem.title) : 'Tambah Collection Shopify';
+        }
+        modal.classList.remove('hidden');
+
+        if (colItem && colItem.id) {
+            document.getElementById('colProductsManagerWrap').classList.remove('hidden');
+            try {
+                await refreshActiveCollectionDetail(colItem.id);
+            } catch (err) {
+                toast(err.message || 'Gagal memuat detail collection.', 'error');
+            }
+        } else {
+            document.getElementById('colProductsManagerWrap').classList.add('hidden');
+        }
+    }
+
+    function closeCollectionModal() {
+        var modal = document.getElementById('shopifyCollectionModal');
+        if (modal) modal.classList.add('hidden');
+        activeCollectionDetail = null;
+    }
+
     var currentEditingMedia = [];
     var currentEditingProductId = '';
 
@@ -1016,9 +1476,20 @@
         if (modal) modal.classList.add('hidden');
     }
 
-    function openConfirmDelete(ids, labelText) {
+    function openConfirmDelete(ids, labelText, kind) {
         pendingDeleteIds = Array.isArray(ids) ? ids.slice() : [];
+        pendingDeleteKind = kind || 'product';
         if (pendingDeleteIds.length === 0) return;
+        var titleEl = document.getElementById('shopifyConfirmTitle');
+        if (titleEl) {
+            if (pendingDeleteKind === 'collection') {
+                titleEl.textContent = 'Hapus Collection Shopify?';
+            } else if (pendingDeleteKind === 'discount') {
+                titleEl.textContent = 'Hapus Kode Promo Shopify?';
+            } else {
+                titleEl.textContent = 'Hapus Produk Shopify?';
+            }
+        }
         var textEl = document.getElementById('shopifyConfirmText');
         if (textEl) {
             textEl.textContent = labelText || (pendingDeleteIds.length + ' produk terpilih akan dihapus permanen dari toko Shopify Anda.');
@@ -1028,6 +1499,7 @@
 
     function closeConfirmDelete() {
         pendingDeleteIds = [];
+        pendingDeleteKind = 'product';
         document.getElementById('shopifyConfirmModal').classList.add('hidden');
     }
 
@@ -1045,27 +1517,60 @@
             }
         }).catch(function () {});
 
-        // Tab Switching
-        var tabBtnProducts = document.getElementById('tabBtnProducts');
-        var tabBtnOrders = document.getElementById('tabBtnOrders');
+        // Panel Switching (controlled by Sidebar & mobile pills)
         var panelProducts = document.getElementById('panelProducts');
         var panelOrders = document.getElementById('panelOrders');
+        var panelCollections = document.getElementById('panelCollections');
+        var panelDiscounts = document.getElementById('panelDiscounts');
+        var headingEl = document.getElementById('shopifyPanelHeading');
+        var mobileTabBtns = document.querySelectorAll('[data-sp-tab]');
 
-        tabBtnProducts.addEventListener('click', function () {
-            panelProducts.classList.remove('hidden');
-            panelOrders.classList.add('hidden');
-            tabBtnProducts.className = 'py-3 text-sm font-semibold border-b-2 border-[#2d4a3e] text-[#2d4a3e] transition-colors';
-            tabBtnOrders.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition-colors';
-        });
+        function switchShopifyPanel(tabName) {
+            var target = ['products', 'orders', 'collections', 'discounts'].indexOf(tabName) !== -1 ? tabName : 'products';
+            if (panelProducts) panelProducts.classList.toggle('hidden', target !== 'products');
+            if (panelOrders) panelOrders.classList.toggle('hidden', target !== 'orders');
+            if (panelCollections) panelCollections.classList.toggle('hidden', target !== 'collections');
+            if (panelDiscounts) panelDiscounts.classList.toggle('hidden', target !== 'discounts');
 
-        tabBtnOrders.addEventListener('click', function () {
-            panelOrders.classList.remove('hidden');
-            panelProducts.classList.add('hidden');
-            tabBtnOrders.className = 'py-3 text-sm font-semibold border-b-2 border-[#2d4a3e] text-[#2d4a3e] transition-colors';
-            tabBtnProducts.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition-colors';
-            if (!ordState.loadedOnce) {
-                loadShopifyOrders();
+            var labels = {
+                products: 'Produk Shopify',
+                orders: 'Pesanan & Resi',
+                collections: 'Collections (Kategori)',
+                discounts: 'Discounts & Promo'
+            };
+            if (headingEl) headingEl.textContent = labels[target] || 'Produk Shopify';
+
+            mobileTabBtns.forEach(function (btn) {
+                var active = btn.getAttribute('data-sp-tab') === target;
+                btn.className = active
+                    ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#2d4a3e] text-white'
+                    : 'px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700';
+            });
+
+            if (window.syncDashboardSidebarActive) {
+                window.syncDashboardSidebarActive('shopify', target);
             }
+
+            if (target === 'products' && !prodState.loadedOnce) {
+                loadShopifyProducts();
+            } else if (target === 'orders' && !ordState.loadedOnce) {
+                loadShopifyOrders();
+            } else if (target === 'collections' && !colState.loadedOnce) {
+                loadShopifyCollections();
+            } else if (target === 'discounts' && !discState.loadedOnce) {
+                loadShopifyDiscounts();
+            }
+        }
+        window.switchShopifyPanel = switchShopifyPanel;
+
+        mobileTabBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var tab = this.getAttribute('data-sp-tab');
+                switchShopifyPanel(tab);
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', 'dashboard.html?page=shopify&tab=' + encodeURIComponent(tab));
+                }
+            });
         });
 
         // Search & Filter
@@ -1290,26 +1795,41 @@
             var deletedCount = 0;
             var failedCount = 0;
             try {
+                var actionName = pendingDeleteKind === 'collection'
+                    ? 'delete_collection'
+                    : (pendingDeleteKind === 'discount' ? 'delete_discount' : 'delete_product');
                 for (var i = 0; i < pendingDeleteIds.length; i++) {
                     btn.textContent = pendingDeleteIds.length > 1
                         ? ('Menghapus ' + (i + 1) + '/' + pendingDeleteIds.length + '...')
                         : 'Menghapus...';
                     try {
-                        await callShopifyAdmin({ action: 'delete_product', id: pendingDeleteIds[i] }, false);
-                        selectedProductIds.delete(pendingDeleteIds[i]);
+                        await callShopifyAdmin({ action: actionName, id: pendingDeleteIds[i] }, false);
+                        if (pendingDeleteKind === 'product') {
+                            selectedProductIds.delete(pendingDeleteIds[i]);
+                        }
                         deletedCount++;
                     } catch (itemErr) {
-                        console.error('Delete Shopify product failed:', itemErr);
+                        console.error('Delete Shopify item failed:', itemErr);
                         failedCount++;
                     }
                 }
                 if (deletedCount > 0) {
-                    toast(deletedCount + ' produk Shopify berhasil dihapus' + (failedCount > 0 ? (', ' + failedCount + ' gagal.') : '.'), failedCount > 0 ? 'warning' : 'success');
+                    var itemWord = pendingDeleteKind === 'collection'
+                        ? 'collection'
+                        : (pendingDeleteKind === 'discount' ? 'kode promo' : 'produk Shopify');
+                    toast(deletedCount + ' ' + itemWord + ' berhasil dihapus' + (failedCount > 0 ? (', ' + failedCount + ' gagal.') : '.'), failedCount > 0 ? 'warning' : 'success');
                 } else {
-                    toast('Gagal menghapus produk terpilih.', 'error');
+                    toast('Gagal menghapus item terpilih.', 'error');
                 }
+                var doneKind = pendingDeleteKind;
                 closeConfirmDelete();
-                loadShopifyProducts();
+                if (doneKind === 'collection') {
+                    loadShopifyCollections();
+                } else if (doneKind === 'discount') {
+                    loadShopifyDiscounts();
+                } else {
+                    loadShopifyProducts();
+                }
             } finally {
                 btn.disabled = false;
                 btn.textContent = origText;
@@ -1510,8 +2030,450 @@
             });
         }
 
-        // Initial load
-        loadShopifyProducts();
+        // Collections Panel Handlers
+        var colSearchTimer;
+        var colSearchEl = document.getElementById('shopifyCollectionSearch');
+        if (colSearchEl) {
+            colSearchEl.addEventListener('input', function (e) {
+                clearTimeout(colSearchTimer);
+                colSearchTimer = setTimeout(function () {
+                    colState.search = e.target.value.trim();
+                    colState.pageNumber = 1;
+                    colState.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
+                    loadShopifyCollections();
+                }, 350);
+            });
+        }
+        document.getElementById('refreshShopifyCollectionsBtn').addEventListener('click', function () {
+            colState.pageNumber = 1;
+            colState.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
+            loadShopifyCollections();
+        });
+        document.getElementById('shopifyColPrev').addEventListener('click', function () {
+            if (colState.pageInfo.hasPreviousPage && colState.pageNumber > 1) {
+                colState.pageNumber -= 1;
+                loadShopifyCollections('prev');
+            }
+        });
+        document.getElementById('shopifyColNext').addEventListener('click', function () {
+            if (colState.pageInfo.hasNextPage) {
+                colState.pageNumber += 1;
+                loadShopifyCollections('next');
+            }
+        });
+        document.getElementById('addShopifyCollectionBtn').addEventListener('click', function () {
+            openCollectionModal(null);
+        });
+        document.getElementById('closeShopifyColModalBtn').addEventListener('click', closeCollectionModal);
+        document.getElementById('cancelShopifyColModalBtn').addEventListener('click', closeCollectionModal);
+
+        document.getElementById('shopifyCollectionsBody').addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-col-action]');
+            if (!btn) return;
+            var action = btn.getAttribute('data-col-action');
+            var id = btn.getAttribute('data-id');
+            var colItem = colState.items.find(function (c) { return c.id === id; });
+            if (!colItem) return;
+
+            if (action === 'edit') {
+                openCollectionModal(colItem);
+            } else if (action === 'delete') {
+                openConfirmDelete([colItem.id], 'Collection "' + colItem.title + '" akan dihapus (produk di dalamnya tetap aman).', 'collection');
+            }
+        });
+
+        document.getElementById('shopifyCollectionForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var btn = document.getElementById('saveShopifyCollectionBtn');
+            var origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                var fd = new FormData();
+                fd.append('action', 'save_collection');
+                fd.append('id', document.getElementById('colId').value);
+                fd.append('title', document.getElementById('colTitle').value.trim());
+                fd.append('handle', document.getElementById('colHandle').value.trim());
+
+                var rawDesc = document.getElementById('colDescription').value.trim();
+                var escapedDesc = esc(rawDesc).replace(/\n/g, '<br>');
+                fd.append('descriptionHtml', escapedDesc ? '<p>' + escapedDesc + '</p>' : '');
+
+                var colImgInput = document.getElementById('colImageFile');
+                if (colImgInput && colImgInput.files && colImgInput.files[0]) {
+                    fd.append('collectionImage', colImgInput.files[0]);
+                }
+
+                var saveRes = await callShopifyAdmin(fd, true);
+                toast('Collection Shopify berhasil disimpan.', 'success');
+                loadShopifyCollections();
+
+                if (!document.getElementById('colId').value && saveRes.collectionId) {
+                    document.getElementById('colId').value = saveRes.collectionId;
+                    await refreshActiveCollectionDetail(saveRes.collectionId);
+                } else {
+                    closeCollectionModal();
+                }
+            } catch (err) {
+                toast(err.message || 'Gagal menyimpan collection.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        });
+
+        async function searchProductsForCollectionPicker() {
+            var inputEl = document.getElementById('colProductPickerSearch');
+            var resBox = document.getElementById('colProductPickerResults');
+            if (!inputEl || !resBox) return;
+
+            var term = inputEl.value.trim();
+            resBox.classList.remove('hidden');
+            resBox.innerHTML = '<div class="p-3 text-xs text-gray-500 text-center">Mencari produk...</div>';
+
+            try {
+                var res = await callShopifyAdmin({ action: 'list_products', first: 12, search: term }, false);
+                var items = res.items || [];
+                var existingIds = new Set(((activeCollectionDetail && activeCollectionDetail.products) || []).map(function (p) { return p.id; }));
+
+                if (items.length === 0) {
+                    resBox.innerHTML = '<div class="p-3 text-xs text-gray-500 text-center">Produk tidak ditemukan.</div>';
+                    return;
+                }
+
+                resBox.innerHTML = items.map(function (p) {
+                    var alreadyIn = existingIds.has(p.id);
+                    var actionBtn = alreadyIn
+                        ? '<span class="px-2 py-1 text-[11px] font-semibold text-gray-400">Sudah ada</span>'
+                        : '<button type="button" data-col-add-prod="' + esc(p.id) + '" class="px-2.5 py-1 text-xs font-semibold bg-[#2d4a3e] text-white rounded-md hover:bg-[#4f7962] transition">+ Tambah</button>';
+                    return [
+                        '<div class="p-2.5 flex items-center justify-between gap-2 bg-white">',
+                        '  <div class="flex items-center gap-2 min-w-0">',
+                        '    <img src="' + esc(p.imageUrl || 'img/placeholder.jpg') + '" alt="' + esc(p.title) + '" class="w-8 h-8 rounded object-cover flex-shrink-0" onerror="this.onerror=null;this.src=\'img/placeholder.jpg\'">',
+                        '    <span class="text-xs font-medium text-gray-800 truncate">' + esc(p.title) + '</span>',
+                        '  </div>',
+                        '  ' + actionBtn,
+                        '</div>'
+                    ].join('\n');
+                }).join('\n');
+            } catch (err) {
+                resBox.innerHTML = '<div class="p-3 text-xs text-red-600 text-center">' + esc(err.message) + '</div>';
+            }
+        }
+
+        document.getElementById('colSearchProdBtn').addEventListener('click', searchProductsForCollectionPicker);
+        document.getElementById('colProductPickerSearch').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchProductsForCollectionPicker();
+            }
+        });
+
+        document.getElementById('colProductPickerResults').addEventListener('click', async function (e) {
+            var addBtn = e.target.closest('[data-col-add-prod]');
+            if (!addBtn || !activeCollectionDetail || !activeCollectionDetail.id) return;
+            var prodId = addBtn.getAttribute('data-col-add-prod');
+            if (!prodId) return;
+
+            addBtn.disabled = true;
+            addBtn.textContent = '...';
+            try {
+                await callShopifyAdmin({
+                    action: 'collection_add_products',
+                    collectionId: activeCollectionDetail.id,
+                    productIds: [prodId]
+                }, false);
+                toast('Produk ditambahkan ke collection.', 'success');
+                await new Promise(function (r) { setTimeout(r, 600); });
+                await refreshActiveCollectionDetail(activeCollectionDetail.id);
+                loadShopifyCollections();
+                searchProductsForCollectionPicker();
+            } catch (err) {
+                toast(err.message || 'Gagal menambah produk.', 'error');
+                addBtn.disabled = false;
+                addBtn.textContent = '+ Tambah';
+            }
+        });
+
+        document.getElementById('colMembersList').addEventListener('click', async function (e) {
+            var remBtn = e.target.closest('[data-col-rem-prod]');
+            if (!remBtn || !activeCollectionDetail || !activeCollectionDetail.id) return;
+            var prodId = remBtn.getAttribute('data-col-rem-prod');
+            if (!prodId) return;
+
+            remBtn.disabled = true;
+            remBtn.textContent = '...';
+            try {
+                await callShopifyAdmin({
+                    action: 'collection_remove_products',
+                    collectionId: activeCollectionDetail.id,
+                    productIds: [prodId]
+                }, false);
+                toast('Produk dikeluarkan dari collection.', 'success');
+                await new Promise(function (r) { setTimeout(r, 600); });
+                await refreshActiveCollectionDetail(activeCollectionDetail.id);
+                loadShopifyCollections();
+            } catch (err) {
+                toast(err.message || 'Gagal mengeluarkan produk.', 'error');
+                remBtn.disabled = false;
+                remBtn.textContent = 'Keluarkan';
+            }
+        });
+
+        // Discounts Management Logic
+        function formatDiscountStatusBadge(status) {
+            if (status === 'ACTIVE') {
+                return '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Aktif</span>';
+            }
+            if (status === 'SCHEDULED') {
+                return '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Terjadwal</span>';
+            }
+            if (status === 'EXPIRED') {
+                return '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">Nonaktif / Expired</span>';
+            }
+            return '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">' + esc(status || '-') + '</span>';
+        }
+
+        function formatShortDate(isoStr) {
+            if (!isoStr) return '';
+            var d = new Date(isoStr);
+            if (isNaN(d.getTime())) return '';
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function renderDiscountsTable() {
+            var tbody = document.getElementById('shopifyDiscountsBody');
+            if (!tbody) return;
+            if (!discState.items || discState.items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-12 text-center text-gray-400">Belum ada kode promo di Shopify. Klik "Buat Kode Promo" untuk menambah.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = discState.items.map(function (item) {
+                var typeLabel = item.discountType === 'FREE_SHIPPING'
+                    ? 'Gratis Ongkir'
+                    : (item.discountType === 'FIXED_AMOUNT' ? 'Potongan Nominal' : 'Persentase');
+                var minStr = item.minSubtotal ? ('Min. ' + esc(item.minCurrency || 'USD') + ' ' + item.minSubtotal) : 'Tanpa minimal';
+                var startStr = formatShortDate(item.startsAt);
+                var endStr = formatShortDate(item.endsAt);
+                var periodStr = endStr ? (startStr + ' - ' + endStr) : ('Mulai ' + (startStr || '-'));
+                var usageStr = String(item.usageCount || 0) + (item.usageLimit ? (' / ' + item.usageLimit) : ' kali');
+                var isActive = item.status === 'ACTIVE' || item.status === 'SCHEDULED';
+                var toggleLabel = isActive ? 'Nonaktifkan' : 'Aktifkan';
+                var toggleClass = isActive
+                    ? 'px-2.5 py-1 text-xs font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-md transition'
+                    : 'px-2.5 py-1 text-xs font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-md transition';
+
+                return [
+                    '<tr class="hover:bg-gray-50/80 transition">',
+                    '  <td class="py-3.5 px-4">',
+                    '    <div class="flex items-center gap-2">',
+                    '      <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-emerald-50 text-[#2d4a3e] border border-emerald-200">' + esc(item.code || item.title) + '</span>',
+                    '      <button type="button" data-disc-copy="' + esc(item.code) + '" class="text-xs text-gray-400 hover:text-[#2d4a3e]" title="Salin kode promo">',
+                    '        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>',
+                    '      </button>',
+                    '    </div>',
+                    '    <p class="text-xs text-gray-500 mt-1">' + esc(item.title) + '</p>',
+                    '  </td>',
+                    '  <td class="py-3.5 px-4">',
+                    '    <p class="font-semibold text-gray-900">' + esc(item.valueLabel) + '</p>',
+                    '    <p class="text-xs text-gray-500">' + esc(typeLabel) + '</p>',
+                    '  </td>',
+                    '  <td class="py-3.5 px-4">',
+                    '    <p class="text-xs text-gray-700 font-medium">' + minStr + (item.appliesOncePerCustomer ? ' &bull; 1x/customer' : '') + '</p>',
+                    '    <p class="text-xs text-gray-500 mt-0.5">' + esc(periodStr) + '</p>',
+                    '  </td>',
+                    '  <td class="py-3.5 px-4 text-xs text-gray-700 font-medium">' + esc(usageStr) + '</td>',
+                    '  <td class="py-3.5 px-4">' + formatDiscountStatusBadge(item.status) + '</td>',
+                    '  <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">',
+                    '    <button type="button" data-disc-toggle="' + esc(item.id) + '" data-disc-next="' + (isActive ? '0' : '1') + '" class="' + toggleClass + '">' + toggleLabel + '</button>',
+                    '    <button type="button" data-disc-delete="' + esc(item.id) + '" data-disc-code="' + esc(item.code || item.title) + '" class="px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-md transition">Hapus</button>',
+                    '  </td>',
+                    '</tr>'
+                ].join('\n');
+            }).join('\n');
+        }
+
+        async function loadShopifyDiscounts() {
+            var tbody = document.getElementById('shopifyDiscountsBody');
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-gray-400">Memuat kode promo dari Shopify...</td></tr>';
+            }
+            try {
+                var res = await callShopifyAdmin({
+                    action: 'list_discounts',
+                    limit: 30,
+                    search: discState.search
+                }, false);
+                discState.items = res.discounts || [];
+                discState.loadedOnce = true;
+                renderDiscountsTable();
+            } catch (err) {
+                console.error('Shopify discounts error:', err);
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-red-600">' + esc(err.message) + '</td></tr>';
+                }
+            }
+        }
+
+        function syncDiscountTypeUI() {
+            var typeEl = document.getElementById('discType');
+            var wrapEl = document.getElementById('discValueWrap');
+            var labelEl = document.getElementById('discValueLabel');
+            var valInput = document.getElementById('discValue');
+            if (!typeEl || !wrapEl || !valInput) return;
+
+            var t = typeEl.value;
+            if (t === 'FREE_SHIPPING') {
+                wrapEl.classList.add('hidden');
+                valInput.required = false;
+                valInput.value = '';
+            } else {
+                wrapEl.classList.remove('hidden');
+                valInput.required = true;
+                if (t === 'FIXED_AMOUNT') {
+                    if (labelEl) labelEl.textContent = 'Potongan Nominal ($) *';
+                    valInput.max = '';
+                    valInput.placeholder = '10.00';
+                } else {
+                    if (labelEl) labelEl.textContent = 'Nilai Diskon (%) *';
+                    valInput.max = '100';
+                    valInput.placeholder = '15';
+                }
+            }
+        }
+
+        function openDiscountModal() {
+            var modal = document.getElementById('shopifyDiscountModal');
+            var form = document.getElementById('shopifyDiscountForm');
+            if (!modal || !form) return;
+            form.reset();
+            document.getElementById('discOncePerCustomer').checked = true;
+            syncDiscountTypeUI();
+            modal.classList.remove('hidden');
+        }
+
+        function closeDiscountModal() {
+            var modal = document.getElementById('shopifyDiscountModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        var discTypeSel = document.getElementById('discType');
+        if (discTypeSel) discTypeSel.addEventListener('change', syncDiscountTypeUI);
+
+        var discSearchTimer = null;
+        var discSearchInput = document.getElementById('shopifyDiscountSearch');
+        if (discSearchInput) {
+            discSearchInput.addEventListener('input', function (e) {
+                clearTimeout(discSearchTimer);
+                discSearchTimer = setTimeout(function () {
+                    discState.search = e.target.value.trim();
+                    loadShopifyDiscounts();
+                }, 400);
+            });
+        }
+
+        var refreshDiscBtn = document.getElementById('refreshShopifyDiscountsBtn');
+        if (refreshDiscBtn) refreshDiscBtn.addEventListener('click', loadShopifyDiscounts);
+
+        var addDiscBtn = document.getElementById('addShopifyDiscountBtn');
+        if (addDiscBtn) addDiscBtn.addEventListener('click', openDiscountModal);
+
+        var closeDiscBtn = document.getElementById('closeShopifyDiscountModalBtn');
+        if (closeDiscBtn) closeDiscBtn.addEventListener('click', closeDiscountModal);
+
+        var cancelDiscBtn = document.getElementById('cancelShopifyDiscountModalBtn');
+        if (cancelDiscBtn) cancelDiscBtn.addEventListener('click', closeDiscountModal);
+
+        var discForm = document.getElementById('shopifyDiscountForm');
+        if (discForm) {
+            discForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                var btn = document.getElementById('saveShopifyDiscountBtn');
+                var origText = btn ? btn.textContent : 'Simpan Kode Promo';
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = 'Menyimpan...';
+                }
+                try {
+                    var payload = {
+                        action: 'create_discount',
+                        code: document.getElementById('discCode').value.trim().toUpperCase(),
+                        title: document.getElementById('discTitle').value.trim(),
+                        discountType: document.getElementById('discType').value,
+                        value: document.getElementById('discValue').value,
+                        minSubtotal: document.getElementById('discMinSubtotal').value.trim(),
+                        usageLimit: document.getElementById('discUsageLimit').value.trim(),
+                        startsAt: document.getElementById('discStartsAt').value,
+                        endsAt: document.getElementById('discEndsAt').value,
+                        appliesOncePerCustomer: document.getElementById('discOncePerCustomer').checked
+                    };
+                    var res = await callShopifyAdmin(payload, false);
+                    toast(res.message || 'Kode promo berhasil dibuat.', 'success');
+                    closeDiscountModal();
+                    loadShopifyDiscounts();
+                } catch (err) {
+                    toast(err.message || 'Gagal membuat kode promo.', 'error');
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = origText;
+                    }
+                }
+            });
+        }
+
+        var discTbody = document.getElementById('shopifyDiscountsBody');
+        if (discTbody) {
+            discTbody.addEventListener('click', async function (e) {
+                var copyBtn = e.target.closest('[data-disc-copy]');
+                if (copyBtn) {
+                    var codeStr = copyBtn.getAttribute('data-disc-copy') || '';
+                    if (codeStr && navigator.clipboard && navigator.clipboard.writeText) {
+                        try {
+                            await navigator.clipboard.writeText(codeStr);
+                            toast('Kode promo "' + codeStr + '" disalin.', 'success');
+                        } catch (err) {}
+                    }
+                    return;
+                }
+
+                var toggleBtn = e.target.closest('[data-disc-toggle]');
+                if (toggleBtn) {
+                    var discId = toggleBtn.getAttribute('data-disc-toggle');
+                    var enableNext = toggleBtn.getAttribute('data-disc-next') === '1';
+                    var origTxt = toggleBtn.textContent;
+                    toggleBtn.disabled = true;
+                    toggleBtn.textContent = '...';
+                    try {
+                        var res = await callShopifyAdmin({
+                            action: 'toggle_discount_status',
+                            id: discId,
+                            enable: enableNext
+                        }, false);
+                        toast(res.message || 'Status promo diperbarui.', 'success');
+                        loadShopifyDiscounts();
+                    } catch (err) {
+                        toast(err.message || 'Gagal mengubah status promo.', 'error');
+                        toggleBtn.disabled = false;
+                        toggleBtn.textContent = origTxt;
+                    }
+                    return;
+                }
+
+                var delBtn = e.target.closest('[data-disc-delete]');
+                if (delBtn) {
+                    var delId = delBtn.getAttribute('data-disc-delete');
+                    var delCode = delBtn.getAttribute('data-disc-code') || 'kode promo ini';
+                    if (!delId) return;
+                    openConfirmDelete([delId], 'Kode promo "' + delCode + '" akan dihapus permanen dari Shopify.', 'discount');
+                }
+            });
+        }
+
+        // Initial load according to URL ?tab=
+        switchShopifyPanel(window.initialShopifyTab || 'products');
     }
 
     window.initializeCollectionPage = initShopifyPage;

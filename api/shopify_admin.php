@@ -1699,6 +1699,774 @@ GQL;
         ]);
         break;
 
+    case 'list_collections':
+        $first = isset($input['first']) ? max(1, min(50, (int) $input['first'])) : 25;
+        $last = isset($input['last']) ? max(1, min(50, (int) $input['last'])) : null;
+        $after = !empty($input['after']) ? (string) $input['after'] : null;
+        $before = !empty($input['before']) ? (string) $input['before'] : null;
+        $search = trim((string) ($input['search'] ?? ''));
+
+        $colQueryStr = '';
+        if ($search !== '') {
+            $safeSearch = preg_replace('/["\\\\:()]/', ' ', $search);
+            if (trim((string) $safeSearch) !== '') {
+                $colQueryStr = 'title:*' . trim((string) $safeSearch) . '*';
+            }
+        }
+
+        $gql = <<<'GQL'
+query AdminCollections($first: Int, $after: String, $last: Int, $before: String, $query: String) {
+  collections(first: $first, after: $after, last: $last, before: $before, query: $query, sortKey: UPDATED_AT, reverse: true) {
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+    edges {
+      node {
+        id
+        title
+        handle
+        descriptionHtml
+        updatedAt
+        image {
+          url
+          altText
+        }
+        productsCount {
+          count
+        }
+        ruleSet {
+          appliedDisjunctively
+        }
+      }
+    }
+  }
+}
+GQL;
+        $vars = ($last && $before)
+            ? ['last' => $last, 'before' => $before, 'query' => $colQueryStr !== '' ? $colQueryStr : null]
+            : ['first' => $first, 'after' => $after, 'query' => $colQueryStr !== '' ? $colQueryStr : null];
+
+        $data = shopify_admin_graphql($cfg, $gql, $vars);
+        $conn = $data['collections'] ?? [];
+        $items = array_map(function ($edge) {
+            $n = $edge['node'];
+            return [
+                'id' => $n['id'],
+                'title' => $n['title'] ?? '',
+                'handle' => $n['handle'] ?? '',
+                'descriptionHtml' => $n['descriptionHtml'] ?? '',
+                'updatedAt' => $n['updatedAt'] ?? '',
+                'imageUrl' => $n['image']['url'] ?? '',
+                'productsCount' => (int) ($n['productsCount']['count'] ?? 0),
+                'isSmart' => !empty($n['ruleSet']),
+            ];
+        }, $conn['edges'] ?? []);
+
+        taqi_json_response([
+            'success' => true,
+            'items' => $items,
+            'pageInfo' => $conn['pageInfo'] ?? [
+                'hasNextPage' => false,
+                'hasPreviousPage' => false,
+                'startCursor' => null,
+                'endCursor' => null,
+            ],
+        ]);
+        break;
+
+    case 'get_collection_detail':
+        $colId = trim((string) ($input['id'] ?? ''));
+        if ($colId === '') {
+            taqi_json_response(['success' => false, 'message' => 'ID collection wajib diisi.'], 400);
+        }
+
+        $gql = <<<'GQL'
+query AdminCollectionDetail($id: ID!) {
+  collection(id: $id) {
+    id
+    title
+    handle
+    descriptionHtml
+    image {
+      url
+      altText
+    }
+    productsCount {
+      count
+    }
+    ruleSet {
+      appliedDisjunctively
+    }
+    products(first: 50) {
+      edges {
+        node {
+          id
+          title
+          handle
+          status
+          featuredImage {
+            url
+          }
+          variants(first: 1) {
+            edges {
+              node {
+                price
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+GQL;
+        $data = shopify_admin_graphql($cfg, $gql, ['id' => $colId]);
+        $col = $data['collection'] ?? null;
+        if (!$col) {
+            taqi_json_response(['success' => false, 'message' => 'Collection tidak ditemukan di Shopify.'], 404);
+        }
+
+        $products = array_map(function ($edge) {
+            $n = $edge['node'];
+            $vNode = $n['variants']['edges'][0]['node'] ?? null;
+            return [
+                'id' => $n['id'],
+                'title' => $n['title'] ?? '',
+                'handle' => $n['handle'] ?? '',
+                'status' => $n['status'] ?? 'DRAFT',
+                'imageUrl' => $n['featuredImage']['url'] ?? '',
+                'price' => $vNode['price'] ?? '0.00',
+            ];
+        }, $col['products']['edges'] ?? []);
+
+        taqi_json_response([
+            'success' => true,
+            'collection' => [
+                'id' => $col['id'],
+                'title' => $col['title'] ?? '',
+                'handle' => $col['handle'] ?? '',
+                'descriptionHtml' => $col['descriptionHtml'] ?? '',
+                'imageUrl' => $col['image']['url'] ?? '',
+                'productsCount' => (int) ($col['productsCount']['count'] ?? 0),
+                'isSmart' => !empty($col['ruleSet']),
+                'products' => $products,
+            ],
+        ]);
+        break;
+
+    case 'save_collection':
+        $colId = trim((string) ($input['id'] ?? ''));
+        $title = trim((string) ($input['title'] ?? ''));
+        $handle = trim((string) ($input['handle'] ?? ''));
+        $descriptionHtml = (string) ($input['descriptionHtml'] ?? '');
+
+        if ($title === '') {
+            taqi_json_response(['success' => false, 'message' => 'Judul collection wajib diisi.'], 400);
+        }
+
+        $colInput = [
+            'title' => $title,
+            'descriptionHtml' => $descriptionHtml,
+        ];
+        if ($handle !== '') {
+            $cleanHandle = strtolower((string) preg_replace('/[^a-z0-9-]+/i', '-', $handle));
+            $cleanHandle = trim($cleanHandle, '-');
+            if ($cleanHandle !== '') {
+                $colInput['handle'] = $cleanHandle;
+            }
+        }
+
+        if (isset($_FILES['collectionImage']) && (int) $_FILES['collectionImage']['error'] === UPLOAD_ERR_OK) {
+            try {
+                $stagedUrl = shopify_upload_staged_image($cfg, $_FILES['collectionImage']);
+                $colInput['image'] = [
+                    'src' => $stagedUrl,
+                    'altText' => $title,
+                ];
+            } catch (RuntimeException $e) {
+                taqi_json_response(['success' => false, 'message' => $e->getMessage()], 400);
+            }
+        }
+
+        $isNewCol = ($colId === '');
+        if ($isNewCol) {
+            $createMutation = <<<'GQL'
+mutation CollectionCreate($input: CollectionInput!) {
+  collectionCreate(input: $input) {
+    collection {
+      id
+      title
+      handle
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+            $cData = shopify_admin_graphql($cfg, $createMutation, ['input' => $colInput]);
+            shopify_check_user_errors($cData, 'collectionCreate');
+            $colId = (string) ($cData['collectionCreate']['collection']['id'] ?? '');
+            $pubResult = shopify_publish_to_channels($cfg, $colId);
+        } else {
+            $colInput['id'] = $colId;
+            $updateMutation = <<<'GQL'
+mutation CollectionUpdate($input: CollectionInput!) {
+  collectionUpdate(input: $input) {
+    collection {
+      id
+      title
+      handle
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+            $uData = shopify_admin_graphql($cfg, $updateMutation, ['input' => $colInput]);
+            shopify_check_user_errors($uData, 'collectionUpdate');
+            $pubResult = ['published' => true, 'note' => ''];
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'message' => 'Collection Shopify berhasil disimpan.',
+            'collectionId' => $colId,
+            'published' => $pubResult['published'] ?? false,
+            'publishNote' => $pubResult['note'] ?? '',
+        ]);
+        break;
+
+    case 'delete_collection':
+        $colId = trim((string) ($input['id'] ?? ''));
+        if ($colId === '') {
+            taqi_json_response(['success' => false, 'message' => 'ID collection wajib diisi.'], 400);
+        }
+
+        $delMutation = <<<'GQL'
+mutation CollectionDelete($input: CollectionDeleteInput!) {
+  collectionDelete(input: $input) {
+    deletedCollectionId
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+        $dData = shopify_admin_graphql($cfg, $delMutation, ['input' => ['id' => $colId]]);
+        shopify_check_user_errors($dData, 'collectionDelete');
+
+        taqi_json_response([
+            'success' => true,
+            'message' => 'Collection berhasil dihapus (produk di dalamnya tetap tersimpan).',
+        ]);
+        break;
+
+    case 'collection_add_products':
+        $colId = trim((string) ($input['collectionId'] ?? ''));
+        $rawIds = is_array($input['productIds'] ?? null) ? $input['productIds'] : [];
+        $productIds = array_values(array_filter(array_map('strval', $rawIds)));
+        if ($colId === '' || empty($productIds)) {
+            taqi_json_response(['success' => false, 'message' => 'ID collection dan produk wajib diisi.'], 400);
+        }
+
+        $addMutation = <<<'GQL'
+mutation CollectionAddProductsV2($id: ID!, $productIds: [ID!]!) {
+  collectionAddProductsV2(id: $id, productIds: $productIds) {
+    job {
+      id
+      done
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+        $aData = shopify_admin_graphql($cfg, $addMutation, [
+            'id' => $colId,
+            'productIds' => $productIds,
+        ]);
+        shopify_check_user_errors($aData, 'collectionAddProductsV2');
+
+        taqi_json_response([
+            'success' => true,
+            'message' => count($productIds) . ' produk ditambahkan ke collection.',
+        ]);
+        break;
+
+    case 'collection_remove_products':
+        $colId = trim((string) ($input['collectionId'] ?? ''));
+        $rawIds = is_array($input['productIds'] ?? null) ? $input['productIds'] : [];
+        $productIds = array_values(array_filter(array_map('strval', $rawIds)));
+        if ($colId === '' || empty($productIds)) {
+            taqi_json_response(['success' => false, 'message' => 'ID collection dan produk wajib diisi.'], 400);
+        }
+
+        $remMutation = <<<'GQL'
+mutation CollectionRemoveProducts($id: ID!, $productIds: [ID!]!) {
+  collectionRemoveProducts(id: $id, productIds: $productIds) {
+    job {
+      id
+      done
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+        $rData = shopify_admin_graphql($cfg, $remMutation, [
+            'id' => $colId,
+            'productIds' => $productIds,
+        ]);
+        shopify_check_user_errors($rData, 'collectionRemoveProducts');
+
+        taqi_json_response([
+            'success' => true,
+            'message' => count($productIds) . ' produk dikeluarkan dari collection.',
+        ]);
+        break;
+
+    case 'list_discounts':
+        $limit = isset($input['limit']) ? max(5, min(50, (int) $input['limit'])) : 25;
+        $search = trim((string) ($input['search'] ?? ''));
+
+        $gql = <<<'GRAPHQL'
+query ListDiscounts($first: Int!, $query: String) {
+  codeDiscountNodes(first: $first, query: $query, sortKey: UPDATED_AT, reverse: true) {
+    edges {
+      node {
+        id
+        codeDiscount {
+          __typename
+          ... on DiscountCodeBasic {
+            title
+            status
+            startsAt
+            endsAt
+            asyncUsageCount
+            usageLimit
+            appliesOncePerCustomer
+            codes(first: 5) {
+              edges {
+                node {
+                  id
+                  code
+                }
+              }
+            }
+            customerGets {
+              value {
+                __typename
+                ... on DiscountPercentage {
+                  percentage
+                }
+                ... on DiscountAmount {
+                  amount {
+                    amount
+                    currencyCode
+                  }
+                }
+              }
+            }
+            minimumRequirement {
+              __typename
+              ... on DiscountMinimumSubtotal {
+                greaterThanOrEqualToSubtotal {
+                  amount
+                  currencyCode
+                }
+              }
+            }
+          }
+          ... on DiscountCodeFreeShipping {
+            title
+            status
+            startsAt
+            endsAt
+            asyncUsageCount
+            usageLimit
+            appliesOncePerCustomer
+            codes(first: 5) {
+              edges {
+                node {
+                  id
+                  code
+                }
+              }
+            }
+            minimumRequirement {
+              __typename
+              ... on DiscountMinimumSubtotal {
+                greaterThanOrEqualToSubtotal {
+                  amount
+                  currencyCode
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+GRAPHQL;
+
+        $variables = [
+            'first' => $limit,
+        ];
+        if ($search !== '') {
+            $variables['query'] = $search;
+        }
+
+        $data = shopify_admin_graphql($cfg, $gql, $variables);
+        $discounts = [];
+        foreach (($data['codeDiscountNodes']['edges'] ?? []) as $edge) {
+            $node = $edge['node'] ?? [];
+            $cd = $node['codeDiscount'] ?? [];
+            if (empty($cd)) {
+                continue;
+            }
+            $typename = $cd['__typename'] ?? 'DiscountCodeBasic';
+            $codes = [];
+            foreach (($cd['codes']['edges'] ?? []) as $ce) {
+                $codeStr = $ce['node']['code'] ?? '';
+                if ($codeStr !== '') {
+                    $codes[] = $codeStr;
+                }
+            }
+
+            $discountType = 'PERCENTAGE';
+            $valueLabel = '-';
+            $rawValue = null;
+            $currencyCode = 'USD';
+
+            if ($typename === 'DiscountCodeFreeShipping') {
+                $discountType = 'FREE_SHIPPING';
+                $valueLabel = 'Gratis Ongkir';
+            } else {
+                $valObj = $cd['customerGets']['value'] ?? [];
+                $valType = $valObj['__typename'] ?? '';
+                if ($valType === 'DiscountPercentage') {
+                    $discountType = 'PERCENTAGE';
+                    $pct = isset($valObj['percentage']) ? round((float) $valObj['percentage'] * 100, 2) : 0;
+                    $rawValue = $pct;
+                    $valueLabel = $pct . '%';
+                } elseif ($valType === 'DiscountAmount') {
+                    $discountType = 'FIXED_AMOUNT';
+                    $amt = $valObj['amount']['amount'] ?? '0';
+                    $currencyCode = $valObj['amount']['currencyCode'] ?? 'USD';
+                    $rawValue = (float) $amt;
+                    $valueLabel = $currencyCode . ' ' . number_format((float) $amt, 2, '.', '');
+                }
+            }
+
+            $minSubtotal = null;
+            $minCurrency = $currencyCode;
+            if (!empty($cd['minimumRequirement']['greaterThanOrEqualToSubtotal'])) {
+                $minSubtotal = (float) ($cd['minimumRequirement']['greaterThanOrEqualToSubtotal']['amount'] ?? 0);
+                $minCurrency = $cd['minimumRequirement']['greaterThanOrEqualToSubtotal']['currencyCode'] ?? $currencyCode;
+            }
+
+            $discounts[] = [
+                'id' => $node['id'] ?? '',
+                'title' => $cd['title'] ?? ($codes[0] ?? 'Promo Code'),
+                'code' => $codes[0] ?? '',
+                'codes' => $codes,
+                'typename' => $typename,
+                'discountType' => $discountType,
+                'valueLabel' => $valueLabel,
+                'rawValue' => $rawValue,
+                'currencyCode' => $currencyCode,
+                'status' => $cd['status'] ?? 'ACTIVE',
+                'startsAt' => $cd['startsAt'] ?? null,
+                'endsAt' => $cd['endsAt'] ?? null,
+                'usageCount' => (int) ($cd['asyncUsageCount'] ?? 0),
+                'usageLimit' => isset($cd['usageLimit']) ? (int) $cd['usageLimit'] : null,
+                'appliesOncePerCustomer' => !empty($cd['appliesOncePerCustomer']),
+                'minSubtotal' => $minSubtotal,
+                'minCurrency' => $minCurrency,
+            ];
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'discounts' => $discounts,
+        ]);
+        break;
+
+    case 'create_discount':
+        $code = strtoupper(trim((string) ($input['code'] ?? '')));
+        $code = preg_replace('/\s+/', '', $code);
+        $title = trim((string) ($input['title'] ?? ''));
+        $discountType = strtoupper(trim((string) ($input['discountType'] ?? 'PERCENTAGE')));
+        $valueNum = isset($input['value']) ? (float) $input['value'] : 0.0;
+        $minSubtotal = isset($input['minSubtotal']) && $input['minSubtotal'] !== '' ? (float) $input['minSubtotal'] : null;
+        $usageLimit = isset($input['usageLimit']) && $input['usageLimit'] !== '' ? (int) $input['usageLimit'] : null;
+        $oncePerCustomer = !empty($input['appliesOncePerCustomer']);
+        $startsAtRaw = trim((string) ($input['startsAt'] ?? ''));
+        $endsAtRaw = trim((string) ($input['endsAt'] ?? ''));
+
+        if ($code === '' || !preg_match('/^[A-Z0-9_-]{3,40}$/', $code)) {
+            taqi_json_response([
+                'success' => false,
+                'message' => 'Kode promo wajib diisi (3-40 karakter: huruf kapital, angka, - atau _).',
+            ], 400);
+        }
+        if ($title === '') {
+            $title = $code;
+        }
+
+        $startsAt = gmdate('c');
+        if ($startsAtRaw !== '') {
+            $tsStart = strtotime($startsAtRaw);
+            if ($tsStart !== false) {
+                $startsAt = gmdate('c', $tsStart);
+            }
+        }
+        $endsAt = null;
+        if ($endsAtRaw !== '') {
+            $tsEnd = strtotime($endsAtRaw);
+            if ($tsEnd !== false) {
+                $endsAt = gmdate('c', $tsEnd);
+            }
+        }
+
+        if ($discountType === 'FREE_SHIPPING') {
+            $gql = <<<'GRAPHQL'
+mutation CreateFreeShippingCode($freeShippingCodeDiscount: DiscountCodeFreeShippingInput!) {
+  discountCodeFreeShippingCreate(freeShippingCodeDiscount: $freeShippingCodeDiscount) {
+    codeDiscountNode {
+      id
+      codeDiscount {
+        ... on DiscountCodeFreeShipping {
+          title
+          status
+        }
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GRAPHQL;
+
+            $discountInput = [
+                'title' => $title,
+                'code' => $code,
+                'startsAt' => $startsAt,
+                'appliesOncePerCustomer' => $oncePerCustomer,
+                'context' => [
+                    'all' => 'ALL',
+                ],
+                'destination' => [
+                    'all' => true,
+                ],
+            ];
+            if ($endsAt !== null) {
+                $discountInput['endsAt'] = $endsAt;
+            }
+            if ($usageLimit !== null && $usageLimit > 0) {
+                $discountInput['usageLimit'] = $usageLimit;
+            }
+            if ($minSubtotal !== null && $minSubtotal > 0) {
+                $discountInput['minimumRequirement'] = [
+                    'subtotal' => [
+                        'greaterThanOrEqualToSubtotal' => number_format($minSubtotal, 2, '.', ''),
+                    ],
+                ];
+            }
+
+            $data = shopify_admin_graphql($cfg, $gql, ['freeShippingCodeDiscount' => $discountInput]);
+            shopify_check_user_errors($data, 'discountCodeFreeShippingCreate');
+            $res = $data['discountCodeFreeShippingCreate'] ?? [];
+        } else {
+            if ($discountType === 'PERCENTAGE') {
+                if ($valueNum <= 0 || $valueNum > 100) {
+                    taqi_json_response([
+                        'success' => false,
+                        'message' => 'Persentase diskon harus antara 1 sampai 100.',
+                    ], 400);
+                }
+                $customerValue = [
+                    'percentage' => round($valueNum / 100, 4),
+                ];
+            } elseif ($discountType === 'FIXED_AMOUNT') {
+                if ($valueNum <= 0) {
+                    taqi_json_response([
+                        'success' => false,
+                        'message' => 'Nominal diskon harus lebih besar dari 0.',
+                    ], 400);
+                }
+                $customerValue = [
+                    'discountAmount' => [
+                        'amount' => number_format($valueNum, 2, '.', ''),
+                        'appliesOnEachItem' => false,
+                    ],
+                ];
+            } else {
+                taqi_json_response([
+                    'success' => false,
+                    'message' => 'Tipe diskon tidak valid.',
+                ], 400);
+            }
+
+            $gql = <<<'GRAPHQL'
+mutation CreateBasicDiscountCode($basicCodeDiscount: DiscountCodeBasicInput!) {
+  discountCodeBasicCreate(basicCodeDiscount: $basicCodeDiscount) {
+    codeDiscountNode {
+      id
+      codeDiscount {
+        ... on DiscountCodeBasic {
+          title
+          status
+        }
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GRAPHQL;
+
+            $discountInput = [
+                'title' => $title,
+                'code' => $code,
+                'startsAt' => $startsAt,
+                'appliesOncePerCustomer' => $oncePerCustomer,
+                'context' => [
+                    'all' => 'ALL',
+                ],
+                'customerGets' => [
+                    'value' => $customerValue,
+                    'items' => [
+                        'all' => true,
+                    ],
+                ],
+            ];
+            if ($endsAt !== null) {
+                $discountInput['endsAt'] = $endsAt;
+            }
+            if ($usageLimit !== null && $usageLimit > 0) {
+                $discountInput['usageLimit'] = $usageLimit;
+            }
+            if ($minSubtotal !== null && $minSubtotal > 0) {
+                $discountInput['minimumRequirement'] = [
+                    'subtotal' => [
+                        'greaterThanOrEqualToSubtotal' => number_format($minSubtotal, 2, '.', ''),
+                    ],
+                ];
+            }
+
+            $data = shopify_admin_graphql($cfg, $gql, ['basicCodeDiscount' => $discountInput]);
+            shopify_check_user_errors($data, 'discountCodeBasicCreate');
+            $res = $data['discountCodeBasicCreate'] ?? [];
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'message' => 'Kode promo ' . $code . ' berhasil dibuat di Shopify.',
+            'id' => $res['codeDiscountNode']['id'] ?? '',
+        ]);
+        break;
+
+    case 'toggle_discount_status':
+        $id = trim((string) ($input['id'] ?? ''));
+        $enable = !empty($input['enable']);
+        if ($id === '') {
+            taqi_json_response(['success' => false, 'message' => 'ID diskon wajib diisi.'], 400);
+        }
+
+        if ($enable) {
+            $gql = <<<'GRAPHQL'
+mutation ActivateDiscount($id: ID!) {
+  discountCodeActivate(id: $id) {
+    codeDiscountNode {
+      id
+      codeDiscount {
+        __typename
+        ... on DiscountCodeBasic { status }
+        ... on DiscountCodeFreeShipping { status }
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GRAPHQL;
+            $data = shopify_admin_graphql($cfg, $gql, ['id' => $id]);
+            shopify_check_user_errors($data, 'discountCodeActivate');
+        } else {
+            $gql = <<<'GRAPHQL'
+mutation DeactivateDiscount($id: ID!) {
+  discountCodeDeactivate(id: $id) {
+    codeDiscountNode {
+      id
+      codeDiscount {
+        __typename
+        ... on DiscountCodeBasic { status }
+        ... on DiscountCodeFreeShipping { status }
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GRAPHQL;
+            $data = shopify_admin_graphql($cfg, $gql, ['id' => $id]);
+            shopify_check_user_errors($data, 'discountCodeDeactivate');
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'message' => $enable ? 'Kode promo diaktifkan.' : 'Kode promo dinonaktifkan.',
+        ]);
+        break;
+
+    case 'delete_discount':
+        $id = trim((string) ($input['id'] ?? ''));
+        if ($id === '') {
+            taqi_json_response(['success' => false, 'message' => 'ID diskon wajib diisi.'], 400);
+        }
+
+        $gql = <<<'GRAPHQL'
+mutation DeleteDiscount($id: ID!) {
+  discountCodeDelete(id: $id) {
+    deletedCodeDiscountId
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GRAPHQL;
+        $data = shopify_admin_graphql($cfg, $gql, ['id' => $id]);
+        shopify_check_user_errors($data, 'discountCodeDelete');
+
+        taqi_json_response([
+            'success' => true,
+            'message' => 'Kode promo berhasil dihapus dari Shopify.',
+        ]);
+        break;
+
     default:
         taqi_json_response([
             'success' => false,

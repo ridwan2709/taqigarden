@@ -89,10 +89,27 @@
             '    </button>',
             '  </div>',
             '  <div id="shopifyCartBody" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>',
-            '  <div id="shopifyCartFooter" class="border-t border-gray-100 px-6 py-5 bg-[#f9f7f2] space-y-4 hidden">',
-            '    <div class="flex items-center justify-between text-sm">',
-            '      <span class="text-gray-600">Subtotal</span>',
-            '      <span id="shopifyCartSubtotal" class="text-lg font-bold text-[#2d4a3e]">$0.00</span>',
+            '  <div id="shopifyCartFooter" class="border-t border-gray-100 px-6 py-5 bg-[#f9f7f2] space-y-3.5 hidden">',
+            '    <form id="shopifyPromoForm" class="space-y-2">',
+            '      <div class="flex gap-2">',
+            '        <input type="text" id="shopifyPromoInput" placeholder="Promo / Voucher code" class="flex-1 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs uppercase font-mono focus:ring-2 focus:ring-[#2d4a3e] focus:border-transparent outline-none">',
+            '        <button type="submit" id="shopifyPromoApplyBtn" class="px-3.5 py-2 rounded-lg bg-[#2d4a3e] text-white text-xs font-semibold hover:bg-[#4f7962] transition disabled:opacity-60">Apply</button>',
+            '      </div>',
+            '      <div id="shopifyPromoAppliedWrap" class="hidden flex flex-wrap gap-1.5"></div>',
+            '    </form>',
+            '    <div class="space-y-1.5 pt-1 border-t border-gray-200/70">',
+            '      <div class="flex items-center justify-between text-xs text-gray-600">',
+            '        <span>Subtotal</span>',
+            '        <span id="shopifyCartSubtotal" class="font-semibold text-gray-800">$0.00</span>',
+            '      </div>',
+            '      <div id="shopifyCartDiscountRow" class="hidden flex items-center justify-between text-xs text-emerald-700 font-medium">',
+            '        <span>Discount</span>',
+            '        <span id="shopifyCartDiscountAmount">-$0.00</span>',
+            '      </div>',
+            '      <div class="flex items-center justify-between text-sm pt-1">',
+            '        <span class="font-semibold text-gray-800">Estimated Total</span>',
+            '        <span id="shopifyCartTotal" class="text-lg font-bold text-[#2d4a3e]">$0.00</span>',
+            '      </div>',
             '    </div>',
             '    <p class="text-xs text-gray-500">Shipping &amp; taxes calculated at Shopify checkout.</p>',
             '    <a id="shopifyCheckoutBtn" href="#" class="w-full inline-flex items-center justify-center gap-2 bg-[#2d4a3e] text-white py-3.5 px-5 rounded-xl font-semibold text-sm hover:bg-[#4f7962] transition-all duration-200 shadow-sm hover:shadow">',
@@ -109,6 +126,26 @@
 
         document.getElementById('shopifyCartBackdrop').addEventListener('click', closeDrawer);
         document.getElementById('shopifyCartCloseBtn').addEventListener('click', closeDrawer);
+        var promoForm = document.getElementById('shopifyPromoForm');
+        if (promoForm) {
+            promoForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var input = document.getElementById('shopifyPromoInput');
+                var btn = document.getElementById('shopifyPromoApplyBtn');
+                var code = input ? input.value.trim().toUpperCase() : '';
+                if (!code) return;
+                applyDiscountCode(code, btn, input);
+            });
+        }
+        var appliedWrap = document.getElementById('shopifyPromoAppliedWrap');
+        if (appliedWrap) {
+            appliedWrap.addEventListener('click', function (e) {
+                var remBtn = e.target.closest('[data-remove-promo]');
+                if (!remBtn) return;
+                var code = remBtn.getAttribute('data-remove-promo');
+                removeDiscountCode(code, remBtn);
+            });
+        }
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeDrawer();
         });
@@ -127,6 +164,10 @@
         var body = document.getElementById('shopifyCartBody');
         var footer = document.getElementById('shopifyCartFooter');
         var subtotalEl = document.getElementById('shopifyCartSubtotal');
+        var discountRowEl = document.getElementById('shopifyCartDiscountRow');
+        var discountAmountEl = document.getElementById('shopifyCartDiscountAmount');
+        var totalEl = document.getElementById('shopifyCartTotal');
+        var promoWrap = document.getElementById('shopifyPromoAppliedWrap');
         var checkoutBtn = document.getElementById('shopifyCheckoutBtn');
         var client = getClient();
 
@@ -202,9 +243,59 @@
         bindLineActions(body);
 
         var subtotal = currentCart.cost && currentCart.cost.subtotalAmount;
+        var totalCost = (currentCart.cost && currentCart.cost.totalAmount) || subtotal;
         if (subtotalEl && subtotal) {
             subtotalEl.textContent = client ? client.formatMoney(subtotal.amount, subtotal.currencyCode) : subtotal.amount;
         }
+
+        // Discount allocations & codes breakdown
+        var allocations = Array.isArray(currentCart.discountAllocations) ? currentCart.discountAllocations : [];
+        var totalDiscount = 0;
+        var discountCurrency = (subtotal && subtotal.currencyCode) || 'USD';
+        for (var a = 0; a < allocations.length; a++) {
+            var allocAmt = allocations[a] && allocations[a].discountedAmount;
+            if (allocAmt && allocAmt.amount) {
+                totalDiscount += parseFloat(allocAmt.amount) || 0;
+                if (allocAmt.currencyCode) discountCurrency = allocAmt.currencyCode;
+            }
+        }
+        if (discountRowEl && discountAmountEl) {
+            if (totalDiscount > 0) {
+                var formattedDisc = client ? client.formatMoney(totalDiscount, discountCurrency) : String(totalDiscount);
+                discountAmountEl.textContent = '-' + formattedDisc;
+                discountRowEl.classList.remove('hidden');
+            } else {
+                discountRowEl.classList.add('hidden');
+            }
+        }
+        if (totalEl && totalCost) {
+            totalEl.textContent = client ? client.formatMoney(totalCost.amount, totalCost.currencyCode) : totalCost.amount;
+        }
+
+        if (promoWrap) {
+            var activeCodes = Array.isArray(currentCart.discountCodes) ? currentCart.discountCodes : [];
+            if (activeCodes.length > 0) {
+                promoWrap.innerHTML = activeCodes.map(function (dc) {
+                    var ok = Boolean(dc.applicable);
+                    var badgeCls = ok
+                        ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-[#2d4a3e] border border-emerald-200'
+                        : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+                    var statusTxt = ok ? 'Applied' : 'Not eligible';
+                    return [
+                        '<span class="' + badgeCls + '">',
+                        '  <span class="font-mono font-bold">' + escapeHtml(dc.code) + '</span>',
+                        '  <span class="text-[11px] opacity-80">(' + statusTxt + ')</span>',
+                        '  <button type="button" data-remove-promo="' + escapeHtml(dc.code) + '" class="ml-0.5 text-gray-500 hover:text-red-600 font-bold leading-none" aria-label="Remove promo">&times;</button>',
+                        '</span>'
+                    ].join('\n');
+                }).join('\n');
+                promoWrap.classList.remove('hidden');
+            } else {
+                promoWrap.innerHTML = '';
+                promoWrap.classList.add('hidden');
+            }
+        }
+
         if (checkoutBtn) {
             checkoutBtn.href = currentCart.checkoutUrl || '#';
         }
@@ -396,12 +487,77 @@
         });
     });
 
+    async function applyDiscountCode(code, buttonEl, inputEl) {
+        var client = getClient();
+        if (!client || typeof client.updateCartDiscountCodes !== 'function') return;
+        var cartId = currentCart && currentCart.id ? currentCart.id : localStorage.getItem(CART_STORAGE_KEY);
+        if (!cartId) {
+            showToast('Tambahkan produk ke keranjang terlebih dahulu.', 'error');
+            return;
+        }
+
+        var origText = buttonEl ? buttonEl.textContent : '';
+        if (buttonEl) {
+            buttonEl.disabled = true;
+            buttonEl.textContent = '...';
+        }
+        try {
+            var existing = Array.isArray(currentCart && currentCart.discountCodes)
+                ? currentCart.discountCodes.map(function (c) { return c.code; })
+                : [];
+            var nextCodes = existing.indexOf(code) !== -1 ? existing : existing.concat([code]);
+            var updated = await client.updateCartDiscountCodes(cartId, nextCodes);
+            currentCart = updated;
+            renderDrawerContent();
+
+            var matched = Array.isArray(updated && updated.discountCodes)
+                ? updated.discountCodes.find(function (c) { return String(c.code).toUpperCase() === code; })
+                : null;
+            if (matched && matched.applicable) {
+                showToast('Promo code ' + code + ' applied!', 'success');
+                if (inputEl) inputEl.value = '';
+            } else {
+                showToast('Code "' + code + '" is not valid or requirements not met.', 'error');
+            }
+        } catch (err) {
+            showToast(err && err.message ? err.message : 'Failed to apply promo code.', 'error');
+        } finally {
+            if (buttonEl) {
+                buttonEl.disabled = false;
+                buttonEl.textContent = origText;
+            }
+        }
+    }
+
+    async function removeDiscountCode(code, buttonEl) {
+        var client = getClient();
+        if (!client || typeof client.updateCartDiscountCodes !== 'function') return;
+        var cartId = currentCart && currentCart.id ? currentCart.id : localStorage.getItem(CART_STORAGE_KEY);
+        if (!cartId) return;
+
+        if (buttonEl) buttonEl.disabled = true;
+        try {
+            var existing = Array.isArray(currentCart && currentCart.discountCodes)
+                ? currentCart.discountCodes.map(function (c) { return c.code; })
+                : [];
+            var nextCodes = existing.filter(function (c) { return c !== code; });
+            currentCart = await client.updateCartDiscountCodes(cartId, nextCodes);
+            renderDrawerContent();
+            showToast('Promo code removed.', 'success');
+        } catch (err) {
+            showToast(err && err.message ? err.message : 'Failed to remove promo code.', 'error');
+        } finally {
+            if (buttonEl) buttonEl.disabled = false;
+        }
+    }
+
     global.ShopifyCart = {
         openDrawer: openDrawer,
         closeDrawer: closeDrawer,
         addItem: addItem,
         updateLine: updateLine,
         removeLine: removeLine,
+        applyDiscountCode: applyDiscountCode,
         refreshCart: refreshCart,
         refreshBadge: function () {
             updateBadges(currentCart ? currentCart.totalQuantity : 0);

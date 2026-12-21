@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.body.insertBefore(headerPlaceholder, document.body.firstChild);
     }
 
-    fetch('includes/header.html?v=20261221d')
+    fetch('includes/header.html?v=20261221f')
         .then(function (response) {
             if (!response.ok) throw new Error('Failed to load header');
             return response.text();
@@ -288,5 +288,101 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         });
+
+        function escHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function loadScriptSequential(src) {
+            return new Promise(function (resolve, reject) {
+                var s = document.createElement('script');
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+        }
+
+        async function ensureShopifyClientForNav() {
+            if (window.ShopifyClient && typeof window.ShopifyClient.getCollections === 'function') {
+                return window.ShopifyClient;
+            }
+            if (!window.ShopifyConfig) {
+                await loadScriptSequential('js/shopify-config.js?v=20261221f');
+            }
+            if (!window.ShopifyClient) {
+                await loadScriptSequential('js/shopify-client.js?v=20261221f');
+            }
+            return window.ShopifyClient || null;
+        }
+
+        function renderNavCollections(collections) {
+            if (!Array.isArray(collections) || collections.length === 0) return;
+
+            var shopMenuGrid = document.getElementById('shopMenuGrid');
+            if (shopMenuGrid) {
+                var desktopLinks = [
+                    '<a href="koleksi.html?category=all" class="px-3 py-1.5 rounded-lg font-semibold text-[#2d4a3e] hover:bg-[#f2f6f3] transition-colors">All Plants</a>'
+                ];
+                collections.forEach(function (col) {
+                    if (!col || !col.handle || !col.title) return;
+                    var href = 'koleksi.html?category=' + encodeURIComponent(col.handle);
+                    desktopLinks.push('<a href="' + href + '" class="px-3 py-1.5 rounded-lg text-gray-700 hover:bg-[#f2f6f3] hover:text-[#2d4a3e] transition-colors truncate">' + escHtml(col.title) + '</a>');
+                });
+                shopMenuGrid.innerHTML = desktopLinks.join('\n');
+            }
+
+            var mobileList = document.getElementById('mobileShopDropdownList');
+            if (mobileList) {
+                var mobileItems = [
+                    '<li><a href="koleksi.html?category=all" class="block py-1.5 text-sm font-semibold text-[#2d4a3e]">All Plants</a></li>'
+                ];
+                collections.forEach(function (col) {
+                    if (!col || !col.handle || !col.title) return;
+                    var href = 'koleksi.html?category=' + encodeURIComponent(col.handle);
+                    mobileItems.push('<li><a href="' + href + '" class="block py-1.5 text-sm text-gray-600 hover:text-[#2d4a3e] truncate">' + escHtml(col.title) + '</a></li>');
+                });
+                mobileList.innerHTML = mobileItems.join('\n');
+            }
+        }
+
+        async function syncShopCollectionsMenu() {
+            var cacheKey = 'taqi_nav_collections_v1';
+            try {
+                var cachedRaw = window.sessionStorage ? window.sessionStorage.getItem(cacheKey) : null;
+                if (cachedRaw) {
+                    var parsed = JSON.parse(cachedRaw);
+                    if (parsed && Array.isArray(parsed.items) && (Date.now() - Number(parsed.ts || 0)) < 60000) {
+                        renderNavCollections(parsed.items);
+                        return;
+                    }
+                }
+            } catch (_e) {}
+
+            try {
+                var client = await ensureShopifyClientForNav();
+                if (!client || typeof client.getCollections !== 'function') return;
+                var cols = await client.getCollections(50);
+                if (Array.isArray(cols) && cols.length > 0) {
+                    renderNavCollections(cols);
+                    try {
+                        if (window.sessionStorage) {
+                            window.sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: cols }));
+                        }
+                    } catch (_e2) {}
+                }
+            } catch (err) {
+                if (!err || err.code !== 'NOT_CONFIGURED') {
+                    console.warn('Nav collections sync skipped:', err);
+                }
+            }
+        }
+
+        syncShopCollectionsMenu();
     }
 });
