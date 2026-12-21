@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Taqi Garden - Tropical Plant Paradise</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="img/logo.png">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap');
 
@@ -22,7 +24,10 @@
             overflow-x: hidden;
         }
 
-        h1, h2, h3, .brand-font {
+        h1,
+        h2,
+        h3,
+        .brand-font {
             font-family: 'Playfair Display', serif;
         }
 
@@ -54,7 +59,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: rgba(0,0,0,0.4);
+            background: rgba(0, 0, 0, 0.4);
         }
 
         .slide-content {
@@ -101,7 +106,7 @@
             align-items: center;
             justify-content: center;
             font-size: 30px;
-            box-shadow: 2px 5px 15px rgba(0,0,0,0.2);
+            box-shadow: 2px 5px 15px rgba(0, 0, 0, 0.2);
             z-index: 1000;
             transition: all 0.3s ease;
         }
@@ -167,25 +172,58 @@
         #mobile-menu {
             transition: transform 0.3s ease-in-out;
         }
+
+        /* Showcase Reels & Fallback Photo Carousel */
+        .showcase-card {
+            transition: transform 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
+        }
+
+        .showcase-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .showcase-media-frame {
+            aspect-ratio: 9 / 15;
+        }
+
+        .showcase-nav-btn {
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .showcase-nav-btn:hover:not(:disabled) {
+            transform: scale(1.06);
+        }
+
+        .assurance-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .assurance-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -12px rgba(45, 74, 62, 0.14);
+        }
     </style>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+
+<body data-transparent-header="true">
 
     <!-- WhatsApp Button -->
-    <a href="https://wa.me/6285121090713?text=Hello%20Taqi%20Garden,%20I%20am%20interested%20in%20your%20plant%20collection." target="_blank" class="whatsapp-btn" title="Chat WhatsApp">
+    <a href="https://wa.me/6285121090713?text=Hello%20Taqi%20Garden,%20I%20am%20interested%20in%20your%20plant%20collection."
+        target="_blank" class="whatsapp-btn" title="Chat WhatsApp">
         <i class="fab fa-whatsapp"></i>
     </a>
 
     <!-- Header will be loaded here by JavaScript -->
     <div id="header-placeholder"></div>
-   <script src="js/header-loader.js"></script>
+    <script src="js/header-loader.js?v=20261221d"></script>
 
     <!-- Mobile Menu Overlay -->
     <div id="overlay" class="fixed inset-0 bg-black/50 z-50 hidden md:hidden" onclick="toggleMenu()"></div>
 
     <!-- Mobile Menu -->
-    <div id="mobile-menu" class="fixed inset-y-0 right-0 w-64 bg-white z-[60] flex flex-col items-start p-8 space-y-6 text-lg font-semibold uppercase tracking-widest transform translate-x-full md:hidden transition-transform duration-300">
+    <div id="mobile-menu"
+        class="fixed inset-y-0 right-0 w-64 bg-white z-[60] flex flex-col items-start p-8 space-y-6 text-lg font-semibold uppercase tracking-widest transform translate-x-full md:hidden transition-transform duration-300">
         <button id="menu-close" class="absolute top-6 right-6 text-2xl" onclick="toggleMenu()">&times;</button>
         <a href="#home" class="w-full py-2" onclick="toggleMenu()">Home</a>
         <a href="#shop" class="w-full py-2" onclick="toggleMenu()">Collection</a>
@@ -199,17 +237,23 @@
         <div class="slide active" style="background-image: url('img/slide1.jpeg')">
             <div class="slide-content max-w-3xl">
                 <h1 class="text-5xl md:text-7xl mb-6">Bring Nature's Freshness Home</h1>
-                <p class="text-lg md:text-xl mb-10 font-light opacity-90">Premium ornamental plant collection to beautify every corner of your home.</p>
-                <a href="#shop" class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">Explore Collection</a>
+                <p class="text-lg md:text-xl mb-10 font-light opacity-90">Premium ornamental plant collection to
+                    beautify every corner of your home.</p>
+                <a href="#shop"
+                    class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">Explore
+                    Collection</a>
             </div>
         </div>
-        
+
         <!-- Slide 2 -->
         <div class="slide" style="background-image: url('img/slide2.jpeg')">
             <div class="slide-content max-w-3xl">
                 <h1 class="text-5xl md:text-7xl mb-6">Exotic Indoor Plants</h1>
-                <p class="text-lg md:text-xl mb-10 font-light opacity-90">The best choice for fresher air circulation and minimalist aesthetics.</p>
-                <a href="#shop" class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">View Products</a>
+                <p class="text-lg md:text-xl mb-10 font-light opacity-90">The best choice for fresher air circulation
+                    and minimalist aesthetics.</p>
+                <a href="#shop"
+                    class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">View
+                    Products</a>
             </div>
         </div>
 
@@ -217,8 +261,11 @@
         <div class="slide" style="background-image: url('img/slide3.jpeg')">
             <div class="slide-content max-w-3xl">
                 <h1 class="text-5xl md:text-7xl mb-6">Rare Monstera Collection</h1>
-                <p class="text-lg md:text-xl mb-10 font-light opacity-90">Get unique Monstera varieties rarely found elsewhere.</p>
-                <a href="#shop" class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">Check Plants</a>
+                <p class="text-lg md:text-xl mb-10 font-light opacity-90">Get unique Monstera varieties rarely found
+                    elsewhere.</p>
+                <a href="#shop"
+                    class="bg-white text-[#2d4a3e] px-10 py-4 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-[#2d4a3e] hover:text-white transition duration-300">Check
+                    Plants</a>
             </div>
         </div>
 
@@ -235,19 +282,22 @@
         <div class="container mx-auto px-6">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div class="relative group overflow-hidden cursor-pointer h-80">
-                    <img src="img/bunga1.jpeg" alt="Indoor Plants" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                    <img src="img/bunga1.jpeg" alt="Indoor Plants"
+                        class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
                     <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
                         <h3 class="text-white text-2xl font-bold uppercase tracking-widest">Indoor Plants</h3>
                     </div>
                 </div>
                 <div class="relative group overflow-hidden cursor-pointer h-80">
-                    <img src="img/bunga2.jpeg" alt="Rare Collection" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                    <img src="img/bunga2.jpeg" alt="Rare Collection"
+                        class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
                     <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
                         <h3 class="text-white text-2xl font-bold uppercase tracking-widest">Rare Collection</h3>
                     </div>
                 </div>
                 <div class="relative group overflow-hidden cursor-pointer h-80">
-                    <img src="img/bunga3.jpeg" alt="Aroid Plant" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                    <img src="img/bunga3.jpeg" alt="Aroid Plant"
+                        class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
                     <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
                         <h3 class="text-white text-2xl font-bold uppercase tracking-widest">Aroid Plants</h3>
                     </div>
@@ -255,6 +305,182 @@
             </div>
         </div>
     </section>
+
+    <!-- Video Reels & Product Media Showcase -->
+    <section id="video-showcase" class="pt-6 pb-16 bg-white">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6">
+            <div class="text-center mb-10">
+                <span
+                    class="inline-block text-[11px] font-semibold uppercase tracking-[0.22em] text-[#4f7962] mb-2">Greenhouse
+                    Highlights</span>
+                <h2 class="text-3xl md:text-4xl text-[#2d4a3e]">Plant Reels &amp; Showcase</h2>
+            </div>
+
+            <div id="showcaseTrack" class="flex items-center justify-center gap-4 md:gap-5 min-h-[340px]">
+                <div class="text-center py-12 text-gray-500">
+                    <i class="fas fa-circle-notch fa-spin text-3xl text-[#2d4a3e] mb-3"></i>
+                    <p class="text-sm">Loading showcase...</p>
+                </div>
+            </div>
+
+            <div id="showcaseControls" class="mt-8 flex items-center justify-center gap-3 hidden">
+                <button type="button" id="showcasePrevBtn" aria-label="Previous showcase"
+                    class="showcase-nav-btn w-10 h-10 rounded-full bg-[#1f2924] text-white flex items-center justify-center shadow-md hover:bg-[#2d4a3e] focus:outline-none focus:ring-2 focus:ring-[#4f7962]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
+                </button>
+                <button type="button" id="showcaseNextBtn" aria-label="Next showcase"
+                    class="showcase-nav-btn w-10 h-10 rounded-full bg-[#1f2924] text-white flex items-center justify-center shadow-md hover:bg-[#2d4a3e] focus:outline-none focus:ring-2 focus:ring-[#4f7962]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Worldwide Shipping & Plant Care Assurance -->
+    <section id="shipping-assurance" class="py-16 bg-white border-t border-gray-100">
+        <div class="container mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2d4a3e]/10 text-[#2d4a3e] text-[11px] font-semibold uppercase tracking-[0.18em] mb-3">
+                    Worldwide Plant Export
+                </span>
+                <h2 class="text-3xl md:text-4xl text-[#2d4a3e] mb-4">From Indonesia to Your Door!</h2>
+                <div class="w-16 h-1 bg-[#4f7962] mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div
+                    class="assurance-card bg-[#f9f7f2] border border-[#2d4a3e]/10 hover:border-[#4f7962]/40 rounded-2xl p-6 text-center">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-[#2d4a3e]/10 text-[#2d4a3e] mx-auto mb-4 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-[#2d4a3e] mb-2" style="font-family: 'Inter', sans-serif;">
+                        Door-to-Door Delivery</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Direct shipping from Indonesia to the US, Canada,
+                        and EU without hassle or personal import permit requirements.</p>
+                </div>
+
+                <div
+                    class="assurance-card bg-[#f9f7f2] border border-[#2d4a3e]/10 hover:border-[#4f7962]/40 rounded-2xl p-6 text-center">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-[#2d4a3e]/10 text-[#2d4a3e] mx-auto mb-4 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 21c4.97 0 9-4.03 9-9V4.5c0-.414-.336-.75-.75-.75H12.75C7.78 3.75 3.75 7.78 3.75 12.75c0 2.75 1.24 5.21 3.19 6.86M12 21c-2.76 0-5.25-1.12-7.05-2.93M12 21c0-4.97 4.03-9 9-9" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-[#2d4a3e] mb-2" style="font-family: 'Inter', sans-serif;">
+                        Pre-Shipping Plant Care</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Proper nursery acclimation, root and foliage health
+                        screening, plus moisture-balanced protective packaging.</p>
+                </div>
+
+                <div
+                    class="assurance-card bg-[#f9f7f2] border border-[#2d4a3e]/10 hover:border-[#4f7962]/40 rounded-2xl p-6 text-center">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-[#2d4a3e]/10 text-[#2d4a3e] mx-auto mb-4 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-[#2d4a3e] mb-2" style="font-family: 'Inter', sans-serif;">Live
+                        Arrival Guarantee</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Your peace of mind comes first—if a plant arrives
+                        damaged in transit, our team resolves it promptly.</p>
+                </div>
+
+                <div
+                    class="assurance-card bg-[#f9f7f2] border border-[#2d4a3e]/10 hover:border-[#4f7962]/40 rounded-2xl p-6 text-center">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-[#2d4a3e]/10 text-[#2d4a3e] mx-auto mb-4 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-[#2d4a3e] mb-2" style="font-family: 'Inter', sans-serif;">Free
+                        Phytosanitary</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Official Phytosanitary Certificate included at no
+                        extra cost for compliant and smooth international customs clearance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Best Selected Plants -->
+    <section id="best-selected" class="py-20 bg-[#f2f6f3] border-t border-[#2d4a3e]/10">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#4f7962] mb-2">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                        Curator's Choice
+                    </span>
+                    <h2 class="text-3xl md:text-4xl text-[#2d4a3e]">Best Selected Plants</h2>
+                </div>
+                <a href="koleksi.html" class="inline-flex items-center gap-2 text-sm font-semibold text-[#2d4a3e] hover:text-[#4f7962] transition">
+                    <span>Explore Full Catalog</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                </a>
+            </div>
+
+            <div id="bestSelectedProducts" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="col-span-full text-center py-12">
+                    <i class="fas fa-circle-notch fa-spin text-3xl text-[#2d4a3e] mb-3"></i>
+                    <p class="text-sm text-gray-600">Loading best selected plants...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showcase Lightbox Modal -->
+    <div id="showcaseLightboxModal"
+        class="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div
+            class="relative bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-5 max-h-[90vh]">
+            <button type="button" id="closeLightboxBtn" aria-label="Close popup"
+                class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 text-white hover:bg-black flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <div id="lightboxMediaBox"
+                class="md:col-span-3 bg-black flex items-center justify-center min-h-[280px] max-h-[55vh] md:max-h-[85vh] overflow-hidden">
+                <!-- Video or Photo rendered dynamically -->
+            </div>
+
+            <div class="md:col-span-2 p-6 flex flex-col justify-between overflow-y-auto">
+                <div>
+                    <span id="lightboxBadge"
+                        class="inline-block text-[11px] font-semibold uppercase tracking-widest text-[#4f7962] bg-[#f9f7f2] px-2.5 py-1 rounded-full mb-3">Taqi
+                        Garden</span>
+                    <h3 id="lightboxTitle" class="text-2xl text-[#2d4a3e] font-bold mb-2 leading-snug"></h3>
+                    <p id="lightboxPrice" class="text-xl font-bold text-[#4f7962] mb-4"></p>
+                    <p id="lightboxDesc" class="text-sm text-gray-600 leading-relaxed mb-6"></p>
+                </div>
+                <div class="space-y-2.5 pt-4 border-t border-gray-100">
+                    <button type="button" id="lightboxAddCartBtn"
+                        class="w-full bg-[#2d4a3e] text-white py-2.5 px-4 rounded-xl text-sm font-semibold hover:bg-[#4f7962] transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        Add to Cart
+                    </button>
+                    <a id="lightboxDetailLink" href="koleksi.html"
+                        class="block w-full text-center border border-[#2d4a3e] text-[#2d4a3e] py-2.5 px-4 rounded-xl text-sm font-semibold hover:bg-[#2d4a3e] hover:text-white transition">
+                        View Product Detail
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Featured Products -->
     <section id="shop" class="py-20 bg-[#f9f7f2]">
@@ -269,7 +495,8 @@
                     <p class="text-gray-600">Loading products...</p>
                 </div>
             </div>
-            <a href="koleksi.html" class="inline-block mt-12 border-2 border-[#2d4a3e] text-[#2d4a3e] px-8 py-3 rounded-full font-medium hover:bg-[#2d4a3e] hover:text-white transition duration-300">
+            <a href="koleksi.html"
+                class="inline-block mt-12 border-2 border-[#2d4a3e] text-[#2d4a3e] px-8 py-3 rounded-full font-medium hover:bg-[#2d4a3e] hover:text-white transition duration-300">
                 See All Products
             </a>
         </div>
@@ -283,7 +510,9 @@
             </div>
             <div class="md:w-1/2">
                 <h2 class="text-4xl mb-6">Taqi Garden Story</h2>
-                <p class="text-gray-600 mb-6 leading-relaxed">Originating from our family's love for tropical flora, Taqi Garden is here to bring the tropical forest atmosphere directly into your space. We believe that every plant has a life that can provide positive energy to its owner.</p>
+                <p class="text-gray-600 mb-6 leading-relaxed">Originating from our family's love for tropical flora,
+                    Taqi Garden is here to bring the tropical forest atmosphere directly into your space. We believe
+                    that every plant has a life that can provide positive energy to its owner.</p>
                 <div class="flex space-x-10">
                     <div>
                         <span class="block text-3xl font-bold text-[#2d4a3e]">500+</span>
@@ -298,6 +527,105 @@
         </div>
     </section>
 
+    <!-- Carefully Packed Export Collage Section -->
+    <section id="carefully-packed" class="py-20 bg-white border-t border-gray-100 overflow-hidden">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                <div class="lg:col-span-5 text-left">
+                    <p class="text-sm text-gray-600 mb-3">
+                        From Indonesia to
+                        <span class="inline-block bg-amber-300/65 text-[#2d4a3e] font-medium px-2 py-0.5 rounded">Your Door</span>
+                    </p>
+                    <h2 class="text-4xl md:text-5xl text-[#2d4a3e] mb-6 leading-tight">Carefully Packed</h2>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        We ship worldwide from Indonesia, carefully packing each plant to ensure safe arrival.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed mb-8">
+                        All shipments are handled via Air Cargo and DHL Express, depending on destination.
+                    </p>
+                    <button type="button" id="openShippingProcessBtn"
+                        class="inline-flex items-center gap-3 bg-[#1c231f] hover:bg-[#2d4a3e] text-white text-xs font-semibold uppercase tracking-[0.18em] px-7 py-4 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#2d4a3e]">
+                        <span>SEE OUR SHIPPING PROCESS</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div class="relative w-full max-w-[600px] mx-auto h-[370px] sm:h-[460px]">
+                        <div class="absolute top-0 left-3 sm:left-8 w-[35%] h-[49%] rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-100">
+                            <img src="img/packing/pack-1.jpg" alt="Protected tropical plant sleeves"
+                                class="w-full h-full object-cover" onerror="this.onerror=null; this.src='img/bunga1.jpeg';">
+                        </div>
+                        <div class="absolute bottom-0 left-[12%] sm:left-[17%] w-[29%] h-[41%] rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-100">
+                            <img src="img/packing/pack-2.jpg" alt="Fiberfill plant root cushioning"
+                                class="w-full h-full object-cover" onerror="this.onerror=null; this.src='img/bunga2.jpeg';">
+                        </div>
+                        <div class="absolute top-[7%] right-1 sm:right-4 w-[35%] h-[50%] rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-100">
+                            <img src="img/packing/pack-3.jpg" alt="Breathable horticultural plant wrap"
+                                class="w-full h-full object-cover" onerror="this.onerror=null; this.src='img/bunga3.jpeg';">
+                        </div>
+                        <div class="absolute top-[15%] left-[25%] sm:left-[27%] w-[49%] h-[70%] rounded-2xl overflow-hidden shadow-2xl ring-1 ring-black/10 z-10 bg-white">
+                            <img src="img/packing/pack-4.jpg" alt="Thermal-insulated international shipping carton"
+                                class="w-full h-full object-cover" onerror="this.onerror=null; this.src='img/bunga7.jpeg';">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shipping Process Summary Modal -->
+    <div id="shippingProcessModal"
+        class="fixed inset-0 z-[75] bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#4f7962]">From Indonesia to Your Door</span>
+                    <h3 class="text-2xl text-[#2d4a3e] font-bold">Our Packing &amp; Shipping Process</h3>
+                </div>
+                <button type="button" id="closeShippingModalBtn" aria-label="Close shipping modal"
+                    class="w-9 h-9 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 flex items-center justify-center transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-[#f9f7f2] rounded-xl p-4 border border-[#2d4a3e]/10">
+                        <span class="inline-block text-xs font-bold text-[#2d4a3e] mb-1">01. Acclimation &amp; Inspection</span>
+                        <p class="text-xs text-gray-600 leading-relaxed">Each plant is rinsed clean from soil, root-checked, and rested before international export.</p>
+                    </div>
+                    <div class="bg-[#f9f7f2] rounded-xl p-4 border border-[#2d4a3e]/10">
+                        <span class="inline-block text-xs font-bold text-[#2d4a3e] mb-1">02. Moss &amp; Fiberfill Sleeve</span>
+                        <p class="text-xs text-gray-600 leading-relaxed">Roots stay hydrated in damp sphagnum moss while leaves are cushioned with soft fiberfill &amp; breathable sleeves.</p>
+                    </div>
+                    <div class="bg-[#f9f7f2] rounded-xl p-4 border border-[#2d4a3e]/10">
+                        <span class="inline-block text-xs font-bold text-[#2d4a3e] mb-1">03. Thermal Insulated Box</span>
+                        <p class="text-xs text-gray-600 leading-relaxed">Packed snugly inside sturdy thermal-lined cartons to buffer temperature swings during transit.</p>
+                    </div>
+                    <div class="bg-[#f9f7f2] rounded-xl p-4 border border-[#2d4a3e]/10">
+                        <span class="inline-block text-xs font-bold text-[#2d4a3e] mb-1">04. Air Cargo &amp; DHL Express</span>
+                        <p class="text-xs text-gray-600 leading-relaxed">Dispatched with Free Phytosanitary Certificate via Air Cargo or DHL Express straight to your destination.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-wrap items-center justify-end gap-3">
+                <a href="https://wa.me/6285121090713?text=Hello%20Taqi%20Garden,%20I%20would%20like%20to%20ask%20about%20international%20plant%20shipping."
+                    target="_blank"
+                    class="px-4 py-2.5 rounded-xl border border-[#2d4a3e] text-[#2d4a3e] text-xs font-semibold hover:bg-[#2d4a3e] hover:text-white transition">
+                    Ask via WhatsApp
+                </a>
+                <a href="cargo.html"
+                    class="px-5 py-2.5 rounded-xl bg-[#2d4a3e] text-white text-xs font-semibold hover:bg-[#4f7962] transition">
+                    View Full Cargo Policy
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer id="contact" class="bg-[#2d4a3e] text-white pt-20 pb-10">
         <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 border-b border-white/10 pb-16">
@@ -306,11 +634,15 @@
                     <span class="text-3xl font-bold tracking-tighter brand-font">TAQI</span>
                     <span class="text-xs tracking-[0.3em] font-semibold text-gray-400 uppercase">Garden</span>
                 </div>
-                <p class="text-gray-400 text-sm mb-6">Quality ornamental plant center with safe delivery throughout Indonesia.</p>
+                <p class="text-gray-400 text-sm mb-6">Quality ornamental plant center with safe delivery throughout
+                    Indonesia.</p>
                 <div class="flex space-x-4">
-                   <a href="https://www.tiktok.com/@taqi_garden?_r=1&_t=zs-93ywzmhfiv2" class="hover:text-gray-300 transition"><i class="fab fa-instagram text-xl"></i></a>
-                    <a href="https://www.facebook.com/people/Taqi-Garden/61587261236773/?mibextid=wwXIfr&rdid=sQQn8K3UW73uuUx7&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1DiqhpahXF%2F%3Fmibextid%3DwwXIfr" class="hover:text-gray-300 transition"><i class="fab fa-facebook text-xl"></i></a>
-                    <a href="https://www.tiktok.com/@taqi_garden?_r=1&_t=zs-93ywzmhfiv2" class="hover:text-gray-300 transition"><i class="fab fa-tiktok text-xl"></i></a>
+                    <a href="https://www.tiktok.com/@taqi_garden?_r=1&_t=zs-93ywzmhfiv2"
+                        class="hover:text-gray-300 transition"><i class="fab fa-instagram text-xl"></i></a>
+                    <a href="https://www.facebook.com/people/Taqi-Garden/61587261236773/?mibextid=wwXIfr&rdid=sQQn8K3UW73uuUx7&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1DiqhpahXF%2F%3Fmibextid%3DwwXIfr"
+                        class="hover:text-gray-300 transition"><i class="fab fa-facebook text-xl"></i></a>
+                    <a href="https://www.tiktok.com/@taqi_garden?_r=1&_t=zs-93ywzmhfiv2"
+                        class="hover:text-gray-300 transition"><i class="fab fa-tiktok text-xl"></i></a>
                 </div>
             </div>
 
@@ -334,7 +666,8 @@
             <div>
                 <h5 class="font-bold mb-6 uppercase tracking-widest text-sm">Newsletter</h5>
                 <div class="flex">
-                    <input type="email" placeholder="Your Email" class="bg-white/10 border border-white/20 px-4 py-2 w-full focus:outline-none">
+                    <input type="email" placeholder="Your Email"
+                        class="bg-white/10 border border-white/20 px-4 py-2 w-full focus:outline-none">
                     <button class="bg-white text-[#2d4a3e] px-4 py-2 hover:bg-gray-200 transition">Subscribe</button>
                 </div>
             </div>
@@ -344,9 +677,9 @@
         </div>
     </footer>
 
-    <script src="js/shopify-config.js"></script>
-    <script src="js/shopify-client.js"></script>
-    <script src="js/shopify-cart.js"></script>
+    <script src="js/shopify-config.js?v=20261221b"></script>
+    <script src="js/shopify-client.js?v=20261221b"></script>
+    <script src="js/shopify-cart.js?v=20261221b"></script>
     <script>
         function escapeHtmlText(str) {
             return String(str || '')
@@ -438,7 +771,453 @@
             }
         }
 
+        var showcaseState = {
+            items: [],
+            activeIndex: 0
+        };
+
+        function getShowcaseSlots(total, activeIdx) {
+            if (total <= 0) return [];
+            var count = Math.min(5, total);
+            if (count === 1) return [{ index: 0, isCenter: true }];
+            if (count === 2) {
+                var second = (activeIdx + 1) % total;
+                return [
+                    { index: activeIdx, isCenter: true },
+                    { index: second, isCenter: false }
+                ];
+            }
+            var offsets = count === 3 ? [-1, 0, 1] : (count === 4 ? [-1, 0, 1, 2] : [-2, -1, 0, 1, 2]);
+            return offsets.map(function (offset) {
+                var idx = ((activeIdx + offset) % total + total) % total;
+                return { index: idx, isCenter: offset === 0 };
+            });
+        }
+
+        function getSvgPlayIcon() {
+            return '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+        }
+
+        function getSvgPauseIcon() {
+            return '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+        }
+
+        function getSvgMutedIcon() {
+            return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V18.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z"/></svg>';
+        }
+
+        function getSvgUnmutedIcon() {
+            return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>';
+        }
+
+        function renderShowcaseCarousel() {
+            var track = document.getElementById('showcaseTrack');
+            var controls = document.getElementById('showcaseControls');
+            var section = document.getElementById('video-showcase');
+            if (!track || !section) return;
+
+            var items = showcaseState.items;
+            if (!items || items.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            if (controls) {
+                controls.classList.toggle('hidden', items.length <= 1);
+            }
+
+            var isMobile = window.innerWidth < 768;
+            var slots = isMobile
+                ? [{ index: showcaseState.activeIndex, isCenter: true }]
+                : getShowcaseSlots(items.length, showcaseState.activeIndex);
+
+            track.innerHTML = slots.map(function (slot) {
+                var item = items[slot.index];
+                var widthCls = isMobile
+                    ? 'w-[80vw] max-w-[300px]'
+                    : (slot.isCenter ? 'w-[260px] lg:w-[290px] z-10' : 'w-[200px] lg:w-[225px] opacity-95');
+
+                var mediaHtml = '';
+                var badgeControls = '';
+                if (item.mediaType === 'video') {
+                    var autoplayAttrs = slot.isCenter ? ' autoplay' : '';
+                    mediaHtml = '<video class="w-full h-full object-cover" src="' + escapeHtmlText(item.videoUrl) + '" poster="' + escapeHtmlText(item.posterUrl || item.imageUrl) + '" muted loop playsinline preload="metadata"' + autoplayAttrs + '></video>';
+                    badgeControls = [
+                        '<div class="absolute bottom-3 right-3 z-20 flex items-center gap-1.5">',
+                        '  <button type="button" data-reel-mute="1" aria-label="Toggle sound" class="w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm text-white hover:bg-black/75 flex items-center justify-center transition">' + getSvgMutedIcon() + '</button>',
+                        '  <button type="button" data-reel-play="1" aria-label="Toggle play" class="w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm text-white hover:bg-black/75 flex items-center justify-center transition">' + (slot.isCenter ? getSvgPauseIcon() : getSvgPlayIcon()) + '</button>',
+                        '</div>'
+                    ].join('\n');
+                } else {
+                    mediaHtml = '<img src="' + escapeHtmlText(item.imageUrl || 'img/placeholder.jpg') + '" alt="' + escapeHtmlText(item.title) + '" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=\'img/placeholder.jpg\';">';
+                    badgeControls = [
+                        '<div class="absolute bottom-3 right-3 z-20">',
+                        '  <span class="w-8 h-8 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center justify-center" title="View highlight">',
+                        '    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>',
+                        '  </span>',
+                        '</div>'
+                    ].join('\n');
+                }
+
+                var subLine = item.productType ? item.productType : (item.vendor || 'Taqi Garden');
+                var priceLabel = window.ShopifyClient ? window.ShopifyClient.formatMoney(item.price, item.currencyCode) : '';
+
+                return [
+                    '<div class="showcase-card flex-shrink-0 cursor-pointer ' + widthCls + '" data-showcase-index="' + slot.index + '">',
+                    '  <div class="showcase-media-frame relative rounded-xl overflow-hidden bg-gray-100 ' + (slot.isCenter ? 'shadow-2xl ring-1 ring-black/10' : 'shadow-md') + '">',
+                    '    ' + mediaHtml,
+                    '    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/35 to-transparent"></div>',
+                    '    ' + badgeControls,
+                    '  </div>',
+                    '  <div class="mt-2.5 bg-[#f4f4f1] rounded-lg px-3.5 py-2.5 text-left border border-gray-200/70">',
+                    '    <p class="text-xs sm:text-[13px] font-semibold text-gray-800 line-clamp-2 leading-snug">' + escapeHtmlText(item.title) + '</p>',
+                    '    <p class="text-[11px] text-gray-500 mt-1 flex items-center justify-between gap-2">',
+                    '      <span class="truncate">' + escapeHtmlText(subLine) + '</span>',
+                    '      <span class="font-semibold text-[#2d4a3e] flex-shrink-0">' + escapeHtmlText(priceLabel) + '</span>',
+                    '    </p>',
+                    '  </div>',
+                    '</div>'
+                ].join('\n');
+            }).join('\n');
+
+            track.querySelectorAll('video').forEach(function (vid) {
+                if (vid.hasAttribute('autoplay')) {
+                    var p = vid.play();
+                    if (p && typeof p.catch === 'function') p.catch(function () { });
+                }
+            });
+        }
+
+        function openShowcaseLightbox(item) {
+            var modal = document.getElementById('showcaseLightboxModal');
+            var mediaBox = document.getElementById('lightboxMediaBox');
+            var badge = document.getElementById('lightboxBadge');
+            var title = document.getElementById('lightboxTitle');
+            var price = document.getElementById('lightboxPrice');
+            var desc = document.getElementById('lightboxDesc');
+            var addBtn = document.getElementById('lightboxAddCartBtn');
+            var detailLink = document.getElementById('lightboxDetailLink');
+            if (!modal || !item) return;
+
+            document.querySelectorAll('#showcaseTrack video').forEach(function (v) { v.pause(); });
+
+            if (mediaBox) {
+                if (item.mediaType === 'video' && item.videoUrl) {
+                    mediaBox.innerHTML = '<video id="lightboxActiveVideo" src="' + escapeHtmlText(item.videoUrl) + '" poster="' + escapeHtmlText(item.posterUrl || item.imageUrl) + '" controls autoplay playsinline loop class="w-full h-full max-h-[55vh] md:max-h-[85vh] object-contain"></video>';
+                } else {
+                    mediaBox.innerHTML = '<img src="' + escapeHtmlText(item.imageUrl || 'img/placeholder.jpg') + '" alt="' + escapeHtmlText(item.title) + '" class="w-full h-full max-h-[55vh] md:max-h-[85vh] object-contain" onerror="this.onerror=null; this.src=\'img/placeholder.jpg\';">';
+                }
+            }
+
+            if (badge) badge.textContent = item.productType || item.vendor || 'Taqi Garden';
+            if (title) title.textContent = item.title || '';
+            if (price) price.textContent = window.ShopifyClient ? window.ShopifyClient.formatMoney(item.price, item.currencyCode) : '';
+            if (desc) {
+                var cleanDesc = String(item.description || '').trim();
+                desc.textContent = cleanDesc ? (cleanDesc.length > 220 ? cleanDesc.slice(0, 217) + '...' : cleanDesc) : 'Premium ornamental tropical plant cultivated by Taqi Garden.';
+            }
+            if (detailLink) {
+                detailLink.href = 'plant-detail.html?handle=' + encodeURIComponent(item.handle || '');
+            }
+            if (addBtn) {
+                var canBuy = item.availableForSale && Boolean(item.defaultVariantId);
+                addBtn.disabled = !canBuy;
+                addBtn.textContent = canBuy ? 'Add to Cart' : 'Sold Out';
+                addBtn.setAttribute('data-variant-id', item.defaultVariantId || '');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeShowcaseLightbox() {
+            var modal = document.getElementById('showcaseLightboxModal');
+            var mediaBox = document.getElementById('lightboxMediaBox');
+            var activeVid = document.getElementById('lightboxActiveVideo');
+            if (activeVid) {
+                activeVid.pause();
+                activeVid.removeAttribute('src');
+            }
+            if (mediaBox) mediaBox.innerHTML = '';
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            document.body.style.overflow = '';
+            renderShowcaseCarousel();
+        }
+
+        function initShowcaseInteractions() {
+            var track = document.getElementById('showcaseTrack');
+            var prevBtn = document.getElementById('showcasePrevBtn');
+            var nextBtn = document.getElementById('showcaseNextBtn');
+            var closeBtn = document.getElementById('closeLightboxBtn');
+            var modal = document.getElementById('showcaseLightboxModal');
+            var addBtn = document.getElementById('lightboxAddCartBtn');
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', function () {
+                    var n = showcaseState.items.length;
+                    if (n <= 1) return;
+                    showcaseState.activeIndex = (showcaseState.activeIndex - 1 + n) % n;
+                    renderShowcaseCarousel();
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', function () {
+                    var n = showcaseState.items.length;
+                    if (n <= 1) return;
+                    showcaseState.activeIndex = (showcaseState.activeIndex + 1) % n;
+                    renderShowcaseCarousel();
+                });
+            }
+
+            if (track) {
+                track.addEventListener('click', function (e) {
+                    var muteBtn = e.target.closest('[data-reel-mute]');
+                    if (muteBtn) {
+                        e.stopPropagation();
+                        var card = muteBtn.closest('[data-showcase-index]');
+                        var video = card ? card.querySelector('video') : null;
+                        if (!video) return;
+                        var willUnmute = video.muted;
+                        if (willUnmute) {
+                            track.querySelectorAll('video').forEach(function (v) {
+                                v.muted = true;
+                            });
+                            track.querySelectorAll('[data-reel-mute]').forEach(function (b) {
+                                b.innerHTML = getSvgMutedIcon();
+                            });
+                        }
+                        video.muted = !willUnmute;
+                        muteBtn.innerHTML = video.muted ? getSvgMutedIcon() : getSvgUnmutedIcon();
+                        return;
+                    }
+
+                    var playBtn = e.target.closest('[data-reel-play]');
+                    if (playBtn) {
+                        e.stopPropagation();
+                        var pCard = playBtn.closest('[data-showcase-index]');
+                        var pVideo = pCard ? pCard.querySelector('video') : null;
+                        if (!pVideo) return;
+                        if (pVideo.paused) {
+                            var playPromise = pVideo.play();
+                            if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function () { });
+                            playBtn.innerHTML = getSvgPauseIcon();
+                        } else {
+                            pVideo.pause();
+                            playBtn.innerHTML = getSvgPlayIcon();
+                        }
+                        return;
+                    }
+
+                    var cardEl = e.target.closest('[data-showcase-index]');
+                    if (!cardEl) return;
+                    var idx = parseInt(cardEl.getAttribute('data-showcase-index'), 10);
+                    if (!isNaN(idx) && showcaseState.items[idx]) {
+                        openShowcaseLightbox(showcaseState.items[idx]);
+                    }
+                });
+
+                var touchStartX = 0;
+                track.addEventListener('touchstart', function (e) {
+                    touchStartX = e.changedTouches[0].clientX;
+                }, { passive: true });
+                track.addEventListener('touchend', function (e) {
+                    var deltaX = e.changedTouches[0].clientX - touchStartX;
+                    var n = showcaseState.items.length;
+                    if (n <= 1 || Math.abs(deltaX) < 40) return;
+                    showcaseState.activeIndex = deltaX < 0
+                        ? (showcaseState.activeIndex + 1) % n
+                        : (showcaseState.activeIndex - 1 + n) % n;
+                    renderShowcaseCarousel();
+                }, { passive: true });
+            }
+
+            if (closeBtn) closeBtn.addEventListener('click', closeShowcaseLightbox);
+            if (modal) {
+                modal.addEventListener('click', function (e) {
+                    if (e.target === modal) closeShowcaseLightbox();
+                });
+            }
+            if (addBtn) {
+                addBtn.addEventListener('click', function () {
+                    var variantId = this.getAttribute('data-variant-id');
+                    if (variantId && window.ShopifyCart) {
+                        window.ShopifyCart.addItem(variantId, 1, this);
+                    }
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    closeShowcaseLightbox();
+                }
+            });
+
+            var resizeTimer;
+            window.addEventListener('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(renderShowcaseCarousel, 180);
+            });
+        }
+
+        async function loadShowcaseCarousel() {
+            var section = document.getElementById('video-showcase');
+            if (!section) return;
+            if (!window.ShopifyClient) {
+                section.classList.add('hidden');
+                return;
+            }
+            try {
+                var items = [];
+                if (typeof window.ShopifyClient.getShowcaseMediaProducts === 'function') {
+                    items = await window.ShopifyClient.getShowcaseMediaProducts(12);
+                } else if (typeof window.ShopifyClient.getFeaturedProducts === 'function') {
+                    var basicProducts = await window.ShopifyClient.getFeaturedProducts(12);
+                    items = (basicProducts || []).filter(function (p) { return p && p.imageUrl; }).map(function (p) {
+                        return Object.assign({}, p, {
+                            description: '',
+                            vendor: 'Taqi Garden',
+                            mediaType: 'image',
+                            videoUrl: '',
+                            videoMimeType: '',
+                            posterUrl: p.imageUrl
+                        });
+                    });
+                }
+                showcaseState.items = Array.isArray(items) ? items : [];
+                showcaseState.activeIndex = 0;
+                renderShowcaseCarousel();
+            } catch (error) {
+                console.error('Error loading Shopify showcase media:', error);
+                section.classList.add('hidden');
+            }
+        }
+
+        async function loadBestSelectedProducts() {
+            var container = document.getElementById('bestSelectedProducts');
+            var section = document.getElementById('best-selected');
+            if (!container || !window.ShopifyClient) return;
+
+            try {
+                var fetcher = typeof window.ShopifyClient.getBestSelectedProducts === 'function'
+                    ? window.ShopifyClient.getBestSelectedProducts
+                    : window.ShopifyClient.getFeaturedProducts;
+                var products = await fetcher(4);
+
+                if (!products || products.length === 0) {
+                    if (section) section.classList.add('hidden');
+                    return;
+                }
+
+                container.innerHTML = products.map(function (product) {
+                    var detailUrl = 'plant-detail.html?handle=' + encodeURIComponent(product.handle);
+                    var imgSrc = escapeHtmlText(product.imageUrl || 'img/placeholder.jpg');
+                    var title = escapeHtmlText(product.title);
+                    var categoryLabel = escapeHtmlText(product.productType || 'Curated Specimen');
+                    var priceText = escapeHtmlText(window.ShopifyClient.formatMoney(product.price, product.currencyCode));
+                    var compareHtml = product.compareAtPrice && product.compareAtPrice > product.price
+                        ? '<span class="text-xs text-gray-400 line-through">' + escapeHtmlText(window.ShopifyClient.formatMoney(product.compareAtPrice, product.currencyCode)) + '</span>'
+                        : '';
+                    var isAvailable = product.availableForSale && Boolean(product.defaultVariantId);
+
+                    var statusBadge = !product.availableForSale
+                        ? '<span class="absolute top-3 right-3 bg-gray-900/85 text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">Sold Out</span>'
+                        : '';
+
+                    var cartBtn = isAvailable
+                        ? '<button type="button" data-add-variant="' + escapeHtmlText(product.defaultVariantId) + '" class="flex-1 bg-[#2d4a3e] text-white py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold hover:bg-[#4f7962] transition disabled:opacity-60">Add to Cart</button>'
+                        : '<button type="button" disabled class="flex-1 bg-gray-200 text-gray-500 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold cursor-not-allowed">Sold Out</button>';
+
+                    return [
+                        '<div class="product-card bg-white rounded-2xl border border-[#2d4a3e]/10 overflow-hidden shadow-sm hover:shadow-xl flex flex-col">',
+                        '  <a href="' + detailUrl + '" class="block relative aspect-[4/5] bg-gray-100 overflow-hidden group">',
+                        '    <img src="' + imgSrc + '" alt="' + title + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src=\'img/placeholder.jpg\';">',
+                        '    <span class="absolute top-3 left-3 inline-flex items-center gap-1 bg-[#2d4a3e]/95 backdrop-blur-sm text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full shadow">',
+                        '      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>',
+                        '      <span>Best Selected</span>',
+                        '    </span>',
+                        statusBadge,
+                        '  </a>',
+                        '  <div class="p-4 flex-1 flex flex-col">',
+                        '    <span class="text-[11px] font-semibold uppercase tracking-wider text-[#4f7962] mb-1 truncate">' + categoryLabel + '</span>',
+                        '    <a href="' + detailUrl + '" class="block">',
+                        '      <h3 class="text-base font-semibold text-gray-900 line-clamp-2 leading-snug mb-2 hover:text-[#2d4a3e] transition" style="font-family: \'Inter\', sans-serif;">' + title + '</h3>',
+                        '    </a>',
+                        '    <div class="flex items-baseline gap-2 mb-4">',
+                        '      <span class="text-lg font-bold text-[#2d4a3e]">' + priceText + '</span>',
+                        '      ' + compareHtml,
+                        '    </div>',
+                        '    <div class="mt-auto flex items-center gap-2">',
+                        '      ' + cartBtn,
+                        '      <a href="' + detailUrl + '" aria-label="View ' + title + '" class="px-3 py-2.5 rounded-xl border border-gray-200 text-[#2d4a3e] hover:border-[#2d4a3e] hover:bg-[#f2f6f3] transition text-xs font-semibold">Detail</a>',
+                        '    </div>',
+                        '  </div>',
+                        '</div>'
+                    ].join('\n');
+                }).join('\n');
+
+                container.querySelectorAll('[data-add-variant]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var variantId = this.getAttribute('data-add-variant');
+                        if (window.ShopifyCart) {
+                            window.ShopifyCart.addItem(variantId, 1, this);
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error('Error loading best selected plants:', error);
+                if (error && error.code === 'NOT_CONFIGURED') {
+                    if (section) section.classList.add('hidden');
+                    return;
+                }
+                container.innerHTML = [
+                    '<div class="col-span-full text-center py-10">',
+                    '  <p class="text-sm text-red-500 mb-3">Gagal memuat daftar Best Selected Plants.</p>',
+                    '  <button type="button" onclick="window.location.reload()" class="px-4 py-2 text-xs font-semibold bg-white border border-gray-200 rounded-lg hover:bg-gray-50">Coba Lagi</button>',
+                    '</div>'
+                ].join('\n');
+            }
+        }
+
+        function initShippingProcessModal() {
+            var openBtn = document.getElementById('openShippingProcessBtn');
+            var closeBtn = document.getElementById('closeShippingModalBtn');
+            var modal = document.getElementById('shippingProcessModal');
+            if (!modal) return;
+
+            function closeModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            if (openBtn) {
+                openBtn.addEventListener('click', function () {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    document.body.style.overflow = 'hidden';
+                });
+            }
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            initShowcaseInteractions();
+            initShippingProcessModal();
+            loadShowcaseCarousel();
+            loadBestSelectedProducts();
             loadFeaturedProducts();
 
             const menuToggle = document.getElementById('menu-toggle');
@@ -491,107 +1270,108 @@
         });
     </script>
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Slider elements
-        const slider = document.querySelector('.slider-container');
-        const slides = document.querySelectorAll('.slide');
-        const dots = document.querySelectorAll('.dot');
-        let currentSlide = 0;
-        let slideInterval;
+        document.addEventListener('DOMContentLoaded', function () {
+            // Slider elements
+            const slider = document.querySelector('.slider-container');
+            const slides = document.querySelectorAll('.slide');
+            const dots = document.querySelectorAll('.dot');
+            let currentSlide = 0;
+            let slideInterval;
 
-        // Function to show a specific slide
-        function showSlide(index) {
-            // Wrap around if index is out of bounds
-            currentSlide = (index + slides.length) % slides.length;
-            
-            // Update slides
-            slides.forEach((slide, i) => {
-                if (i === currentSlide) {
-                    slide.style.opacity = '1';
-                    slide.style.visibility = 'visible';
-                } else {
-                    slide.style.opacity = '0';
-                    slide.style.visibility = 'hidden';
-                }
-            });
+            // Function to show a specific slide
+            function showSlide(index) {
+                // Wrap around if index is out of bounds
+                currentSlide = (index + slides.length) % slides.length;
 
-            // Update dots
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('active', i === currentSlide);
-            });
-        }
-
-        // Go to next slide
-        function nextSlide() {
-            showSlide(currentSlide + 1);
-        }
-
-        // Go to previous slide
-        function prevSlide() {
-            showSlide(currentSlide - 1);
-        }
-
-        // Set slide by index
-        window.setSlide = function(index) {
-            showSlide(index);
-            resetTimer();
-        };
-
-        // Reset the timer
-        function resetTimer() {
-            clearInterval(slideInterval);
-            startSlider();
-        }
-
-        // Start the slider
-        function startSlider() {
-            slideInterval = setInterval(() => {
-                nextSlide();
-            }, 5000); // Change slide every 5 seconds
-        }
-
-        // Initialize slider
-        showSlide(0);
-        startSlider();
-
-        // Touch events for mobile
-        if (slider) {
-            let touchStartX = 0;
-            let touchEndX = 0;
-            const minSwipeDistance = 50;
-
-            slider.addEventListener('touchstart', e => {
-                touchStartX = e.touches[0].clientX;
-                clearInterval(slideInterval);
-            }, { passive: true });
-
-            slider.addEventListener('touchend', e => {
-                touchEndX = e.changedTouches[0].clientX;
-                handleSwipe();
-                resetTimer();
-            }, { passive: true });
-
-            function handleSwipe() {
-                const swipeDistance = Math.abs(touchEndX - touchStartX);
-                if (swipeDistance > minSwipeDistance) {
-                    if (touchEndX < touchStartX) {
-                        nextSlide();
+                // Update slides
+                slides.forEach((slide, i) => {
+                    if (i === currentSlide) {
+                        slide.style.opacity = '1';
+                        slide.style.visibility = 'visible';
                     } else {
-                        prevSlide();
+                        slide.style.opacity = '0';
+                        slide.style.visibility = 'hidden';
                     }
-                }
+                });
+
+                // Update dots
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === currentSlide);
+                });
             }
 
-            // Pause on hover (desktop)
-            slider.addEventListener('mouseenter', () => {
-                clearInterval(slideInterval);
-            });
+            // Go to next slide
+            function nextSlide() {
+                showSlide(currentSlide + 1);
+            }
 
-            slider.addEventListener('mouseleave', () => {
+            // Go to previous slide
+            function prevSlide() {
+                showSlide(currentSlide - 1);
+            }
+
+            // Set slide by index
+            window.setSlide = function (index) {
+                showSlide(index);
                 resetTimer();
-            });
-        }
-    });
-</script>
+            };
+
+            // Reset the timer
+            function resetTimer() {
+                clearInterval(slideInterval);
+                startSlider();
+            }
+
+            // Start the slider
+            function startSlider() {
+                slideInterval = setInterval(() => {
+                    nextSlide();
+                }, 5000); // Change slide every 5 seconds
+            }
+
+            // Initialize slider
+            showSlide(0);
+            startSlider();
+
+            // Touch events for mobile
+            if (slider) {
+                let touchStartX = 0;
+                let touchEndX = 0;
+                const minSwipeDistance = 50;
+
+                slider.addEventListener('touchstart', e => {
+                    touchStartX = e.touches[0].clientX;
+                    clearInterval(slideInterval);
+                }, { passive: true });
+
+                slider.addEventListener('touchend', e => {
+                    touchEndX = e.changedTouches[0].clientX;
+                    handleSwipe();
+                    resetTimer();
+                }, { passive: true });
+
+                function handleSwipe() {
+                    const swipeDistance = Math.abs(touchEndX - touchStartX);
+                    if (swipeDistance > minSwipeDistance) {
+                        if (touchEndX < touchStartX) {
+                            nextSlide();
+                        } else {
+                            prevSlide();
+                        }
+                    }
+                }
+
+                // Pause on hover (desktop)
+                slider.addEventListener('mouseenter', () => {
+                    clearInterval(slideInterval);
+                });
+
+                slider.addEventListener('mouseleave', () => {
+                    resetTimer();
+                });
+            }
+        });
+    </script>
 </body>
+
 </html>

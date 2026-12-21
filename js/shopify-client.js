@@ -479,6 +479,215 @@
         return result ? result.cart : null;
     }
 
+    function pickBestVideoSource(sources) {
+        if (!Array.isArray(sources) || sources.length === 0) return null;
+        var valid = sources.filter(function (s) { return s && s.url; });
+        if (valid.length === 0) return null;
+
+        var mp4s = valid.filter(function (s) {
+            var mime = String(s.mimeType || '').toLowerCase();
+            var fmt = String(s.format || '').toLowerCase();
+            return mime === 'video/mp4' || fmt === 'mp4' || /\.mp4(\?|$)/i.test(s.url);
+        });
+        if (mp4s.length > 0) {
+            mp4s.sort(function (a, b) {
+                return (Number(b.width) || 0) - (Number(a.width) || 0);
+            });
+            return mp4s[0];
+        }
+
+        var nonHls = valid.filter(function (s) {
+            return !/\.m3u8(\?|$)/i.test(s.url) && String(s.mimeType || '').toLowerCase().indexOf('mpegurl') === -1;
+        });
+        return nonHls[0] || valid[0];
+    }
+
+    function normalizeShowcaseItem(node) {
+        if (!node) return null;
+        var firstVariantEdge = node.variants && node.variants.edges && node.variants.edges[0];
+        var firstVariant = firstVariantEdge ? firstVariantEdge.node : null;
+        var minPrice = node.priceRange && node.priceRange.minVariantPrice;
+        var mediaEdges = (node.media && node.media.edges) || [];
+
+        var videoSource = null;
+        var videoPoster = '';
+        var fallbackMediaImage = '';
+
+        for (var i = 0; i < mediaEdges.length; i++) {
+            var m = mediaEdges[i] && mediaEdges[i].node;
+            if (!m) continue;
+            if (!videoSource && Array.isArray(m.sources) && m.sources.length > 0) {
+                var picked = pickBestVideoSource(m.sources);
+                if (picked) {
+                    videoSource = picked;
+                    videoPoster = m.previewImage && m.previewImage.url ? m.previewImage.url : '';
+                }
+            }
+            if (!fallbackMediaImage && m.image && m.image.url) {
+                fallbackMediaImage = m.image.url;
+            }
+        }
+
+        var featuredImgUrl = node.featuredImage && node.featuredImage.url ? node.featuredImage.url : '';
+        var mainImageUrl = featuredImgUrl || fallbackMediaImage;
+        if (!videoSource && !mainImageUrl) {
+            return null;
+        }
+
+        return {
+            id: node.id,
+            handle: node.handle,
+            title: node.title,
+            description: node.description || '',
+            productType: node.productType || '',
+            vendor: node.vendor || 'Taqi Garden',
+            tags: Array.isArray(node.tags) ? node.tags : [],
+            availableForSale: Boolean(node.availableForSale),
+            price: minPrice ? Number(minPrice.amount) : 0,
+            currencyCode: minPrice ? minPrice.currencyCode : 'USD',
+            defaultVariantId: firstVariant ? firstVariant.id : null,
+            mediaType: videoSource ? 'video' : 'image',
+            videoUrl: videoSource ? videoSource.url : '',
+            videoMimeType: videoSource ? (videoSource.mimeType || 'video/mp4') : '',
+            posterUrl: videoPoster || mainImageUrl,
+            imageUrl: mainImageUrl || videoPoster
+        };
+    }
+
+    async function getShowcaseMediaProducts(count) {
+        var maxItems = count || 12;
+        var query = [
+            'query ShowcaseMediaProducts($first: Int!) {',
+            '  products(first: $first, sortKey: UPDATED_AT, reverse: true) {',
+            '    edges {',
+            '      node {',
+            '        id',
+            '        handle',
+            '        title',
+            '        description',
+            '        productType',
+            '        vendor',
+            '        availableForSale',
+            '        tags',
+            '        priceRange {',
+            '          minVariantPrice { amount currencyCode }',
+            '        }',
+            '        featuredImage {',
+            '          url(transform: { maxWidth: 900 })',
+            '          altText',
+            '        }',
+            '        variants(first: 1) {',
+            '          edges {',
+            '            node {',
+            '              id',
+            '              availableForSale',
+            '              price { amount currencyCode }',
+            '            }',
+            '          }',
+            '        }',
+            '        media(first: 10) {',
+            '          edges {',
+            '            node {',
+            '              mediaContentType',
+            '              ... on Video {',
+            '                id',
+            '                sources { url mimeType format width height }',
+            '                previewImage {',
+            '                  url(transform: { maxWidth: 900 })',
+            '                  altText',
+            '                }',
+            '              }',
+            '              ... on MediaImage {',
+            '                id',
+            '                image {',
+            '                  url(transform: { maxWidth: 900 })',
+            '                  altText',
+            '                }',
+            '              }',
+            '            }',
+            '          }',
+            '        }',
+            '      }',
+            '    }',
+            '  }',
+            '}'
+        ].join('\n');
+
+        try {
+            var data = await request(query, { first: 50 }, true);
+            var edges = (data && data.products && data.products.edges) || [];
+            var videoItems = [];
+            var imageItems = [];
+
+            edges.forEach(function (edge) {
+                var item = normalizeShowcaseItem(edge && edge.node);
+                if (!item) return;
+                if (item.mediaType === 'video') {
+                    videoItems.push(item);
+                } else {
+                    imageItems.push(item);
+                }
+            });
+
+            return videoItems.concat(imageItems).slice(0, maxItems);
+        } catch (err) {
+            if (err && err.code === 'NOT_CONFIGURED') {
+                throw err;
+            }
+            var fallbackProducts = await getFeaturedProducts(maxItems);
+            return (fallbackProducts || [])
+                .filter(function (p) { return p && p.imageUrl; })
+                .map(function (p) {
+                    return Object.assign({}, p, {
+                        description: '',
+                        vendor: 'Taqi Garden',
+                        mediaType: 'image',
+                        videoUrl: '',
+                        videoMimeType: '',
+                        posterUrl: p.imageUrl
+                    });
+                });
+        }
+    }
+
+    async function getBestSelectedProducts(count) {
+        var maxItems = count || 4;
+        var collectionHandles = ['best-selected', 'best-selected-plants'];
+
+        for (var i = 0; i < collectionHandles.length; i++) {
+            var colResult = await queryCollectionProducts({
+                collectionHandle: collectionHandles[i],
+                first: maxItems
+            });
+            if (colResult && Array.isArray(colResult.items) && colResult.items.length > 0) {
+                return colResult.items.slice(0, maxItems);
+            }
+        }
+
+        var tagResult = await queryProductsByFilter({
+            first: maxItems,
+            queryString: 'tag:best-selected'
+        });
+        if (tagResult && Array.isArray(tagResult.items) && tagResult.items.length > 0) {
+            return tagResult.items.slice(0, maxItems);
+        }
+
+        var query = [
+            PRODUCT_CARD_FRAGMENT,
+            'query BestSellingProducts($first: Int!) {',
+            '  products(first: $first, sortKey: BEST_SELLING) {',
+            '    edges {',
+            '      node { ...ProductCardFields }',
+            '    }',
+            '  }',
+            '}'
+        ].join('\n');
+
+        var data = await request(query, { first: maxItems }, true);
+        var edges = (data && data.products && data.products.edges) || [];
+        return edges.map(function (edge) { return normalizeProductCard(edge.node); });
+    }
+
     function clearCache() {
         queryCache.clear();
     }
@@ -487,6 +696,8 @@
         request: request,
         formatMoney: formatMoney,
         getFeaturedProducts: getFeaturedProducts,
+        getShowcaseMediaProducts: getShowcaseMediaProducts,
+        getBestSelectedProducts: getBestSelectedProducts,
         getCollections: getCollections,
         getProducts: getProducts,
         getProductByHandle: getProductByHandle,

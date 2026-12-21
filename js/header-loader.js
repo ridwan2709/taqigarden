@@ -1,121 +1,218 @@
 /**
  * Header Loader for Taqi Garden
- * This script handles the dynamic loading of the header component and its functionality
+ * Dynamically injects includes/header.html and binds desktop, mobile, cart, and search interactions.
  */
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Create header placeholder if it doesn't exist
-    let headerPlaceholder = document.getElementById('header-placeholder');
+document.addEventListener('DOMContentLoaded', function () {
+    var headerPlaceholder = document.getElementById('header-placeholder');
     if (!headerPlaceholder) {
         headerPlaceholder = document.createElement('div');
         headerPlaceholder.id = 'header-placeholder';
         document.body.insertBefore(headerPlaceholder, document.body.firstChild);
     }
 
-    // Load header content
-    fetch('includes/header.html')
-        .then(response => {
+    fetch('includes/header.html?v=20261221d')
+        .then(function (response) {
             if (!response.ok) throw new Error('Failed to load header');
             return response.text();
         })
-        .then(html => {
+        .then(function (html) {
             headerPlaceholder.innerHTML = html;
-            initHeaderScripts();
+            initHeaderScripts(headerPlaceholder);
         })
-        .catch(error => {
+        .catch(function (error) {
             console.error('Error loading header:', error);
-            // Fallback header
-            headerPlaceholder.innerHTML = `
-                <header class="bg-white shadow-sm">
-                    <div class="container mx-auto px-6 py-4">
-                        <div class="flex justify-between items-center">
-                            <a href="index.html" class="text-2xl font-bold text-gray-800">Taqi Garden</a>
-                            <nav class="hidden md:flex space-x-6">
-                                <a href="koleksi.html" class="text-gray-600 hover:text-gray-900">Collection</a>
-                                <a href="#" class="text-gray-600 hover:text-gray-900">About</a>
-                                <a href="#" class="text-gray-600 hover:text-gray-900">Contact</a>
-                            </nav>
-                            <button class="md:hidden text-gray-600">
-                                <i class="fas fa-bars text-xl"></i>
-                            </button>
-                        </div>
-                    </div>
-                </header>
-            `;
-            initHeaderScripts();
+            headerPlaceholder.innerHTML = [
+                '<header id="taqi-main-header" class="bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm">',
+                '  <div class="container mx-auto px-6 h-[68px] flex justify-between items-center">',
+                '    <a href="index.html" class="text-xl font-bold text-[#2d4a3e] brand-font">TAQI GARDEN</a>',
+                '    <nav class="hidden md:flex space-x-6 text-sm font-medium text-gray-700">',
+                '      <a href="koleksi.html" class="hover:text-[#2d4a3e]">Shop</a>',
+                '      <a href="wholesale.html" class="hover:text-[#2d4a3e]">Wholesale</a>',
+                '      <a href="cargo.html" class="hover:text-[#2d4a3e]">Cargo</a>',
+                '    </nav>',
+                '  </div>',
+                '</header>'
+            ].join('\n');
+            initHeaderScripts(headerPlaceholder);
         });
 
-    function initHeaderScripts() {
-        // Mobile menu toggle
-        const mobileMenu = document.getElementById('mobile-menu');
-        const openMenuBtn = document.querySelector('[aria-label="Open menu"]');
-        const closeMenuBtn = document.getElementById('close-menu');
+    function initHeaderScripts(placeholderEl) {
+        var waInHeader = document.getElementById('taqi-header-whatsapp');
+        if (waInHeader && document.querySelectorAll('.whatsapp-btn').length > 1) {
+            waInHeader.remove();
+        }
+        var announcementBar = document.getElementById('taqi-announcement-bar');
+        if (announcementBar && placeholderEl && placeholderEl.parentNode) {
+            placeholderEl.parentNode.insertBefore(announcementBar, placeholderEl);
+        }
+        var useTransparentAtTop = Boolean(document.body && document.body.getAttribute('data-transparent-header') === 'true');
+        var mainHeader = document.getElementById('taqi-main-header');
+        var isHeaderHovered = false;
+        var openDropdownCount = 0;
+        var isSearchOpen = false;
 
-        if (openMenuBtn && mobileMenu) {
-            openMenuBtn.addEventListener('click', () => {
+        if (placeholderEl) {
+            placeholderEl.className = useTransparentAtTop ? 'fixed left-0 right-0 z-50' : 'sticky top-0 z-50';
+        }
+
+        function syncHeaderVisualState() {
+            if (!mainHeader) return;
+            var scrollY = window.scrollY || window.pageYOffset || 0;
+            if (useTransparentAtTop && placeholderEl) {
+                var barHeight = announcementBar ? announcementBar.offsetHeight : 0;
+                placeholderEl.style.top = Math.max(0, barHeight - scrollY) + 'px';
+                var shouldBeSolid = scrollY > 24 || isHeaderHovered || openDropdownCount > 0 || isSearchOpen;
+                mainHeader.classList.toggle('taqi-header-transparent', !shouldBeSolid);
+            } else {
+                mainHeader.classList.remove('taqi-header-transparent');
+            }
+            mainHeader.classList.toggle('shadow-md', scrollY > 24);
+        }
+
+        if (mainHeader && useTransparentAtTop) {
+            mainHeader.addEventListener('mouseenter', function () {
+                isHeaderHovered = true;
+                syncHeaderVisualState();
+            });
+            mainHeader.addEventListener('mouseleave', function () {
+                isHeaderHovered = false;
+                syncHeaderVisualState();
+            });
+        }
+
+        syncHeaderVisualState();
+        window.addEventListener('scroll', syncHeaderVisualState, { passive: true });
+        window.addEventListener('resize', syncHeaderVisualState, { passive: true });
+
+        // Active link highlight
+        var currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        var shopPages = ['koleksi.html', 'plant-detail.html'];
+        var explorePages = ['artikel.html', 'article-detail.html', 'cargo.html', 'contact.html', 'story.html', 'service.html', 'term.html'];
+
+        document.querySelectorAll('[data-nav-page]').forEach(function (el) {
+            if (el.getAttribute('data-nav-page') === currentFile) {
+                el.classList.add('is-active');
+            }
+        });
+        if (shopPages.indexOf(currentFile) !== -1) {
+            var shopNav = document.querySelector('[data-nav-section="shop"]');
+            if (shopNav) shopNav.classList.add('is-active');
+        } else if (explorePages.indexOf(currentFile) !== -1) {
+            var exploreNav = document.querySelector('[data-nav-section="explore"]');
+            if (exploreNav) exploreNav.classList.add('is-active');
+        }
+
+        // Desktop Dropdowns (Shop & Explore) with clean hover + click support
+        function setupDesktopDropdown(wrapperId, triggerId, panelId, allowDirectNavOnSecondClick) {
+            var wrapper = document.getElementById(wrapperId);
+            var trigger = document.getElementById(triggerId);
+            var panel = document.getElementById(panelId);
+            if (!wrapper || !trigger || !panel) return;
+
+            var closeTimer = null;
+            var isOpen = false;
+            var chevron = trigger.querySelector('svg');
+
+            function setOpen(open) {
+                if (open !== isOpen) {
+                    openDropdownCount = Math.max(0, openDropdownCount + (open ? 1 : -1));
+                    syncHeaderVisualState();
+                }
+                isOpen = open;
+                if (open) {
+                    panel.classList.remove('hidden');
+                    window.requestAnimationFrame(function () {
+                        panel.classList.add('is-open');
+                    });
+                    if (chevron) chevron.classList.add('rotate-180');
+                } else {
+                    panel.classList.remove('is-open');
+                    if (chevron) chevron.classList.remove('rotate-180');
+                    setTimeout(function () {
+                        if (!isOpen) panel.classList.add('hidden');
+                    }, 180);
+                }
+            }
+
+            wrapper.addEventListener('mouseenter', function () {
+                clearTimeout(closeTimer);
+                setOpen(true);
+            });
+
+            wrapper.addEventListener('mouseleave', function () {
+                closeTimer = setTimeout(function () {
+                    setOpen(false);
+                }, 140);
+            });
+
+            trigger.addEventListener('click', function (e) {
+                if (allowDirectNavOnSecondClick && isOpen) {
+                    return;
+                }
+                e.preventDefault();
+                setOpen(!isOpen);
+            });
+
+            document.addEventListener('click', function (e) {
+                if (isOpen && !wrapper.contains(e.target)) {
+                    setOpen(false);
+                }
+            });
+        }
+
+        setupDesktopDropdown('shopDropdown', 'shopLink', 'shopMenu', true);
+        setupDesktopDropdown('exploreDropdown', 'exploreLink', 'exploreMenu', false);
+
+        // Mobile drawer open/close & accordion toggles
+        var mobileMenu = document.getElementById('taqi-mobile-menu');
+        var openMenuBtn = document.getElementById('openMobileMenuBtn') || document.querySelector('[aria-label="Open menu"]');
+        var closeMenuBtn = document.getElementById('taqi-mobile-close');
+
+        function setMobileMenu(open) {
+            if (!mobileMenu) return;
+            if (open) {
                 mobileMenu.classList.remove('translate-x-full');
                 document.body.style.overflow = 'hidden';
-            });
-        }
-
-        if (closeMenuBtn && mobileMenu) {
-            closeMenuBtn.addEventListener('click', () => {
+            } else {
                 mobileMenu.classList.add('translate-x-full');
                 document.body.style.overflow = '';
+            }
+        }
+
+        if (openMenuBtn) {
+            openMenuBtn.addEventListener('click', function () {
+                setMobileMenu(true);
+            });
+        }
+        if (closeMenuBtn) {
+            closeMenuBtn.addEventListener('click', function () {
+                setMobileMenu(false);
             });
         }
 
-        // Shop dropdown functionality
-        const shopLink = document.getElementById('shopLink');
-        const shopMenu = document.getElementById('shopMenu');
-
-        if (shopLink && shopMenu) {
-            let menuOpen = false;
-            const chevron = shopLink.querySelector('i');
-            
-            shopLink.addEventListener('click', function(e) {
+        function setupMobileAccordion(toggleSelector, listSelector) {
+            var btn = document.querySelector(toggleSelector);
+            var list = document.querySelector(listSelector);
+            if (!btn || !list) return;
+            var icon = btn.querySelector('svg');
+            btn.addEventListener('click', function (e) {
                 e.preventDefault();
-                menuOpen = !menuOpen;
-                
-                if (menuOpen) {
-                    shopMenu.classList.remove('hidden');
-                    shopMenu.classList.add('show');
-                    if (chevron) {
-                        chevron.classList.add('rotate-180');
-                    }
-                } else {
-                    shopMenu.classList.remove('show');
-                    if (chevron) {
-                        chevron.classList.remove('rotate-180');
-                    }
-                    // Wait for the animation to complete before hiding
-                    setTimeout(() => {
-                        if (!menuOpen) {
-                            shopMenu.classList.add('hidden');
-                        }
-                    }, 300);
-                }
-            });
-
-            // Close when clicking outside
-            document.addEventListener('click', function(e) {
-                if (!shopLink.contains(e.target) && !shopMenu.contains(e.target)) {
-                    menuOpen = false;
-                    shopMenu.classList.remove('show');
-                    if (chevron) {
-                        chevron.classList.remove('rotate-180');
-                    }
-                    setTimeout(() => {
-                        shopMenu.classList.add('hidden');
-                    }, 300);
+                var willOpen = list.classList.contains('hidden');
+                list.classList.toggle('hidden', !willOpen);
+                if (icon) {
+                    icon.classList.toggle('rotate-180', willOpen);
                 }
             });
         }
 
-        // Shopify Cart toggle
-        const cartToggleBtn = document.getElementById('cartToggleBtn');
+        setupMobileAccordion('.shop-dropdown-toggle', '.shop-dropdown');
+        setupMobileAccordion('.explore-dropdown-toggle', '.explore-dropdown');
+
+        // Shopify Cart Drawer toggle
+        var cartToggleBtn = document.getElementById('cartToggleBtn');
         if (cartToggleBtn) {
-            cartToggleBtn.addEventListener('click', (e) => {
+            cartToggleBtn.addEventListener('click', function (e) {
                 e.preventDefault();
                 if (window.ShopifyCart) {
                     window.ShopifyCart.openDrawer();
@@ -128,37 +225,68 @@ document.addEventListener('DOMContentLoaded', function() {
             window.ShopifyCart.refreshBadge();
         }
 
-        // Search functionality
-        const searchToggle = document.getElementById('search-toggle');
-        const searchContainer = document.getElementById('search-container');
-        const searchClose = document.getElementById('search-close');
-        const searchInput = document.getElementById('search-input');
+        // Quick Search bar
+        var searchToggle = document.getElementById('search-toggle');
+        var searchContainer = document.getElementById('search-container');
+        var searchClose = document.getElementById('search-close');
+        var searchSubmitBtn = document.getElementById('search-submit-btn');
+        var searchInput = document.getElementById('search-input');
 
-        if (searchInput) {
-            searchInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const term = searchInput.value.trim();
-                    if (term) {
-                        window.location.href = 'koleksi.html?search=' + encodeURIComponent(term);
-                    }
-                }
-            });
+        function submitQuickSearch() {
+            if (!searchInput) return;
+            var term = searchInput.value.trim();
+            if (term) {
+                window.location.href = 'koleksi.html?search=' + encodeURIComponent(term);
+            } else {
+                window.location.href = 'koleksi.html';
+            }
         }
 
-        if (searchToggle && searchContainer && searchClose) {
-            searchToggle.addEventListener('click', (e) => {
+        if (searchToggle && searchContainer) {
+            searchToggle.addEventListener('click', function (e) {
                 e.preventDefault();
-                searchContainer.classList.toggle('hidden');
-                const searchInput = document.getElementById('search-input');
-                if (searchInput && !searchContainer.classList.contains('hidden')) {
+                var willShow = searchContainer.classList.contains('hidden');
+                searchContainer.classList.toggle('hidden', !willShow);
+                isSearchOpen = willShow;
+                syncHeaderVisualState();
+                if (willShow && searchInput) {
                     searchInput.focus();
                 }
             });
+        }
 
-            searchClose.addEventListener('click', () => {
+        if (searchClose && searchContainer) {
+            searchClose.addEventListener('click', function () {
                 searchContainer.classList.add('hidden');
+                isSearchOpen = false;
+                syncHeaderVisualState();
             });
         }
+
+        if (searchSubmitBtn) {
+            searchSubmitBtn.addEventListener('click', submitQuickSearch);
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitQuickSearch();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                if (searchContainer && !searchContainer.classList.contains('hidden')) {
+                    searchContainer.classList.add('hidden');
+                    isSearchOpen = false;
+                    syncHeaderVisualState();
+                }
+                if (mobileMenu && !mobileMenu.classList.contains('translate-x-full')) {
+                    setMobileMenu(false);
+                }
+            }
+        });
     }
 });
