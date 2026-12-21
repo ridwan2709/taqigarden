@@ -268,9 +268,9 @@
     </footer>
 
     <!-- Shopify Storefront SDK & Cart -->
-    <script src="js/shopify-config.js"></script>
-    <script src="js/shopify-client.js"></script>
-    <script src="js/shopify-cart.js"></script>
+    <script src="js/shopify-config.js?v=20261221e"></script>
+    <script src="js/shopify-client.js?v=20261221e"></script>
+    <script src="js/shopify-cart.js?v=20261221e"></script>
     <script>
         const state = {
             category: 'all',
@@ -360,11 +360,19 @@
                 const title = escapeHtmlText(product.title);
                 const categoryLabel = escapeHtmlText(product.productType || 'Plant');
                 const priceText = escapeHtmlText(window.ShopifyClient.formatMoney(product.price, product.currencyCode));
+                const hasDiscount = Boolean(product.compareAtPrice && product.compareAtPrice > product.price);
+                const discountPct = hasDiscount ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100) : 0;
+                const compareHtml = hasDiscount
+                    ? '<span class="text-xs text-gray-400 line-through">' + escapeHtmlText(window.ShopifyClient.formatMoney(product.compareAtPrice, product.currencyCode)) + '</span>'
+                    : '';
                 const isAvailable = product.availableForSale && Boolean(product.defaultVariantId);
 
                 const soldOutBadge = product.availableForSale
                     ? ''
                     : '<span class="absolute top-3 left-3 bg-gray-900/80 text-white text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">Sold Out</span>';
+                const discountBadge = (product.availableForSale && hasDiscount && discountPct > 0)
+                    ? '<span class="absolute top-3 right-3 bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">-' + discountPct + '%</span>'
+                    : '';
 
                 const addToCartBtn = isAvailable
                     ? '<button type="button" data-add-variant="' + escapeHtmlText(product.defaultVariantId) + '" class="px-3 py-1.5 rounded-lg bg-[#2d4a3e] text-white text-xs font-semibold hover:bg-[#4f7962] transition disabled:opacity-60">Add to Cart</button>'
@@ -377,6 +385,7 @@
                     '      <img src="' + imgSrc + '" alt="' + title + '" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src=\'img/placeholder.jpg\';">',
                     '    </div>',
                     soldOutBadge,
+                    discountBadge,
                     '  </a>',
                     '  <div class="p-4 flex-grow flex flex-col">',
                     '    <a href="' + detailUrl + '" class="flex-grow block">',
@@ -386,7 +395,10 @@
                     '      </div>',
                     '    </a>',
                     '    <div class="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-2">',
-                    '      <p class="text-[#2d4a3e] font-bold text-lg">' + priceText + '</p>',
+                    '      <div class="flex items-baseline gap-1.5 flex-wrap">',
+                    '        <p class="text-[#2d4a3e] font-bold text-lg">' + priceText + '</p>',
+                    '        ' + compareHtml,
+                    '      </div>',
                     addToCartBtn,
                     '    </div>',
                     '  </div>',

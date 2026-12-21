@@ -492,7 +492,9 @@ function shopify_finalize_variant_and_stock(
     string $price,
     string $sku,
     $stockRaw,
-    string $status
+    string $status,
+    string $compareAtPrice = '',
+    bool $updateComparePrice = false
 ): array {
     if ($productId !== '' && $variantId !== '') {
         $variantPayload = [
@@ -504,6 +506,13 @@ function shopify_finalize_variant_and_stock(
         ];
         if ($sku !== '') {
             $variantPayload['inventoryItem']['sku'] = $sku;
+        }
+        if ($updateComparePrice) {
+            if ($compareAtPrice !== '' && is_numeric($compareAtPrice) && (float) $compareAtPrice > (float) $price) {
+                $variantPayload['compareAtPrice'] = number_format((float) $compareAtPrice, 2, '.', '');
+            } else {
+                $variantPayload['compareAtPrice'] = null;
+            }
         }
 
         $variantMutation = <<<'GQL'
@@ -664,12 +673,38 @@ query AdminProducts($first: Int, $after: String, $last: Int, $before: String, $q
           url
           altText
         }
+        media(first: 15) {
+          edges {
+            node {
+              id
+              mediaContentType
+              ... on MediaImage {
+                image {
+                  url
+                  altText
+                }
+              }
+              ... on Video {
+                preview {
+                  image {
+                    url
+                  }
+                }
+                sources {
+                  url
+                  mimeType
+                }
+              }
+            }
+          }
+        }
         variants(first: 10) {
           edges {
             node {
               id
               title
               price
+              compareAtPrice
               sku
               inventoryQuantity
               inventoryItem {
@@ -698,6 +733,41 @@ GQL;
             }, $n['variants']['edges'] ?? []);
             $firstVariant = $variants[0] ?? null;
 
+            $mediaItems = [];
+            foreach (($n['media']['edges'] ?? []) as $mEdge) {
+                $mNode = $mEdge['node'] ?? [];
+                $mId = (string) ($mNode['id'] ?? '');
+                $mType = strtoupper((string) ($mNode['mediaContentType'] ?? ''));
+                if ($mId === '') {
+                    continue;
+                }
+                if ($mType === 'VIDEO') {
+                    $videoUrl = '';
+                    foreach (($mNode['sources'] ?? []) as $src) {
+                        if (!empty($src['url']) && stripos((string) ($src['mimeType'] ?? ''), 'mp4') !== false) {
+                            $videoUrl = (string) $src['url'];
+                            break;
+                        }
+                    }
+                    if ($videoUrl === '' && !empty($mNode['sources'][0]['url'])) {
+                        $videoUrl = (string) $mNode['sources'][0]['url'];
+                    }
+                    $mediaItems[] = [
+                        'id' => $mId,
+                        'type' => 'VIDEO',
+                        'thumbUrl' => (string) ($mNode['preview']['image']['url'] ?? ''),
+                        'videoUrl' => $videoUrl,
+                    ];
+                } elseif (!empty($mNode['image']['url'])) {
+                    $mediaItems[] = [
+                        'id' => $mId,
+                        'type' => 'IMAGE',
+                        'thumbUrl' => (string) $mNode['image']['url'],
+                        'videoUrl' => '',
+                    ];
+                }
+            }
+
             return [
                 'id' => $n['id'],
                 'handle' => $n['handle'],
@@ -710,8 +780,10 @@ GQL;
                 'totalInventory' => (int) ($n['totalInventory'] ?? 0),
                 'updatedAt' => $n['updatedAt'] ?? '',
                 'imageUrl' => $n['featuredImage']['url'] ?? '',
+                'mediaItems' => $mediaItems,
                 'variantId' => $firstVariant['id'] ?? null,
                 'price' => $firstVariant['price'] ?? '0.00',
+                'compareAtPrice' => $firstVariant['compareAtPrice'] ?? null,
                 'sku' => $firstVariant['sku'] ?? '',
                 'inventoryQuantity' => (int) ($firstVariant['inventoryQuantity'] ?? 0),
                 'inventoryItemId' => $firstVariant['inventoryItem']['id'] ?? null,
@@ -730,6 +802,110 @@ GQL;
         ]);
         break;
 
+    case 'prepare_staged_upload':
+        $resource = strtoupper(trim((string) ($input['resource'] ?? 'VIDEO')));
+        $filename = preg_replace('/[^A-Za-z0-9._-]/', '_', (string) ($input['filename'] ?? 'media.mp4'));
+        $mimeType = strtolower(trim((string) ($input['mimeType'] ?? 'video/mp4')));
+        $fileSize = (int) ($input['fileSize'] ?? 0);
+
+        if (!in_array($resource, ['VIDEO', 'IMAGE'], true)) {
+            taqi_json_response(['success' => false, 'message' => 'Resource media tidak didukung.'], 400);
+        }
+
+        $allowedVideoMimes = ['video/mp4', 'video/quicktime', 'video/webm'];
+        $allowedImageMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        if ($resource === 'VIDEO') {
+            if (!in_array($mimeType, $allowedVideoMimes, true)) {
+                taqi_json_response(['success' => false, 'message' => 'Format video harus MP4, MOV, atau WebM.'], 400);
+            }
+            if ($fileSize <= 0 || $fileSize > 104857600) {
+                taqi_json_response(['success' => false, 'message' => 'Ukuran video harus antara 1 byte hingga 100MB.'], 400);
+            }
+        } else {
+            if (!in_array($mimeType, $allowedImageMimes, true)) {
+                taqi_json_response(['success' => false, 'message' => 'Format gambar harus JPG, PNG, GIF, atau WebP.'], 400);
+            }
+            if ($fileSize <= 0 || $fileSize > 5242880) {
+                taqi_json_response(['success' => false, 'message' => 'Ukuran gambar maksimal 5MB.'], 400);
+            }
+        }
+
+        $stagedMutation = <<<'GQL'
+mutation StagedUploadsCreate($input: [StagedUploadInput!]!) {
+  stagedUploadsCreate(input: $input) {
+    stagedTargets {
+      url
+      resourceUrl
+      parameters {
+        name
+        value
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+        $sData = shopify_admin_graphql($cfg, $stagedMutation, [
+            'input' => [[
+                'filename' => $filename !== '' ? $filename : ('upload_' . bin2hex(random_bytes(4)) . '.mp4'),
+                'mimeType' => $mimeType,
+                'httpMethod' => 'POST',
+                'resource' => $resource,
+                'fileSize' => (string) $fileSize,
+            ]],
+        ]);
+        shopify_check_user_errors($sData, 'stagedUploadsCreate');
+        $target = $sData['stagedUploadsCreate']['stagedTargets'][0] ?? null;
+        if (!$target || empty($target['url']) || empty($target['resourceUrl'])) {
+            taqi_json_response(['success' => false, 'message' => 'Gagal menyiapkan target upload Shopify.'], 500);
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'target' => $target,
+        ]);
+        break;
+
+    case 'delete_product_media':
+        $productId = trim((string) ($input['productId'] ?? ''));
+        $mediaIdsRaw = is_array($input['mediaIds'] ?? null) ? $input['mediaIds'] : [];
+        $mediaIds = array_values(array_filter(array_map('strval', $mediaIdsRaw)));
+        if ($productId === '' || empty($mediaIds)) {
+            taqi_json_response(['success' => false, 'message' => 'ID produk dan media wajib diisi.'], 400);
+        }
+
+        $delMediaMutation = <<<'GQL'
+mutation ProductDeleteMedia($productId: ID!, $mediaIds: [ID!]!) {
+  productDeleteMedia(productId: $productId, mediaIds: $mediaIds) {
+    deletedMediaIds
+    mediaUserErrors {
+      field
+      message
+    }
+  }
+}
+GQL;
+        $delData = shopify_admin_graphql($cfg, $delMediaMutation, [
+            'productId' => $productId,
+            'mediaIds' => $mediaIds,
+        ]);
+        $mediaErrors = $delData['productDeleteMedia']['mediaUserErrors'] ?? [];
+        if (!empty($mediaErrors)) {
+            $msgs = array_map(function ($err) {
+                return $err['message'] ?? 'Gagal menghapus media';
+            }, $mediaErrors);
+            taqi_json_response(['success' => false, 'message' => implode('; ', $msgs)], 400);
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'deletedMediaIds' => $delData['productDeleteMedia']['deletedMediaIds'] ?? [],
+        ]);
+        break;
+
     case 'save_product':
         $productId = trim((string) ($input['id'] ?? ''));
         $variantId = trim((string) ($input['variantId'] ?? ''));
@@ -740,6 +916,7 @@ GQL;
         $status = strtoupper(trim((string) ($input['status'] ?? 'ACTIVE')));
         $descriptionHtml = (string) ($input['descriptionHtml'] ?? '');
         $price = trim((string) ($input['price'] ?? '0'));
+        $compareAtPriceRaw = trim((string) ($input['compareAtPrice'] ?? ''));
         $sku = trim((string) ($input['sku'] ?? ''));
         $stockRaw = $input['stock'] ?? null;
         $tagsRaw = trim((string) ($input['tags'] ?? ''));
@@ -753,6 +930,11 @@ GQL;
         if (!is_numeric($price) || (float) $price < 0) {
             taqi_json_response(['success' => false, 'message' => 'Harga produk tidak valid.'], 400);
         }
+        if ($compareAtPriceRaw !== '') {
+            if (!is_numeric($compareAtPriceRaw) || (float) $compareAtPriceRaw <= (float) $price) {
+                taqi_json_response(['success' => false, 'message' => 'Harga coret (harga asli) harus lebih besar dari harga jual.'], 400);
+            }
+        }
 
         $tags = [];
         if ($tagsRaw !== '') {
@@ -760,7 +942,31 @@ GQL;
         }
 
         $mediaInput = [];
-        if (isset($_FILES['productImage']) && (int) $_FILES['productImage']['error'] === UPLOAD_ERR_OK) {
+        if (isset($_FILES['productImages']) && is_array($_FILES['productImages']['name'] ?? null)) {
+            $imgCount = min(10, count($_FILES['productImages']['name']));
+            for ($i = 0; $i < $imgCount; $i++) {
+                if ((int) ($_FILES['productImages']['error'][$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                    continue;
+                }
+                $singleFile = [
+                    'name' => $_FILES['productImages']['name'][$i],
+                    'type' => $_FILES['productImages']['type'][$i],
+                    'tmp_name' => $_FILES['productImages']['tmp_name'][$i],
+                    'error' => $_FILES['productImages']['error'][$i],
+                    'size' => $_FILES['productImages']['size'][$i],
+                ];
+                try {
+                    $stagedUrl = shopify_upload_staged_image($cfg, $singleFile);
+                    $mediaInput[] = [
+                        'originalSource' => $stagedUrl,
+                        'mediaContentType' => 'IMAGE',
+                        'alt' => $title,
+                    ];
+                } catch (RuntimeException $e) {
+                    taqi_json_response(['success' => false, 'message' => $e->getMessage()], 400);
+                }
+            }
+        } elseif (isset($_FILES['productImage']) && (int) $_FILES['productImage']['error'] === UPLOAD_ERR_OK) {
             try {
                 $stagedUrl = shopify_upload_staged_image($cfg, $_FILES['productImage']);
                 $mediaInput[] = [
@@ -777,6 +983,23 @@ GQL;
                 'mediaContentType' => 'IMAGE',
                 'alt' => $title,
             ];
+        }
+
+        if (!empty($input['stagedMediaJson'])) {
+            $stagedList = json_decode((string) $input['stagedMediaJson'], true);
+            if (is_array($stagedList)) {
+                foreach (array_slice($stagedList, 0, 5) as $sm) {
+                    $resUrl = trim((string) ($sm['resourceUrl'] ?? ''));
+                    $mType = strtoupper(trim((string) ($sm['mediaContentType'] ?? 'VIDEO')));
+                    if ($resUrl !== '' && filter_var($resUrl, FILTER_VALIDATE_URL) && stripos($resUrl, 'https://') === 0 && in_array($mType, ['VIDEO', 'IMAGE'], true)) {
+                        $mediaInput[] = [
+                            'originalSource' => $resUrl,
+                            'mediaContentType' => $mType,
+                            'alt' => $title,
+                        ];
+                    }
+                }
+            }
         }
 
         $productFields = [
@@ -856,7 +1079,9 @@ GQL;
             $price,
             $sku,
             $stockRaw,
-            $isNewProduct ? $status : ''
+            $isNewProduct ? $status : '',
+            $compareAtPriceRaw,
+            true
         );
 
         taqi_json_response([

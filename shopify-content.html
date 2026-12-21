@@ -273,8 +273,13 @@
                     </select>
                 </div>
                 <div>
-                    <label for="spPrice" class="block text-sm font-medium text-gray-700 mb-1">Harga *</label>
+                    <label for="spPrice" class="block text-sm font-medium text-gray-700 mb-1">Harga Jual *</label>
                     <input type="number" id="spPrice" step="0.01" min="0" required
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                </div>
+                <div>
+                    <label for="spCompareAtPrice" class="block text-sm font-medium text-gray-700 mb-1">Harga Asli / Coret (Opsional)</label>
+                    <input type="number" id="spCompareAtPrice" step="0.01" min="0" placeholder="Kosongkan jika tidak diskon"
                         class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
                 </div>
                 <div>
@@ -292,15 +297,26 @@
                     <input type="text" id="spVendor" value="Taqi Garden"
                         class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
                 </div>
-                <div class="sm:col-span-2">
+                <div>
                     <label for="spTags" class="block text-sm font-medium text-gray-700 mb-1">Tags (pisahkan dengan koma)</label>
-                    <input type="text" id="spTags" placeholder="indoor, rare, monstera"
+                    <input type="text" id="spTags" placeholder="indoor, rare, best-selected"
                         class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
                 </div>
+                <div id="spExistingMediaWrap" class="sm:col-span-2 hidden bg-gray-50 border border-gray-200 rounded-xl p-3">
+                    <p class="text-xs font-semibold text-gray-700 mb-2">Media Tersimpan Saat Ini:</p>
+                    <div id="spExistingMediaList" class="flex flex-wrap gap-2.5"></div>
+                </div>
                 <div class="sm:col-span-2">
-                    <label for="spImageFile" class="block text-sm font-medium text-gray-700 mb-1">Unggah Gambar Baru (Opsional, maks. 5MB)</label>
-                    <input type="file" id="spImageFile" accept="image/jpeg,image/png,image/gif,image/webp"
+                    <label for="spImageFiles" class="block text-sm font-medium text-gray-700 mb-1">Unggah Foto Produk (Bisa pilih beberapa, maks. 10 foto / @5MB)</label>
+                    <input type="file" id="spImageFiles" multiple accept="image/jpeg,image/png,image/gif,image/webp"
                         class="block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#2d4a3e] file:text-white hover:file:bg-[#4f7962]">
+                    <div id="spImagePreviewList" class="hidden mt-2 flex flex-wrap gap-2"></div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="spVideoFile" class="block text-sm font-medium text-gray-700 mb-1">Unggah Video Produk (Opsional, MP4/MOV/WebM maks. 100MB)</label>
+                    <input type="file" id="spVideoFile" accept="video/mp4,video/quicktime,video/webm"
+                        class="block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-800">
+                    <p id="spVideoPreviewInfo" class="hidden mt-1.5 text-xs text-emerald-700 font-medium"></p>
                 </div>
                 <div class="sm:col-span-2">
                     <label for="spDescription" class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Produk</label>
@@ -446,6 +462,16 @@
             var imgSrc = item.imageUrl || 'img/placeholder.jpg';
             var stockColor = item.totalInventory > 0 ? 'text-gray-800' : 'text-red-600 font-semibold';
             var isChecked = selectedProductIds.has(item.id) ? ' checked' : '';
+            var hasDiscount = item.compareAtPrice && Number(item.compareAtPrice) > Number(item.price);
+            var priceCellHtml = hasDiscount
+                ? '<span class="font-semibold text-[#2d4a3e]">$' + esc(item.price) + '</span> <span class="text-xs text-gray-400 line-through">$' + esc(item.compareAtPrice) + '</span> <span class="inline-block ml-1 px-1.5 py-0.5 text-[10px] font-semibold bg-rose-50 text-rose-700 rounded">Diskon</span>'
+                : '<span class="font-semibold text-[#2d4a3e]">$' + esc(item.price) + '</span>';
+            var mediaList = Array.isArray(item.mediaItems) ? item.mediaItems : [];
+            var hasVideo = mediaList.some(function (m) { return m && m.type === 'VIDEO'; });
+            var photoCount = mediaList.filter(function (m) { return m && m.type === 'IMAGE'; }).length;
+            var mediaBadgeHtml = (hasVideo || photoCount > 1)
+                ? '<p class="text-[11px] text-gray-400 mt-0.5">' + (photoCount > 0 ? esc(photoCount) + ' Foto' : '') + (photoCount > 0 && hasVideo ? ' &bull; ' : '') + (hasVideo ? '<span class="text-purple-700 font-medium">Video</span>' : '') + '</p>'
+                : '';
 
             return [
                 '<tr class="hover:bg-gray-50/70 transition-colors">',
@@ -458,11 +484,12 @@
                 '      <div>',
                 '        <p class="font-semibold text-gray-900 leading-snug">' + esc(item.title) + '</p>',
                 item.sku ? '        <p class="text-[11px] text-gray-400">SKU: ' + esc(item.sku) + '</p>' : '',
+                mediaBadgeHtml,
                 '      </div>',
                 '    </div>',
                 '  </td>',
                 '  <td class="py-3 px-4 text-gray-600">' + esc(item.productType || '-') + '</td>',
-                '  <td class="py-3 px-4 font-semibold text-[#2d4a3e]">$' + esc(item.price) + '</td>',
+                '  <td class="py-3 px-4 whitespace-nowrap">' + priceCellHtml + '</td>',
                 '  <td class="py-3 px-4 ' + stockColor + '">' + esc(item.totalInventory) + '</td>',
                 '  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + badgeClass + '">' + esc(item.status) + '</span></td>',
                 '  <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">',
@@ -574,6 +601,81 @@
         }
     }
 
+    var currentEditingMedia = [];
+    var currentEditingProductId = '';
+
+    function renderExistingMediaPreview() {
+        var wrap = document.getElementById('spExistingMediaWrap');
+        var listEl = document.getElementById('spExistingMediaList');
+        if (!wrap || !listEl) return;
+
+        if (!currentEditingProductId || !Array.isArray(currentEditingMedia) || currentEditingMedia.length === 0) {
+            wrap.classList.add('hidden');
+            listEl.innerHTML = '';
+            return;
+        }
+
+        wrap.classList.remove('hidden');
+        listEl.innerHTML = currentEditingMedia.map(function (m) {
+            var isVideo = m.type === 'VIDEO';
+            var thumb = m.thumbUrl || 'img/placeholder.jpg';
+            var typeBadge = isVideo
+                ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 text-[9px] font-bold bg-purple-700 text-white rounded">VIDEO</span>'
+                : '';
+            return [
+                '<div class="relative w-20 h-20 rounded-lg overflow-hidden border border-gray-200 bg-white group flex-shrink-0">',
+                '  <img src="' + esc(thumb) + '" alt="Media" class="w-full h-full object-cover" onerror="this.onerror=null;this.src=\'img/placeholder.jpg\'">',
+                typeBadge,
+                '  <button type="button" data-sp-del-media="' + esc(m.id) + '" title="Hapus media ini" class="absolute bottom-1 right-1 px-1.5 py-0.5 text-[10px] font-semibold bg-red-600 text-white rounded shadow hover:bg-red-700">Hapus</button>',
+                '</div>'
+            ].join('\n');
+        }).join('\n');
+    }
+
+    function clearNewMediaPreviews() {
+        var imgList = document.getElementById('spImagePreviewList');
+        var vidInfo = document.getElementById('spVideoPreviewInfo');
+        if (imgList) {
+            imgList.classList.add('hidden');
+            imgList.innerHTML = '';
+        }
+        if (vidInfo) {
+            vidInfo.classList.add('hidden');
+            vidInfo.textContent = '';
+        }
+    }
+
+    async function uploadFileToShopifyStagedTarget(file, resourceType) {
+        var prepRes = await callShopifyAdmin({
+            action: 'prepare_staged_upload',
+            resource: resourceType,
+            filename: file.name || (resourceType === 'VIDEO' ? 'video.mp4' : 'image.jpg'),
+            mimeType: file.type || (resourceType === 'VIDEO' ? 'video/mp4' : 'image/jpeg'),
+            fileSize: file.size
+        }, false);
+
+        var target = prepRes.target;
+        var formData = new FormData();
+        if (Array.isArray(target.parameters)) {
+            target.parameters.forEach(function (param) {
+                formData.append(param.name, param.value);
+            });
+        }
+        formData.append('file', file);
+
+        var uploadRes = await fetch(target.url, {
+            method: 'POST',
+            body: formData
+        });
+        if (!uploadRes.ok && uploadRes.status !== 204) {
+            throw new Error('Gagal mengunggah ' + resourceType.toLowerCase() + ' ke Shopify CDN (HTTP ' + uploadRes.status + ').');
+        }
+        return {
+            resourceUrl: target.resourceUrl,
+            mediaContentType: resourceType
+        };
+    }
+
     function openProductModal(item) {
         var modal = document.getElementById('shopifyProductModal');
         var form = document.getElementById('shopifyProductForm');
@@ -581,6 +683,11 @@
         if (!modal || !form) return;
 
         form.reset();
+        clearNewMediaPreviews();
+        currentEditingProductId = item ? (item.id || '') : '';
+        currentEditingMedia = item && Array.isArray(item.mediaItems) ? item.mediaItems.slice() : [];
+        renderExistingMediaPreview();
+
         document.getElementById('spId').value = item ? item.id : '';
         document.getElementById('spVariantId').value = item ? (item.variantId || '') : '';
         document.getElementById('spInventoryItemId').value = item ? (item.inventoryItemId || '') : '';
@@ -588,6 +695,7 @@
         document.getElementById('spType').value = item ? (item.productType || '') : '';
         document.getElementById('spStatus').value = item ? (item.status || 'ACTIVE') : 'ACTIVE';
         document.getElementById('spPrice').value = item ? (item.price || '0') : '';
+        document.getElementById('spCompareAtPrice').value = (item && item.compareAtPrice && Number(item.compareAtPrice) > 0) ? String(item.compareAtPrice) : '';
         document.getElementById('spStock').value = item ? String(item.inventoryQuantity || 0) : '1';
         document.getElementById('spSku').value = item ? (item.sku || '') : '';
         document.getElementById('spVendor').value = item ? (item.vendor || 'Taqi Garden') : 'Taqi Garden';
@@ -815,6 +923,74 @@
             }
         });
 
+        var imgFilesInput = document.getElementById('spImageFiles');
+        if (imgFilesInput) {
+            imgFilesInput.addEventListener('change', function () {
+                var listEl = document.getElementById('spImagePreviewList');
+                if (!listEl) return;
+                var files = Array.from(this.files || []).slice(0, 10);
+                if (files.length === 0) {
+                    listEl.classList.add('hidden');
+                    listEl.innerHTML = '';
+                    return;
+                }
+                listEl.classList.remove('hidden');
+                listEl.innerHTML = files.map(function (f) {
+                    var objUrl = URL.createObjectURL(f);
+                    return '<div class="w-16 h-16 rounded-lg overflow-hidden border border-emerald-200 bg-gray-100"><img src="' + esc(objUrl) + '" alt="' + esc(f.name) + '" class="w-full h-full object-cover"></div>';
+                }).join('\n');
+            });
+        }
+
+        var vidFileInput = document.getElementById('spVideoFile');
+        if (vidFileInput) {
+            vidFileInput.addEventListener('change', function () {
+                var infoEl = document.getElementById('spVideoPreviewInfo');
+                if (!infoEl) return;
+                var f = this.files && this.files[0];
+                if (!f) {
+                    infoEl.classList.add('hidden');
+                    infoEl.textContent = '';
+                    return;
+                }
+                var mb = (f.size / (1024 * 1024)).toFixed(1);
+                infoEl.classList.remove('hidden');
+                infoEl.textContent = 'Video siap diunggah: ' + f.name + ' (' + mb + ' MB)';
+            });
+        }
+
+        var existingMediaList = document.getElementById('spExistingMediaList');
+        if (existingMediaList) {
+            existingMediaList.addEventListener('click', async function (e) {
+                var delBtn = e.target.closest('[data-sp-del-media]');
+                if (!delBtn || !currentEditingProductId) return;
+                var mediaId = delBtn.getAttribute('data-sp-del-media');
+                if (!mediaId) return;
+
+                delBtn.disabled = true;
+                delBtn.textContent = '...';
+                try {
+                    await callShopifyAdmin({
+                        action: 'delete_product_media',
+                        productId: currentEditingProductId,
+                        mediaIds: [mediaId]
+                    }, false);
+                    currentEditingMedia = currentEditingMedia.filter(function (m) { return m.id !== mediaId; });
+                    var stateItem = prodState.items.find(function (p) { return p.id === currentEditingProductId; });
+                    if (stateItem) {
+                        stateItem.mediaItems = currentEditingMedia.slice();
+                    }
+                    renderExistingMediaPreview();
+                    renderProductsTable();
+                    toast('Media produk dihapus.', 'success');
+                } catch (err) {
+                    toast(err.message || 'Gagal menghapus media.', 'error');
+                    delBtn.disabled = false;
+                    delBtn.textContent = 'Hapus';
+                }
+            });
+        }
+
         document.getElementById('shopifyProductForm').addEventListener('submit', async function (e) {
             e.preventDefault();
             var btn = document.getElementById('saveShopifyProductBtn');
@@ -823,6 +999,12 @@
             btn.textContent = 'Menyimpan...';
 
             try {
+                var priceVal = document.getElementById('spPrice').value;
+                var compareVal = document.getElementById('spCompareAtPrice').value.trim();
+                if (compareVal !== '' && Number(compareVal) <= Number(priceVal)) {
+                    throw new Error('Harga coret (harga asli) harus lebih besar dari harga jual.');
+                }
+
                 var fd = new FormData();
                 fd.append('action', 'save_product');
                 fd.append('id', document.getElementById('spId').value);
@@ -831,7 +1013,8 @@
                 fd.append('title', document.getElementById('spTitle').value.trim());
                 fd.append('productType', document.getElementById('spType').value.trim());
                 fd.append('status', document.getElementById('spStatus').value);
-                fd.append('price', document.getElementById('spPrice').value);
+                fd.append('price', priceVal);
+                fd.append('compareAtPrice', compareVal);
                 fd.append('stock', document.getElementById('spStock').value);
                 fd.append('sku', document.getElementById('spSku').value.trim());
                 fd.append('vendor', document.getElementById('spVendor').value.trim());
@@ -841,11 +1024,26 @@
                 var escapedDesc = esc(rawDesc).replace(/\n/g, '<br>');
                 fd.append('descriptionHtml', escapedDesc ? '<p>' + escapedDesc + '</p>' : '');
 
-                var fileInput = document.getElementById('spImageFile');
-                if (fileInput && fileInput.files && fileInput.files[0]) {
-                    fd.append('productImage', fileInput.files[0]);
+                var fileInput = document.getElementById('spImageFiles');
+                if (fileInput && fileInput.files && fileInput.files.length > 0) {
+                    var selectedImgs = Array.from(fileInput.files).slice(0, 10);
+                    selectedImgs.forEach(function (imgFile) {
+                        fd.append('productImages[]', imgFile);
+                    });
                 }
 
+                var videoInput = document.getElementById('spVideoFile');
+                if (videoInput && videoInput.files && videoInput.files[0]) {
+                    var vidFile = videoInput.files[0];
+                    if (vidFile.size > 104857600) {
+                        throw new Error('Ukuran video maksimal 100MB.');
+                    }
+                    btn.textContent = 'Mengunggah video...';
+                    var stagedVid = await uploadFileToShopifyStagedTarget(vidFile, 'VIDEO');
+                    fd.append('stagedMediaJson', JSON.stringify([stagedVid]));
+                }
+
+                btn.textContent = 'Menyimpan produk...';
                 await callShopifyAdmin(fd, true);
                 toast('Produk Shopify berhasil disimpan.', 'success');
                 closeProductModal();

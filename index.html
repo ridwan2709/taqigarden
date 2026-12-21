@@ -677,9 +677,9 @@
         </div>
     </footer>
 
-    <script src="js/shopify-config.js?v=20261221b"></script>
-    <script src="js/shopify-client.js?v=20261221b"></script>
-    <script src="js/shopify-cart.js?v=20261221b"></script>
+    <script src="js/shopify-config.js?v=20261221e"></script>
+    <script src="js/shopify-client.js?v=20261221e"></script>
+    <script src="js/shopify-cart.js?v=20261221e"></script>
     <script>
         function escapeHtmlText(str) {
             return String(str || '')
@@ -712,10 +712,17 @@
                     const imgSrc = escapeHtmlText(product.imageUrl || 'img/placeholder.jpg');
                     const title = escapeHtmlText(product.title);
                     const priceText = escapeHtmlText(window.ShopifyClient.formatMoney(product.price, product.currencyCode));
+                    const hasDiscount = Boolean(product.compareAtPrice && product.compareAtPrice > product.price);
+                    const discountPct = hasDiscount ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100) : 0;
+                    const compareHtml = hasDiscount
+                        ? '<span class="text-xs text-gray-400 line-through">' + escapeHtmlText(window.ShopifyClient.formatMoney(product.compareAtPrice, product.currencyCode)) + '</span>'
+                        : '';
                     const isAvailable = product.availableForSale && Boolean(product.defaultVariantId);
 
                     const soldOutBadge = product.availableForSale
-                        ? ''
+                        ? (hasDiscount && discountPct > 0
+                            ? '<span class="absolute top-3 left-3 bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">-' + discountPct + '%</span>'
+                            : '')
                         : '<span class="absolute top-3 left-3 bg-gray-900/80 text-white text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">Sold Out</span>';
 
                     const cartButton = isAvailable
@@ -730,7 +737,10 @@
                         '    </div>',
                         soldOutBadge,
                         '    <h4 class="text-lg font-semibold mb-1.5 text-gray-800 line-clamp-2">' + title + '</h4>',
-                        '    <p class="text-[#4f7962] font-bold mb-4">' + priceText + '</p>',
+                        '    <div class="flex items-baseline justify-center gap-2 mb-4">',
+                        '      <p class="text-[#4f7962] font-bold">' + priceText + '</p>',
+                        '      ' + compareHtml,
+                        '    </div>',
                         '  </a>',
                         '  <div class="mt-auto grid grid-cols-2 gap-2">',
                         '    <a href="' + detailUrl + '" class="w-full text-center border border-[#2d4a3e] text-[#2d4a3e] py-2 rounded-lg text-sm font-medium hover:bg-[#2d4a3e] hover:text-white transition">Detail</a>',

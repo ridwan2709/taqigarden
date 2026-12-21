@@ -79,6 +79,7 @@
                     <div class="md:w-1/2 p-4">
                         <div class="relative">
                             <img id="plantImage" src="" alt="Plant" class="w-full h-auto rounded-lg shadow-md aspect-square object-cover">
+                            <video id="plantVideoStage" controls playsinline class="hidden w-full rounded-lg shadow-md aspect-square bg-black object-contain"></video>
                         </div>
                         <!-- Image Gallery -->
                         <div id="imageGallery" class="flex flex-wrap gap-2 mt-4">
@@ -106,6 +107,7 @@
                         <div class="flex items-baseline gap-3 mb-6">
                             <p id="plantPrice" class="text-2xl text-[#2d4a3e] font-bold">Loading price...</p>
                             <p id="plantComparePrice" class="text-base text-gray-400 line-through hidden"></p>
+                            <span id="plantDiscountBadge" class="hidden px-2 py-0.5 text-xs font-semibold rounded-full bg-rose-600 text-white"></span>
                         </div>
                         
                         <div class="mb-6">
@@ -202,9 +204,9 @@
     </script>
 
     <!-- Shopify Storefront SDK & Cart -->
-    <script src="js/shopify-config.js"></script>
-    <script src="js/shopify-client.js"></script>
-    <script src="js/shopify-cart.js"></script>
+    <script src="js/shopify-config.js?v=20261221e"></script>
+    <script src="js/shopify-client.js?v=20261221e"></script>
+    <script src="js/shopify-cart.js?v=20261221e"></script>
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const plantHandle = urlParams.get('handle') || urlParams.get('id');
@@ -225,9 +227,11 @@
             selectedVariant = variant;
             const priceEl = document.getElementById('plantPrice');
             const compareEl = document.getElementById('plantComparePrice');
+            const discountBadgeEl = document.getElementById('plantDiscountBadge');
             const stockBadge = document.getElementById('plantStockBadge');
             const addToCartBtn = document.getElementById('addToCartBtn');
             const mainImg = document.getElementById('plantImage');
+            const mainVideo = document.getElementById('plantVideoStage');
 
             if (!variant || !window.ShopifyClient) return;
 
@@ -236,8 +240,14 @@
             if (variant.compareAtPrice && Number(variant.compareAtPrice.amount) > Number(variant.price.amount)) {
                 compareEl.textContent = window.ShopifyClient.formatMoney(variant.compareAtPrice.amount, variant.compareAtPrice.currencyCode);
                 compareEl.classList.remove('hidden');
+                if (discountBadgeEl) {
+                    const pct = Math.round(((Number(variant.compareAtPrice.amount) - Number(variant.price.amount)) / Number(variant.compareAtPrice.amount)) * 100);
+                    discountBadgeEl.textContent = '-' + pct + '%';
+                    discountBadgeEl.classList.toggle('hidden', pct <= 0);
+                }
             } else {
                 compareEl.classList.add('hidden');
+                if (discountBadgeEl) discountBadgeEl.classList.add('hidden');
             }
 
             if (variant.availableForSale) {
@@ -253,6 +263,11 @@
             }
 
             if (variant.image && variant.image.url && mainImg) {
+                if (mainVideo) {
+                    mainVideo.pause();
+                    mainVideo.classList.add('hidden');
+                }
+                mainImg.classList.remove('hidden');
                 mainImg.src = variant.image.url;
             }
         }
@@ -296,31 +311,99 @@
                     tagsWrapper.classList.add('hidden');
                 }
 
-                // Images & Gallery
-                const images = (product.images && product.images.edges || []).map(function (e) { return e.node; });
+                // Images, Videos & Gallery
+                const mediaNodes = (product.media && product.media.edges || []).map(function (e) { return e.node; });
+                const galleryItems = [];
+                mediaNodes.forEach(function (node) {
+                    if (!node) return;
+                    if (node.mediaContentType === 'VIDEO' && Array.isArray(node.sources) && node.sources.length > 0) {
+                        const mp4Src = node.sources.find(function (s) { return s && s.url && (s.mimeType === 'video/mp4' || /\.mp4(\?|$)/i.test(s.url)); });
+                        const chosenSrc = mp4Src || node.sources.find(function (s) { return s && s.url; });
+                        if (chosenSrc) {
+                            galleryItems.push({
+                                type: 'video',
+                                url: chosenSrc.url,
+                                thumbUrl: (node.previewImage && node.previewImage.url) ? node.previewImage.url : 'img/placeholder.jpg',
+                                alt: (node.previewImage && node.previewImage.altText) || product.title
+                            });
+                        }
+                    } else if (node.image && node.image.url) {
+                        galleryItems.push({
+                            type: 'image',
+                            url: node.image.url,
+                            thumbUrl: node.image.url,
+                            alt: node.image.altText || product.title
+                        });
+                    }
+                });
+
+                if (galleryItems.length === 0) {
+                    const images = (product.images && product.images.edges || []).map(function (e) { return e.node; });
+                    images.forEach(function (img) {
+                        if (img && img.url) {
+                            galleryItems.push({ type: 'image', url: img.url, thumbUrl: img.url, alt: img.altText || product.title });
+                        }
+                    });
+                }
+
                 const mainImg = document.getElementById('plantImage');
+                const mainVideo = document.getElementById('plantVideoStage');
                 const galleryContainer = document.getElementById('imageGallery');
                 galleryContainer.innerHTML = '';
 
-                if (images.length > 0) {
-                    mainImg.src = images[0].url;
-                    mainImg.alt = images[0].altText || product.title;
+                function showStageMedia(item) {
+                    if (item.type === 'video' && mainVideo) {
+                        if (mainImg) mainImg.classList.add('hidden');
+                        mainVideo.src = item.url;
+                        mainVideo.poster = item.thumbUrl;
+                        mainVideo.classList.remove('hidden');
+                        var p = mainVideo.play();
+                        if (p && typeof p.catch === 'function') p.catch(function () {});
+                    } else {
+                        if (mainVideo) {
+                            mainVideo.pause();
+                            mainVideo.classList.add('hidden');
+                        }
+                        if (mainImg) {
+                            mainImg.classList.remove('hidden');
+                            mainImg.src = item.url;
+                            mainImg.alt = item.alt || product.title;
+                        }
+                    }
+                }
 
-                    images.forEach(function (img, idx) {
-                        const thumb = document.createElement('img');
-                        thumb.src = img.url;
-                        thumb.alt = img.altText || product.title;
-                        thumb.className = 'w-20 h-20 object-cover rounded-md cursor-pointer border-2 transition shadow-sm ' + (idx === 0 ? 'border-[#4f7962]' : 'border-transparent hover:border-[#4f7962]');
-                        thumb.addEventListener('click', function () {
-                            mainImg.src = img.url;
-                            galleryContainer.querySelectorAll('img').forEach(function (el) {
+                const firstImage = galleryItems.find(function (g) { return g.type === 'image'; }) || galleryItems[0];
+                if (firstImage) {
+                    showStageMedia(firstImage);
+                    galleryItems.forEach(function (item) {
+                        const isInitial = item === firstImage;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'relative w-20 h-20 rounded-md overflow-hidden cursor-pointer border-2 transition shadow-sm bg-gray-100 ' + (isInitial ? 'border-[#4f7962]' : 'border-transparent hover:border-[#4f7962]');
+
+                        const thumbImg = document.createElement('img');
+                        thumbImg.src = item.thumbUrl;
+                        thumbImg.alt = item.alt || product.title;
+                        thumbImg.className = 'w-full h-full object-cover';
+                        btn.appendChild(thumbImg);
+
+                        if (item.type === 'video') {
+                            const playOverlay = document.createElement('span');
+                            playOverlay.className = 'absolute inset-0 bg-black/35 flex items-center justify-center text-white';
+                            playOverlay.innerHTML = '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+                            btn.appendChild(playOverlay);
+                        }
+
+                        btn.addEventListener('click', function () {
+                            showStageMedia(item);
+                            galleryContainer.querySelectorAll('button').forEach(function (el) {
                                 el.classList.remove('border-[#4f7962]');
                                 el.classList.add('border-transparent');
                             });
-                            thumb.classList.remove('border-transparent');
-                            thumb.classList.add('border-[#4f7962]');
+                            btn.classList.remove('border-transparent');
+                            btn.classList.add('border-[#4f7962]');
                         });
-                        galleryContainer.appendChild(thumb);
+                        galleryContainer.appendChild(btn);
                     });
                 } else {
                     mainImg.src = 'img/placeholder.jpg';
@@ -393,6 +476,10 @@
                     const imgSrc = escapeHtmlText(plant.imageUrl || 'img/placeholder.jpg');
                     const title = escapeHtmlText(plant.title);
                     const priceText = escapeHtmlText(window.ShopifyClient.formatMoney(plant.price, plant.currencyCode));
+                    const hasDiscount = Boolean(plant.compareAtPrice && plant.compareAtPrice > plant.price);
+                    const compareHtml = hasDiscount
+                        ? '<span class="text-xs text-gray-400 line-through">' + escapeHtmlText(window.ShopifyClient.formatMoney(plant.compareAtPrice, plant.currencyCode)) + '</span>'
+                        : '';
 
                     return [
                         '<div class="group">',
@@ -403,7 +490,10 @@
                         '      </div>',
                         '      <div class="p-4">',
                         '        <h3 class="font-semibold text-lg mb-1 line-clamp-2">' + title + '</h3>',
-                        '        <p class="text-[#4f7962] font-bold">' + priceText + '</p>',
+                        '        <div class="flex items-baseline gap-2">',
+                        '          <p class="text-[#4f7962] font-bold">' + priceText + '</p>',
+                        '          ' + compareHtml,
+                        '        </div>',
                         '      </div>',
                         '    </div>',
                         '  </a>',
