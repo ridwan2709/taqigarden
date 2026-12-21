@@ -2816,6 +2816,321 @@ GRAPHQL;
         ]);
         break;
 
+    case 'list_customers':
+        $first = isset($input['first']) ? max(1, min(50, (int) $input['first'])) : 20;
+        $last = isset($input['last']) ? max(1, min(50, (int) $input['last'])) : null;
+        $after = !empty($input['after']) ? (string) $input['after'] : null;
+        $before = !empty($input['before']) ? (string) $input['before'] : null;
+        $search = trim((string) ($input['search'] ?? ''));
+
+        $custQueryParts = [];
+        if ($search !== '') {
+            $safeSearch = preg_replace('/["\\\\:()]/', ' ', $search);
+            if (trim((string) $safeSearch) !== '') {
+                $custQueryParts[] = trim((string) $safeSearch);
+            }
+        }
+        $custQueryStr = implode(' AND ', $custQueryParts);
+
+        $gqlFull = <<<'GRAPHQL'
+query AdminCustomersFull($first: Int, $after: String, $last: Int, $before: String, $query: String) {
+  customers(first: $first, after: $after, last: $last, before: $before, query: $query, sortKey: UPDATED_AT, reverse: true) {
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+    edges {
+      node {
+        id
+        displayName
+        firstName
+        lastName
+        state
+        verifiedEmail
+        numberOfOrders
+        createdAt
+        amountSpent {
+          amount
+          currencyCode
+        }
+        defaultEmailAddress {
+          emailAddress
+        }
+        defaultPhoneNumber {
+          phoneNumber
+        }
+        defaultAddress {
+          city
+          province
+          country
+          countryCodeV2
+        }
+        tags
+      }
+    }
+  }
+}
+GRAPHQL;
+
+        $gqlBasic = <<<'GRAPHQL'
+query AdminCustomersBasic($first: Int, $after: String, $last: Int, $before: String, $query: String) {
+  customers(first: $first, after: $after, last: $last, before: $before, query: $query, sortKey: UPDATED_AT, reverse: true) {
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+    edges {
+      node {
+        id
+        state
+        verifiedEmail
+        numberOfOrders
+        createdAt
+        amountSpent {
+          amount
+          currencyCode
+        }
+        tags
+      }
+    }
+  }
+}
+GRAPHQL;
+
+        $vars = ($last && $before)
+            ? ['last' => $last, 'before' => $before]
+            : ['first' => $first, 'after' => $after];
+        if ($custQueryStr !== '') {
+            $vars['query'] = $custQueryStr;
+        }
+
+        $piiRestricted = false;
+        $rawRes = shopify_admin_graphql_raw($cfg, $gqlFull, $vars);
+        if (empty($rawRes['ok'])) {
+            $errMsg = (string) ($rawRes['message'] ?? '');
+            if (stripos($errMsg, 'protected') !== false || stripos($errMsg, 'not approved') !== false || stripos($errMsg, 'Access denied') !== false) {
+                $piiRestricted = true;
+                $rawRes = shopify_admin_graphql_raw($cfg, $gqlBasic, $vars);
+            }
+        }
+        if (empty($rawRes['ok'])) {
+            taqi_json_response([
+                'success' => false,
+                'message' => $rawRes['message'] ?? 'Gagal memuat daftar pelanggan Shopify.',
+            ], (int) ($rawRes['status'] ?? 400));
+        }
+
+        $conn = $rawRes['data']['customers'] ?? [];
+        $customers = [];
+        foreach (($conn['edges'] ?? []) as $edge) {
+            $n = $edge['node'] ?? [];
+            if (empty($n['id'])) {
+                continue;
+            }
+            $spent = $n['amountSpent'] ?? ['amount' => '0.00', 'currencyCode' => 'USD'];
+            $addr = $n['defaultAddress'] ?? [];
+            $fullName = trim((string) ($n['displayName'] ?? trim((string) (($n['firstName'] ?? '') . ' ' . ($n['lastName'] ?? '')))));
+            if ($fullName === '') {
+                $shortId = preg_replace('/^.*\//', '', (string) $n['id']);
+                $fullName = $piiRestricted ? ('Customer #' . $shortId) : 'Guest / No Name';
+            }
+
+            $customers[] = [
+                'id' => $n['id'],
+                'displayName' => $fullName,
+                'email' => $n['defaultEmailAddress']['emailAddress'] ?? '',
+                'phone' => $n['defaultPhoneNumber']['phoneNumber'] ?? '',
+                'state' => $n['state'] ?? 'ENABLED',
+                'verifiedEmail' => !empty($n['verifiedEmail']),
+                'numberOfOrders' => (int) ($n['numberOfOrders'] ?? 0),
+                'amountSpent' => number_format((float) ($spent['amount'] ?? 0), 2, '.', ''),
+                'currencyCode' => $spent['currencyCode'] ?? 'USD',
+                'city' => $addr['city'] ?? '',
+                'province' => $addr['province'] ?? '',
+                'country' => $addr['country'] ?? '',
+                'countryCode' => $addr['countryCodeV2'] ?? '',
+                'tags' => is_array($n['tags'] ?? null) ? $n['tags'] : [],
+                'createdAt' => $n['createdAt'] ?? '',
+            ];
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'piiRestricted' => $piiRestricted,
+            'customers' => $customers,
+            'pageInfo' => $conn['pageInfo'] ?? [
+                'hasNextPage' => false,
+                'hasPreviousPage' => false,
+                'startCursor' => null,
+                'endCursor' => null,
+            ],
+        ]);
+        break;
+
+    case 'get_customer_detail':
+        $custId = trim((string) ($input['id'] ?? ''));
+        if ($custId === '') {
+            taqi_json_response(['success' => false, 'message' => 'ID pelanggan wajib diisi.'], 400);
+        }
+
+        $gqlCustFull = <<<'GRAPHQL'
+query CustomerDetailFull($id: ID!) {
+  customer(id: $id) {
+    id
+    displayName
+    firstName
+    lastName
+    state
+    verifiedEmail
+    note
+    numberOfOrders
+    createdAt
+    amountSpent {
+      amount
+      currencyCode
+    }
+    defaultEmailAddress {
+      emailAddress
+    }
+    defaultPhoneNumber {
+      phoneNumber
+    }
+    defaultAddress {
+      name
+      address1
+      address2
+      city
+      province
+      country
+      countryCodeV2
+      zip
+      phone
+    }
+    tags
+    orders(first: 15, sortKey: CREATED_AT, reverse: true) {
+      edges {
+        node {
+          id
+          name
+          createdAt
+          displayFinancialStatus
+          displayFulfillmentStatus
+          totalPriceSet {
+            shopMoney {
+              amount
+              currencyCode
+            }
+          }
+        }
+      }
+    }
+  }
+}
+GRAPHQL;
+
+        $gqlCustBasic = <<<'GRAPHQL'
+query CustomerDetailBasic($id: ID!) {
+  customer(id: $id) {
+    id
+    state
+    verifiedEmail
+    numberOfOrders
+    createdAt
+    amountSpent {
+      amount
+      currencyCode
+    }
+    tags
+    orders(first: 15, sortKey: CREATED_AT, reverse: true) {
+      edges {
+        node {
+          id
+          name
+          createdAt
+          displayFinancialStatus
+          displayFulfillmentStatus
+          totalPriceSet {
+            shopMoney {
+              amount
+              currencyCode
+            }
+          }
+        }
+      }
+    }
+  }
+}
+GRAPHQL;
+
+        $piiRestricted = false;
+        $rawRes = shopify_admin_graphql_raw($cfg, $gqlCustFull, ['id' => $custId]);
+        if (empty($rawRes['ok'])) {
+            $errMsg = (string) ($rawRes['message'] ?? '');
+            if (stripos($errMsg, 'protected') !== false || stripos($errMsg, 'not approved') !== false || stripos($errMsg, 'Access denied') !== false) {
+                $piiRestricted = true;
+                $rawRes = shopify_admin_graphql_raw($cfg, $gqlCustBasic, ['id' => $custId]);
+            }
+        }
+        if (empty($rawRes['ok'])) {
+            taqi_json_response([
+                'success' => false,
+                'message' => $rawRes['message'] ?? 'Gagal memuat detail pelanggan Shopify.',
+            ], (int) ($rawRes['status'] ?? 400));
+        }
+
+        $c = $rawRes['data']['customer'] ?? null;
+        if (!$c) {
+            taqi_json_response(['success' => false, 'message' => 'Data pelanggan tidak ditemukan.'], 404);
+        }
+
+        $orders = [];
+        foreach (($c['orders']['edges'] ?? []) as $oe) {
+            $on = $oe['node'] ?? [];
+            $m = $on['totalPriceSet']['shopMoney'] ?? ['amount' => '0.00', 'currencyCode' => 'USD'];
+            $orders[] = [
+                'id' => $on['id'] ?? '',
+                'name' => $on['name'] ?? '',
+                'createdAt' => $on['createdAt'] ?? '',
+                'financialStatus' => $on['displayFinancialStatus'] ?? '-',
+                'fulfillmentStatus' => $on['displayFulfillmentStatus'] ?? '-',
+                'totalAmount' => $m['amount'] ?? '0.00',
+                'currencyCode' => $m['currencyCode'] ?? 'USD',
+            ];
+        }
+
+        $spent = $c['amountSpent'] ?? ['amount' => '0.00', 'currencyCode' => 'USD'];
+        $fullName = trim((string) ($c['displayName'] ?? trim((string) (($c['firstName'] ?? '') . ' ' . ($c['lastName'] ?? '')))));
+        if ($fullName === '') {
+            $shortId = preg_replace('/^.*\//', '', (string) $c['id']);
+            $fullName = $piiRestricted ? ('Customer #' . $shortId) : 'Guest / No Name';
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'piiRestricted' => $piiRestricted,
+            'customer' => [
+                'id' => $c['id'] ?? '',
+                'displayName' => $fullName,
+                'email' => $c['defaultEmailAddress']['emailAddress'] ?? '',
+                'phone' => $c['defaultPhoneNumber']['phoneNumber'] ?? '',
+                'state' => $c['state'] ?? 'ENABLED',
+                'verifiedEmail' => !empty($c['verifiedEmail']),
+                'note' => $c['note'] ?? '',
+                'numberOfOrders' => (int) ($c['numberOfOrders'] ?? 0),
+                'amountSpent' => number_format((float) ($spent['amount'] ?? 0), 2, '.', ''),
+                'currencyCode' => $spent['currencyCode'] ?? 'USD',
+                'defaultAddress' => $c['defaultAddress'] ?? null,
+                'tags' => is_array($c['tags'] ?? null) ? $c['tags'] : [],
+                'createdAt' => $c['createdAt'] ?? '',
+                'orders' => $orders,
+            ],
+        ]);
+        break;
+
     default:
         taqi_json_response([
             'success' => false,

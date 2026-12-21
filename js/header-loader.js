@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.body.insertBefore(headerPlaceholder, document.body.firstChild);
     }
 
-    fetch('includes/header.html?v=20261221f')
+    fetch('includes/header.html?v=20261221g')
         .then(function (response) {
             if (!response.ok) throw new Error('Failed to load header');
             return response.text();

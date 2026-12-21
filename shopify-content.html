@@ -67,6 +67,7 @@
             <button type="button" data-sp-tab="orders" class="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700">Pesanan</button>
             <button type="button" data-sp-tab="collections" class="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700">Collections</button>
             <button type="button" data-sp-tab="discounts" class="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700">Discounts</button>
+            <button type="button" data-sp-tab="customers" class="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700">Customers</button>
         </div>
     </div>
 
@@ -359,6 +360,80 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMERS PANEL -->
+    <div id="panelCustomers" class="space-y-4 hidden">
+        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <div class="relative w-full sm:w-72">
+                    <input type="text" id="shopifyCustomerSearch" placeholder="Cari nama, email, negara pelanggan..."
+                        class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] focus:border-transparent outline-none">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                </div>
+                <button type="button" id="refreshShopifyCustomersBtn" title="Refresh Customers"
+                    class="inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+
+            <div class="relative self-end sm:self-auto" id="exportShopifyCustomerContainer">
+                <button type="button" id="exportShopifyCustomerBtn" aria-haspopup="true" aria-expanded="false"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#2d4a3e] text-white text-sm font-medium rounded-lg shadow-sm hover:bg-[#4f7962] transition disabled:opacity-60">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                    <span>Export Customers</span>
+                </button>
+                <div id="exportShopifyCustomerMenu" role="menu"
+                    class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 z-30">
+                    <div class="px-3.5 py-2 border-b border-gray-100">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Format Unduhan</p>
+                        <p id="exportShopifyCustomerCountLabel" class="text-xs text-gray-600 mt-0.5">0 pelanggan</p>
+                    </div>
+                    <button type="button" id="exportShopifyCustomerCsv" role="menuitem"
+                        class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-emerald-50 hover:text-[#2d4a3e]">Export CSV (Excel)</button>
+                    <button type="button" id="exportShopifyCustomerJson" role="menuitem"
+                        class="w-full px-3.5 py-2.5 text-left text-sm text-gray-700 hover:bg-emerald-50 hover:text-[#2d4a3e]">Export JSON</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="shopifyCustPiiBanner" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs">
+            Akses <strong>Protected Customer Data</strong> (nama, email, alamat pelanggan) masih dibatasi pada App Shopify Anda. Data jumlah pesanan dan total belanja tetap ditampilkan; aktifkan izin <em>Protected Customer Data</em> di Shopify Dev Dashboard untuk menampilkan data kontak lengkap.
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                        <tr>
+                            <th class="py-3 px-4">Pelanggan</th>
+                            <th class="py-3 px-4">Kontak</th>
+                            <th class="py-3 px-4">Negara / Kota</th>
+                            <th class="py-3 px-4 text-center">Order</th>
+                            <th class="py-3 px-4 text-right">Total Belanja</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shopifyCustomersBody" class="divide-y divide-gray-100 text-xs sm:text-sm">
+                        <tr>
+                            <td colspan="7" class="py-12 text-center text-gray-400">Memuat daftar pelanggan Shopify...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between text-sm text-gray-600">
+            <span id="shopifyCustomerPageInfo">Halaman 1</span>
+            <div class="flex gap-2">
+                <button type="button" id="shopifyCustPrev" disabled
+                    class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                <button type="button" id="shopifyCustNext" disabled
+                    class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
             </div>
         </div>
     </div>
@@ -783,6 +858,53 @@
     </div>
 </div>
 
+<!-- Customer Detail Modal -->
+<div id="shopifyCustomerDetailModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 hidden overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl my-8 overflow-hidden">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+            <div>
+                <h3 id="custModalName" class="text-lg font-bold text-[#2d4a3e] brand-font">Detail Pelanggan</h3>
+                <p id="custModalMeta" class="text-xs text-gray-500 mt-0.5">-</p>
+            </div>
+            <button type="button" id="closeCustomerDetailModalBtn" class="text-gray-400 hover:text-gray-700 p-1 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+            <div id="custPiiNotice" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs">
+                Izin <strong>Protected Customer Data</strong> belum aktif pada app Shopify ini, sehingga kontak &amp; alamat pelanggan disembunyikan oleh Shopify.
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-[#f9f7f2] border border-emerald-900/10 rounded-xl p-4 space-y-1.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Profil &amp; Kontak</p>
+                    <p id="custDetailEmail" class="text-xs text-gray-800">-</p>
+                    <p id="custDetailPhone" class="text-xs text-gray-800">-</p>
+                    <div class="pt-1 flex items-center gap-4 text-xs">
+                        <span class="font-semibold text-[#2d4a3e]">Order: <span id="custDetailOrdersCount">0</span></span>
+                        <span class="font-semibold text-[#2d4a3e]">Total Belanja: <span id="custDetailSpent">$0.00</span></span>
+                    </div>
+                </div>
+                <div class="bg-[#f9f7f2] border border-emerald-900/10 rounded-xl p-4 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Alamat Utama</p>
+                        <button type="button" id="copyCustomerAddrBtn"
+                            class="text-[11px] font-semibold text-[#2d4a3e] hover:underline hidden">Salin Alamat</button>
+                    </div>
+                    <p id="custDetailAddress" class="text-xs text-gray-700 whitespace-pre-line leading-relaxed">-</p>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-sm font-bold text-[#2d4a3e] mb-2">Riwayat Pesanan Pelanggan</h4>
+                <div id="custOrdersList" class="border border-gray-200 rounded-xl divide-y divide-gray-100 max-h-60 overflow-y-auto bg-white">
+                    <div class="p-4 text-center text-xs text-gray-500">Memuat riwayat pesanan...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 (function () {
     'use strict';
@@ -817,6 +939,15 @@
         search: '',
         loadedOnce: false
     };
+    var custState = {
+        items: [],
+        search: '',
+        loadedOnce: false,
+        piiRestricted: false,
+        pageNumber: 1,
+        pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null }
+    };
+    var activeCustomerAddrCopyText = '';
     var activeOrderId = '';
     var activeShippingAddrCopyText = '';
     var activeCollectionDetail = null;
@@ -1665,21 +1796,24 @@
         var panelOrders = document.getElementById('panelOrders');
         var panelCollections = document.getElementById('panelCollections');
         var panelDiscounts = document.getElementById('panelDiscounts');
+        var panelCustomers = document.getElementById('panelCustomers');
         var headingEl = document.getElementById('shopifyPanelHeading');
         var mobileTabBtns = document.querySelectorAll('[data-sp-tab]');
 
         function switchShopifyPanel(tabName) {
-            var target = ['products', 'orders', 'collections', 'discounts'].indexOf(tabName) !== -1 ? tabName : 'products';
+            var target = ['products', 'orders', 'collections', 'discounts', 'customers'].indexOf(tabName) !== -1 ? tabName : 'products';
             if (panelProducts) panelProducts.classList.toggle('hidden', target !== 'products');
             if (panelOrders) panelOrders.classList.toggle('hidden', target !== 'orders');
             if (panelCollections) panelCollections.classList.toggle('hidden', target !== 'collections');
             if (panelDiscounts) panelDiscounts.classList.toggle('hidden', target !== 'discounts');
+            if (panelCustomers) panelCustomers.classList.toggle('hidden', target !== 'customers');
 
             var labels = {
                 products: 'Produk Shopify',
                 orders: 'Pesanan & Resi',
                 collections: 'Collections (Kategori)',
-                discounts: 'Discounts & Promo'
+                discounts: 'Discounts & Promo',
+                customers: 'Daftar Pelanggan'
             };
             if (headingEl) headingEl.textContent = labels[target] || 'Produk Shopify';
 
@@ -1702,6 +1836,8 @@
                 loadShopifyCollections();
             } else if (target === 'discounts' && !discState.loadedOnce) {
                 loadShopifyDiscounts();
+            } else if (target === 'customers' && !custState.loadedOnce) {
+                loadShopifyCustomers();
             }
         }
         window.switchShopifyPanel = switchShopifyPanel;
@@ -2710,6 +2846,276 @@
                     var delCode = delBtn.getAttribute('data-disc-code') || 'kode promo ini';
                     if (!delId) return;
                     openConfirmDelete([delId], 'Kode promo "' + delCode + '" akan dihapus permanen dari Shopify.', 'discount');
+                }
+            });
+        }
+
+        // Customers Management Logic
+        function renderCustomersTable() {
+            var tbody = document.getElementById('shopifyCustomersBody');
+            var pageEl = document.getElementById('shopifyCustomerPageInfo');
+            var prevBtn = document.getElementById('shopifyCustPrev');
+            var nextBtn = document.getElementById('shopifyCustNext');
+            var piiBanner = document.getElementById('shopifyCustPiiBanner');
+
+            if (piiBanner) piiBanner.classList.toggle('hidden', !custState.piiRestricted);
+            if (pageEl) pageEl.textContent = 'Halaman ' + custState.pageNumber;
+            if (prevBtn) prevBtn.disabled = !custState.pageInfo.hasPreviousPage || custState.pageNumber <= 1;
+            if (nextBtn) nextBtn.disabled = !custState.pageInfo.hasNextPage;
+
+            if (!tbody) return;
+            if (!custState.items || custState.items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-12 text-center text-gray-400">Belum ada pelanggan ditemukan di Shopify.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = custState.items.map(function (c) {
+                var locParts = [c.city, c.province, c.country].filter(Boolean);
+                var locStr = locParts.length > 0 ? locParts.join(', ') : '-';
+                var stateCls = String(c.state).toUpperCase() === 'ENABLED'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-gray-100 text-gray-700';
+                var contactStr = [c.email, c.phone].filter(Boolean).join(' • ') || '-';
+
+                return [
+                    '<tr class="hover:bg-gray-50/80 transition">',
+                    '  <td class="py-3.5 px-4">',
+                    '    <p class="font-semibold text-gray-900">' + esc(c.displayName) + '</p>',
+                    c.tags && c.tags.length ? '    <p class="text-[11px] text-gray-500 mt-0.5">' + esc(c.tags.join(', ')) + '</p>' : '',
+                    '  </td>',
+                    '  <td class="py-3.5 px-4 text-xs text-gray-600">' + esc(contactStr) + '</td>',
+                    '  <td class="py-3.5 px-4 text-xs text-gray-700">' + esc(locStr) + '</td>',
+                    '  <td class="py-3.5 px-4 text-center font-semibold text-gray-800">' + esc(c.numberOfOrders) + '</td>',
+                    '  <td class="py-3.5 px-4 text-right font-semibold text-[#2d4a3e]">' + esc(c.currencyCode + ' ' + c.amountSpent) + '</td>',
+                    '  <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ' + stateCls + '">' + esc(c.state) + '</span></td>',
+                    '  <td class="py-3.5 px-4 text-right whitespace-nowrap">',
+                    '    <button type="button" data-cust-detail="' + esc(c.id) + '" class="px-3 py-1 text-xs font-medium text-[#2d4a3e] bg-emerald-50 hover:bg-emerald-100 rounded-md transition">Detail</button>',
+                    '  </td>',
+                    '</tr>'
+                ].join('\n');
+            }).join('\n');
+        }
+
+        async function loadShopifyCustomers(direction) {
+            var tbody = document.getElementById('shopifyCustomersBody');
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-gray-400">Memuat daftar pelanggan dari Shopify...</td></tr>';
+            }
+            try {
+                var payload = {
+                    action: 'list_customers',
+                    search: custState.search
+                };
+                if (direction === 'next' && custState.pageInfo.endCursor) {
+                    payload.first = 20;
+                    payload.after = custState.pageInfo.endCursor;
+                } else if (direction === 'prev' && custState.pageInfo.startCursor) {
+                    payload.last = 20;
+                    payload.before = custState.pageInfo.startCursor;
+                } else {
+                    payload.first = 20;
+                }
+
+                var res = await callShopifyAdmin(payload, false);
+                custState.items = res.customers || [];
+                custState.piiRestricted = Boolean(res.piiRestricted);
+                custState.pageInfo = res.pageInfo || {};
+                custState.loadedOnce = true;
+                renderCustomersTable();
+            } catch (err) {
+                console.error('Shopify customers error:', err);
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-red-600">' + esc(err.message) + '</td></tr>';
+                }
+            }
+        }
+
+        function closeCustomerDetailModal() {
+            var modal = document.getElementById('shopifyCustomerDetailModal');
+            if (modal) modal.classList.add('hidden');
+            activeCustomerAddrCopyText = '';
+        }
+
+        async function openCustomerDetailModal(custId) {
+            var modal = document.getElementById('shopifyCustomerDetailModal');
+            var ordersBox = document.getElementById('custOrdersList');
+            if (!modal || !ordersBox) return;
+
+            document.getElementById('custModalName').textContent = 'Memuat pelanggan...';
+            document.getElementById('custModalMeta').textContent = '';
+            document.getElementById('custDetailEmail').textContent = '-';
+            document.getElementById('custDetailPhone').textContent = '-';
+            document.getElementById('custDetailOrdersCount').textContent = '-';
+            document.getElementById('custDetailSpent').textContent = '-';
+            document.getElementById('custDetailAddress').textContent = '-';
+            document.getElementById('copyCustomerAddrBtn').classList.add('hidden');
+            ordersBox.innerHTML = '<div class="p-4 text-center text-xs text-gray-500">Memuat riwayat pesanan...</div>';
+            modal.classList.remove('hidden');
+
+            try {
+                var res = await callShopifyAdmin({ action: 'get_customer_detail', id: custId }, false);
+                var cust = res.customer;
+                var pii = Boolean(res.piiRestricted);
+                var fmtTime = window.TaqiExport ? window.TaqiExport.formatTimestamp : function (s) { return s; };
+
+                document.getElementById('custModalName').textContent = cust.displayName || 'Pelanggan';
+                document.getElementById('custModalMeta').textContent = 'Bergabung: ' + fmtTime(cust.createdAt || '') + ' • Status: ' + (cust.state || '-');
+                document.getElementById('custDetailEmail').textContent = 'Email: ' + (cust.email || (pii ? '(Terbatas)' : '-'));
+                document.getElementById('custDetailPhone').textContent = 'Telp: ' + (cust.phone || (pii ? '(Terbatas)' : '-'));
+                document.getElementById('custDetailOrdersCount').textContent = String(cust.numberOfOrders || 0);
+                document.getElementById('custDetailSpent').textContent = (cust.currencyCode || 'USD') + ' ' + (cust.amountSpent || '0.00');
+                document.getElementById('custPiiNotice').classList.toggle('hidden', !pii);
+
+                var addrEl = document.getElementById('custDetailAddress');
+                var copyBtn = document.getElementById('copyCustomerAddrBtn');
+                var a = cust.defaultAddress;
+                if (a) {
+                    var addrLines = [
+                        a.name || '',
+                        a.address1 || '',
+                        a.address2 || '',
+                        [a.city, a.province, a.zip].filter(Boolean).join(', '),
+                        a.country || '',
+                        a.phone ? ('Phone: ' + a.phone) : ''
+                    ].filter(Boolean);
+                    activeCustomerAddrCopyText = addrLines.join('\n');
+                    addrEl.textContent = activeCustomerAddrCopyText || '-';
+                    copyBtn.classList.toggle('hidden', !activeCustomerAddrCopyText);
+                } else {
+                    activeCustomerAddrCopyText = '';
+                    addrEl.textContent = pii ? 'Alamat disembunyikan Shopify.' : 'Belum ada alamat tersimpan.';
+                    copyBtn.classList.add('hidden');
+                }
+
+                var custOrders = Array.isArray(cust.orders) ? cust.orders : [];
+                if (custOrders.length === 0) {
+                    ordersBox.innerHTML = '<div class="p-4 text-center text-xs text-gray-500">Pelanggan ini belum memiliki pesanan.</div>';
+                } else {
+                    ordersBox.innerHTML = custOrders.map(function (o) {
+                        return [
+                            '<div class="p-3 flex items-center justify-between gap-3 bg-white hover:bg-gray-50 transition">',
+                            '  <div>',
+                            '    <button type="button" data-cust-open-order="' + esc(o.id) + '" class="text-xs font-bold text-[#2d4a3e] hover:underline">' + esc(o.name) + '</button>',
+                            '    <p class="text-[11px] text-gray-500">' + esc(fmtTime(o.createdAt || '')) + ' &bull; ' + esc(o.financialStatus) + ' / ' + esc(o.fulfillmentStatus) + '</p>',
+                            '  </div>',
+                            '  <span class="text-xs font-bold text-gray-800">' + esc(o.currencyCode + ' ' + o.totalAmount) + '</span>',
+                            '</div>'
+                        ].join('\n');
+                    }).join('\n');
+                }
+            } catch (err) {
+                toast(err.message || 'Gagal memuat detail pelanggan.', 'error');
+                closeCustomerDetailModal();
+            }
+        }
+
+        if (window.TaqiExport) {
+            var fmtCustTime = window.TaqiExport.formatTimestamp;
+            window.TaqiExport.bindExportMenu({
+                buttonId: 'exportShopifyCustomerBtn',
+                menuId: 'exportShopifyCustomerMenu',
+                containerId: 'exportShopifyCustomerContainer',
+                countLabelId: 'exportShopifyCustomerCountLabel',
+                csvOptionId: 'exportShopifyCustomerCsv',
+                jsonOptionId: 'exportShopifyCustomerJson',
+                filenamePrefix: 'taqi-shopify-customers',
+                entityLabel: 'pelanggan Shopify',
+                getData: function () {
+                    return { rows: custState.items, isFiltered: Boolean(custState.search) };
+                },
+                csvColumns: [
+                    { header: 'No', value: function (_c, i) { return i + 1; } },
+                    { header: 'Nama', value: function (c) { return c.displayName || ''; } },
+                    { header: 'Email', value: function (c) { return c.email || ''; } },
+                    { header: 'Telepon', value: function (c) { return c.phone || ''; } },
+                    { header: 'Kota', value: function (c) { return c.city || ''; } },
+                    { header: 'Provinsi', value: function (c) { return c.province || ''; } },
+                    { header: 'Negara', value: function (c) { return c.country || ''; } },
+                    { header: 'Jumlah Order', value: function (c) { return c.numberOfOrders; } },
+                    { header: 'Mata Uang', value: function (c) { return c.currencyCode || 'USD'; } },
+                    { header: 'Total Belanja', value: function (c) { return c.amountSpent || '0.00'; } },
+                    { header: 'Status', value: function (c) { return c.state || ''; } },
+                    { header: 'Terdaftar Pada', value: function (c) { return fmtCustTime(c.createdAt); } }
+                ]
+            });
+        }
+
+        var custSearchTimer;
+        var custSearchEl = document.getElementById('shopifyCustomerSearch');
+        if (custSearchEl) {
+            custSearchEl.addEventListener('input', function (e) {
+                clearTimeout(custSearchTimer);
+                custSearchTimer = setTimeout(function () {
+                    custState.search = e.target.value.trim();
+                    custState.pageNumber = 1;
+                    custState.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
+                    loadShopifyCustomers();
+                }, 400);
+            });
+        }
+
+        var refreshCustBtn = document.getElementById('refreshShopifyCustomersBtn');
+        if (refreshCustBtn) {
+            refreshCustBtn.addEventListener('click', function () {
+                custState.pageNumber = 1;
+                custState.pageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
+                loadShopifyCustomers();
+            });
+        }
+
+        var custPrevBtn = document.getElementById('shopifyCustPrev');
+        if (custPrevBtn) {
+            custPrevBtn.addEventListener('click', function () {
+                if (custState.pageInfo.hasPreviousPage && custState.pageNumber > 1) {
+                    custState.pageNumber -= 1;
+                    loadShopifyCustomers('prev');
+                }
+            });
+        }
+
+        var custNextBtn = document.getElementById('shopifyCustNext');
+        if (custNextBtn) {
+            custNextBtn.addEventListener('click', function () {
+                if (custState.pageInfo.hasNextPage) {
+                    custState.pageNumber += 1;
+                    loadShopifyCustomers('next');
+                }
+            });
+        }
+
+        var custBodyEl = document.getElementById('shopifyCustomersBody');
+        if (custBodyEl) {
+            custBodyEl.addEventListener('click', function (e) {
+                var detailBtn = e.target.closest('[data-cust-detail]');
+                if (!detailBtn) return;
+                var cid = detailBtn.getAttribute('data-cust-detail');
+                if (cid) openCustomerDetailModal(cid);
+            });
+        }
+
+        var closeCustModalBtn = document.getElementById('closeCustomerDetailModalBtn');
+        if (closeCustModalBtn) closeCustModalBtn.addEventListener('click', closeCustomerDetailModal);
+
+        var copyCustAddrBtn = document.getElementById('copyCustomerAddrBtn');
+        if (copyCustAddrBtn) {
+            copyCustAddrBtn.addEventListener('click', async function () {
+                if (!activeCustomerAddrCopyText) return;
+                try {
+                    await navigator.clipboard.writeText(activeCustomerAddrCopyText);
+                    toast('Alamat pelanggan berhasil disalin.', 'success');
+                } catch (_e) {}
+            });
+        }
+
+        var custOrdersBoxEl = document.getElementById('custOrdersList');
+        if (custOrdersBoxEl) {
+            custOrdersBoxEl.addEventListener('click', function (e) {
+                var ordBtn = e.target.closest('[data-cust-open-order]');
+                if (!ordBtn) return;
+                var oid = ordBtn.getAttribute('data-cust-open-order');
+                if (oid) {
+                    closeCustomerDetailModal();
+                    openOrderDetailModal(oid);
                 }
             });
         }
