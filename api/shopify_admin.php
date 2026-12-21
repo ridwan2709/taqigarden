@@ -570,10 +570,29 @@ GQL;
     return $data['locations']['edges'][0]['node']['id'] ?? null;
 }
 
-function shopify_set_inventory(array $cfg, string $inventoryItemId, int $quantity): void
+function shopify_set_inventory_batch(array $cfg, array $items): void
 {
+    if (empty($items)) {
+        return;
+    }
     $locationId = shopify_get_primary_location_id($cfg);
     if (!$locationId) {
+        return;
+    }
+
+    $quantities = [];
+    foreach ($items as $entry) {
+        $invId = trim((string) ($entry['inventoryItemId'] ?? ''));
+        if ($invId === '' || !isset($entry['quantity']) || $entry['quantity'] === '') {
+            continue;
+        }
+        $quantities[] = [
+            'inventoryItemId' => $invId,
+            'locationId' => $locationId,
+            'quantity' => max(0, (int) $entry['quantity']),
+        ];
+    }
+    if (empty($quantities)) {
         return;
     }
 
@@ -596,14 +615,18 @@ GQL;
             'name' => 'available',
             'reason' => 'correction',
             'ignoreCompareQuantity' => true,
-            'quantities' => [[
-                'inventoryItemId' => $inventoryItemId,
-                'locationId' => $locationId,
-                'quantity' => max(0, $quantity),
-            ]],
+            'quantities' => $quantities,
         ],
     ]);
     shopify_check_user_errors($data, 'inventorySetQuantities');
+}
+
+function shopify_set_inventory(array $cfg, string $inventoryItemId, int $quantity): void
+{
+    shopify_set_inventory_batch($cfg, [[
+        'inventoryItemId' => $inventoryItemId,
+        'quantity' => $quantity,
+    ]]);
 }
 
 $cfg = shopify_admin_config($secrets);
@@ -698,7 +721,12 @@ query AdminProducts($first: Int, $after: String, $last: Int, $before: String, $q
             }
           }
         }
-        variants(first: 10) {
+        options(first: 5) {
+          id
+          name
+          values
+        }
+        variants(first: 25) {
           edges {
             node {
               id
@@ -707,6 +735,10 @@ query AdminProducts($first: Int, $after: String, $last: Int, $before: String, $q
               compareAtPrice
               sku
               inventoryQuantity
+              selectedOptions {
+                name
+                value
+              }
               inventoryItem {
                 id
                 tracked
@@ -768,6 +800,26 @@ GQL;
                 }
             }
 
+            $variantsList = [];
+            $pricesNum = [];
+            foreach ($variants as $v) {
+                $vPrice = (string) ($v['price'] ?? '0.00');
+                $pricesNum[] = (float) $vPrice;
+                $selOpts = $v['selectedOptions'] ?? [];
+                $variantsList[] = [
+                    'id' => $v['id'] ?? '',
+                    'title' => $v['title'] ?? '',
+                    'price' => $vPrice,
+                    'compareAtPrice' => $v['compareAtPrice'] ?? null,
+                    'sku' => $v['sku'] ?? '',
+                    'inventoryQuantity' => (int) ($v['inventoryQuantity'] ?? 0),
+                    'inventoryItemId' => $v['inventoryItem']['id'] ?? null,
+                    'selectedOptions' => $selOpts,
+                ];
+            }
+            $priceMin = !empty($pricesNum) ? min($pricesNum) : (float) ($firstVariant['price'] ?? 0);
+            $priceMax = !empty($pricesNum) ? max($pricesNum) : $priceMin;
+
             return [
                 'id' => $n['id'],
                 'handle' => $n['handle'],
@@ -781,6 +833,11 @@ GQL;
                 'updatedAt' => $n['updatedAt'] ?? '',
                 'imageUrl' => $n['featuredImage']['url'] ?? '',
                 'mediaItems' => $mediaItems,
+                'options' => $n['options'] ?? [],
+                'variants' => $variantsList,
+                'variantCount' => count($variantsList),
+                'priceMin' => number_format($priceMin, 2, '.', ''),
+                'priceMax' => number_format($priceMax, 2, '.', ''),
                 'variantId' => $firstVariant['id'] ?? null,
                 'price' => $firstVariant['price'] ?? '0.00',
                 'compareAtPrice' => $firstVariant['compareAtPrice'] ?? null,
@@ -941,6 +998,54 @@ GQL;
             $tags = array_values(array_filter(array_map('trim', explode(',', $tagsRaw))));
         }
 
+        // Parse Multi-Variant payload (jika diaktifkan dari Dashboard)
+        $hasMultiVariants = false;
+        $optionName = trim((string) ($input['optionName'] ?? 'Size'));
+        if ($optionName === '') {
+            $optionName = 'Size';
+        }
+        $multiVariantRows = [];
+        if (!empty($input['variantsJson'])) {
+            $decodedVars = json_decode((string) $input['variantsJson'], true);
+            if (is_array($decodedVars) && count($decodedVars) > 0) {
+                $seenNames = [];
+                foreach ($decodedVars as $vr) {
+                    $vName = trim((string) ($vr['name'] ?? ''));
+                    $vPrice = trim((string) ($vr['price'] ?? ''));
+                    $vCompare = trim((string) ($vr['compareAtPrice'] ?? ''));
+                    $vStock = isset($vr['stock']) && $vr['stock'] !== '' ? (int) $vr['stock'] : 0;
+                    $vSku = trim((string) ($vr['sku'] ?? ''));
+                    $vId = trim((string) ($vr['id'] ?? ''));
+
+                    if ($vName === '') {
+                        taqi_json_response(['success' => false, 'message' => 'Nama setiap varian wajib diisi.'], 400);
+                    }
+                    $lowerKey = strtolower($vName);
+                    if (isset($seenNames[$lowerKey])) {
+                        taqi_json_response(['success' => false, 'message' => 'Nama varian tidak boleh duplikat: ' . $vName], 400);
+                    }
+                    $seenNames[$lowerKey] = true;
+
+                    if (!is_numeric($vPrice) || (float) $vPrice < 0) {
+                        taqi_json_response(['success' => false, 'message' => 'Harga tidak valid untuk varian: ' . $vName], 400);
+                    }
+                    if ($vCompare !== '' && (!is_numeric($vCompare) || (float) $vCompare <= (float) $vPrice)) {
+                        taqi_json_response(['success' => false, 'message' => 'Harga coret harus lebih besar dari harga jual pada varian: ' . $vName], 400);
+                    }
+
+                    $multiVariantRows[] = [
+                        'id' => $vId,
+                        'name' => $vName,
+                        'price' => number_format((float) $vPrice, 2, '.', ''),
+                        'compareAtPrice' => $vCompare !== '' ? number_format((float) $vCompare, 2, '.', '') : null,
+                        'stock' => max(0, $vStock),
+                        'sku' => $vSku,
+                    ];
+                }
+                $hasMultiVariants = true;
+            }
+        }
+
         $mediaInput = [];
         if (isset($_FILES['productImages']) && is_array($_FILES['productImages']['name'] ?? null)) {
             $imgCount = min(10, count($_FILES['productImages']['name']));
@@ -1012,7 +1117,20 @@ GQL;
         ];
 
         $isNewProduct = ($productId === '');
+        $existingOptions = [];
+        $existingVariantIds = [];
+
         if ($isNewProduct) {
+            if ($hasMultiVariants) {
+                $optValuesInput = [];
+                foreach ($multiVariantRows as $vr) {
+                    $optValuesInput[] = ['name' => $vr['name']];
+                }
+                $productFields['productOptions'] = [[
+                    'name' => $optionName,
+                    'values' => $optValuesInput,
+                ]];
+            }
             $createMutation = <<<'GQL'
 mutation ProductCreate($product: ProductCreateInput!, $media: [CreateMediaInput!]) {
   productCreate(product: $product, media: $media) {
@@ -1055,6 +1173,18 @@ mutation ProductUpdate($product: ProductUpdateInput!, $media: [CreateMediaInput!
   productUpdate(product: $product, media: $media) {
     product {
       id
+      options(first: 5) {
+        id
+        name
+        values
+      }
+      variants(first: 30) {
+        edges {
+          node {
+            id
+          }
+        }
+      }
     }
     userErrors {
       field
@@ -1069,20 +1199,239 @@ GQL;
             }
             $data = shopify_admin_graphql($cfg, $updateMutation, $updateVars);
             shopify_check_user_errors($data, 'productUpdate');
+
+            $updProduct = $data['productUpdate']['product'] ?? [];
+            $existingOptions = $updProduct['options'] ?? [];
+            foreach (($updProduct['variants']['edges'] ?? []) as $ve) {
+                $vid = (string) ($ve['node']['id'] ?? '');
+                if ($vid !== '') {
+                    $existingVariantIds[] = $vid;
+                }
+            }
         }
 
-        $pubResult = shopify_finalize_variant_and_stock(
-            $cfg,
-            $productId,
-            $variantId,
-            $inventoryItemId,
-            $price,
-            $sku,
-            $stockRaw,
-            $isNewProduct ? $status : '',
-            $compareAtPriceRaw,
-            true
-        );
+        if ($hasMultiVariants && $productId !== '') {
+            $buildBulkInput = function ($row, $optLabel, $includeId) {
+                $item = [
+                    'price' => $row['price'],
+                    'compareAtPrice' => $row['compareAtPrice'],
+                    'optionValues' => [[
+                        'optionName' => $optLabel,
+                        'name' => $row['name'],
+                    ]],
+                    'inventoryItem' => [
+                        'tracked' => true,
+                    ],
+                ];
+                if ($row['sku'] !== '') {
+                    $item['inventoryItem']['sku'] = $row['sku'];
+                }
+                if ($includeId && $row['id'] !== '') {
+                    $item['id'] = $row['id'];
+                }
+                return $item;
+            };
+
+            $bulkCreateRemoveStandaloneGql = <<<'GQL'
+mutation ProductVariantsBulkCreateReplace($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+  productVariantsBulkCreate(productId: $productId, strategy: REMOVE_STANDALONE_VARIANT, variants: $variants) {
+    productVariants {
+      id
+      title
+      selectedOptions { name value }
+      inventoryItem { id }
+    }
+    userErrors { field message }
+  }
+}
+GQL;
+            $bulkCreateDefaultGql = <<<'GQL'
+mutation ProductVariantsBulkCreateAppend($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+  productVariantsBulkCreate(productId: $productId, variants: $variants) {
+    productVariants {
+      id
+      title
+      selectedOptions { name value }
+      inventoryItem { id }
+    }
+    userErrors { field message }
+  }
+}
+GQL;
+            $bulkUpdateGql = <<<'GQL'
+mutation ProductVariantsBulkUpdateMulti($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+  productVariantsBulkUpdate(productId: $productId, variants: $variants) {
+    productVariants {
+      id
+      title
+      selectedOptions { name value }
+      inventoryItem { id }
+    }
+    userErrors { field message }
+  }
+}
+GQL;
+
+            $invBatch = [];
+            $stockByValue = [];
+            foreach ($multiVariantRows as $vr) {
+                $stockByValue[strtolower($vr['name'])] = $vr['stock'];
+            }
+
+            $collectInventory = function ($returnedVariants) use (&$invBatch, $stockByValue) {
+                foreach ($returnedVariants as $rv) {
+                    $invId = (string) ($rv['inventoryItem']['id'] ?? '');
+                    if ($invId === '') {
+                        continue;
+                    }
+                    $optVal = (string) ($rv['selectedOptions'][0]['value'] ?? ($rv['title'] ?? ''));
+                    $key = strtolower($optVal);
+                    if (isset($stockByValue[$key])) {
+                        $invBatch[] = [
+                            'inventoryItemId' => $invId,
+                            'quantity' => $stockByValue[$key],
+                        ];
+                    }
+                }
+            };
+
+            if ($isNewProduct) {
+                $createPayload = [];
+                foreach ($multiVariantRows as $vr) {
+                    $createPayload[] = $buildBulkInput($vr, $optionName, false);
+                }
+                $bcData = shopify_admin_graphql($cfg, $bulkCreateRemoveStandaloneGql, [
+                    'productId' => $productId,
+                    'variants' => $createPayload,
+                ]);
+                shopify_check_user_errors($bcData, 'productVariantsBulkCreate');
+                $collectInventory($bcData['productVariantsBulkCreate']['productVariants'] ?? []);
+            } else {
+                $firstOpt = $existingOptions[0] ?? null;
+                $isDefaultOnly = (
+                    !$firstOpt ||
+                    (count($existingOptions) === 1 && ($firstOpt['name'] ?? '') === 'Title' && ($firstOpt['values'] ?? []) === ['Default Title'])
+                );
+
+                if ($isDefaultOnly) {
+                    $optCreateGql = <<<'GQL'
+mutation ProductOptionsCreate($productId: ID!, $options: [OptionCreateInput!]!) {
+  productOptionsCreate(productId: $productId, options: $options) {
+    userErrors { field message }
+  }
+}
+GQL;
+                    $optVals = [];
+                    foreach ($multiVariantRows as $vr) {
+                        $optVals[] = ['name' => $vr['name']];
+                    }
+                    $ocData = shopify_admin_graphql($cfg, $optCreateGql, [
+                        'productId' => $productId,
+                        'options' => [[
+                            'name' => $optionName,
+                            'values' => $optVals,
+                        ]],
+                    ]);
+                    shopify_check_user_errors($ocData, 'productOptionsCreate');
+
+                    $createPayload = [];
+                    foreach ($multiVariantRows as $vr) {
+                        $createPayload[] = $buildBulkInput($vr, $optionName, false);
+                    }
+                    $bcData = shopify_admin_graphql($cfg, $bulkCreateRemoveStandaloneGql, [
+                        'productId' => $productId,
+                        'variants' => $createPayload,
+                    ]);
+                    shopify_check_user_errors($bcData, 'productVariantsBulkCreate');
+                    $collectInventory($bcData['productVariantsBulkCreate']['productVariants'] ?? []);
+                } else {
+                    $activeOptionName = (string) ($firstOpt['name'] ?? $optionName);
+                    if ($activeOptionName !== $optionName && !empty($firstOpt['id'])) {
+                        $optUpdateGql = <<<'GQL'
+mutation ProductOptionUpdate($productId: ID!, $option: OptionUpdateInput!) {
+  productOptionUpdate(productId: $productId, option: $option) {
+    userErrors { field message }
+  }
+}
+GQL;
+                        $ouData = shopify_admin_graphql($cfg, $optUpdateGql, [
+                            'productId' => $productId,
+                            'option' => [
+                                'id' => $firstOpt['id'],
+                                'name' => $optionName,
+                            ],
+                        ]);
+                        shopify_check_user_errors($ouData, 'productOptionUpdate');
+                        $activeOptionName = $optionName;
+                    }
+
+                    $toCreate = [];
+                    $toUpdate = [];
+                    $keptIds = [];
+                    foreach ($multiVariantRows as $vr) {
+                        if ($vr['id'] !== '' && in_array($vr['id'], $existingVariantIds, true)) {
+                            $keptIds[] = $vr['id'];
+                            $toUpdate[] = $buildBulkInput($vr, $activeOptionName, true);
+                        } else {
+                            $toCreate[] = $buildBulkInput($vr, $activeOptionName, false);
+                        }
+                    }
+
+                    // Urutan wajib: Create -> Update -> Delete agar produk selalu punya minimal 1 varian
+                    if (!empty($toCreate)) {
+                        $bcData = shopify_admin_graphql($cfg, $bulkCreateDefaultGql, [
+                            'productId' => $productId,
+                            'variants' => $toCreate,
+                        ]);
+                        shopify_check_user_errors($bcData, 'productVariantsBulkCreate');
+                        $collectInventory($bcData['productVariantsBulkCreate']['productVariants'] ?? []);
+                    }
+
+                    if (!empty($toUpdate)) {
+                        $buData = shopify_admin_graphql($cfg, $bulkUpdateGql, [
+                            'productId' => $productId,
+                            'variants' => $toUpdate,
+                        ]);
+                        shopify_check_user_errors($buData, 'productVariantsBulkUpdate');
+                        $collectInventory($buData['productVariantsBulkUpdate']['productVariants'] ?? []);
+                    }
+
+                    $toDeleteIds = array_values(array_diff($existingVariantIds, $keptIds));
+                    if (!empty($toDeleteIds) && count($existingVariantIds) - count($toDeleteIds) + count($toCreate) >= 1) {
+                        $bulkDelGql = <<<'GQL'
+mutation ProductVariantsBulkDelete($productId: ID!, $variantsIds: [ID!]!) {
+  productVariantsBulkDelete(productId: $productId, variantsIds: $variantsIds) {
+    userErrors { field message }
+  }
+}
+GQL;
+                        $bdData = shopify_admin_graphql($cfg, $bulkDelGql, [
+                            'productId' => $productId,
+                            'variantsIds' => $toDeleteIds,
+                        ]);
+                        shopify_check_user_errors($bdData, 'productVariantsBulkDelete');
+                    }
+                }
+            }
+
+            shopify_set_inventory_batch($cfg, $invBatch);
+            $pubResult = ($isNewProduct && $status === 'ACTIVE')
+                ? shopify_publish_to_channels($cfg, $productId)
+                : ['published' => false, 'note' => ''];
+        } else {
+            $pubResult = shopify_finalize_variant_and_stock(
+                $cfg,
+                $productId,
+                $variantId,
+                $inventoryItemId,
+                $price,
+                $sku,
+                $stockRaw,
+                $isNewProduct ? $status : '',
+                $compareAtPriceRaw,
+                true
+            );
+        }
 
         taqi_json_response([
             'success' => true,

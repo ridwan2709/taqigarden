@@ -396,25 +396,62 @@
                         <option value="DRAFT">Draft (Disembunyikan)</option>
                     </select>
                 </div>
-                <div>
-                    <label for="spPrice" class="block text-sm font-medium text-gray-700 mb-1">Harga Jual *</label>
-                    <input type="number" id="spPrice" step="0.01" min="0" required
-                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+
+                <!-- Toggle Multi-Varian -->
+                <div class="sm:col-span-2 bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3.5">
+                    <label class="inline-flex items-center gap-2.5 text-sm font-semibold text-[#2d4a3e] cursor-pointer select-none">
+                        <input type="checkbox" id="spHasVariants" class="w-4 h-4 rounded border-gray-300 text-[#2d4a3e] focus:ring-[#2d4a3e]">
+                        <span>Produk memiliki beberapa varian (Size / Grade / Cutting)</span>
+                    </label>
+                    <p class="text-xs text-gray-600 mt-1 ml-6.5">Aktifkan untuk mengatur harga, harga coret, stok, dan SKU berbeda per ukuran atau tipe potongan.</p>
                 </div>
-                <div>
-                    <label for="spCompareAtPrice" class="block text-sm font-medium text-gray-700 mb-1">Harga Asli / Coret (Opsional)</label>
-                    <input type="number" id="spCompareAtPrice" step="0.01" min="0" placeholder="Kosongkan jika tidak diskon"
-                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+
+                <!-- Single Variant Pricing & Stock Fields -->
+                <div id="spSingleVariantFields" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="spPrice" class="block text-sm font-medium text-gray-700 mb-1">Harga Jual *</label>
+                        <input type="number" id="spPrice" step="0.01" min="0" required
+                            class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div>
+                        <label for="spCompareAtPrice" class="block text-sm font-medium text-gray-700 mb-1">Harga Asli / Coret (Opsional)</label>
+                        <input type="number" id="spCompareAtPrice" step="0.01" min="0" placeholder="Kosongkan jika tidak diskon"
+                            class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div>
+                        <label for="spStock" class="block text-sm font-medium text-gray-700 mb-1">Stok Tersedia</label>
+                        <input type="number" id="spStock" min="0" value="1"
+                            class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
+                    <div>
+                        <label for="spSku" class="block text-sm font-medium text-gray-700 mb-1">SKU (Opsional)</label>
+                        <input type="text" id="spSku"
+                            class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                    </div>
                 </div>
-                <div>
-                    <label for="spStock" class="block text-sm font-medium text-gray-700 mb-1">Stok Tersedia</label>
-                    <input type="number" id="spStock" min="0" value="1"
-                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
-                </div>
-                <div>
-                    <label for="spSku" class="block text-sm font-medium text-gray-700 mb-1">SKU (Opsional)</label>
-                    <input type="text" id="spSku"
-                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+
+                <!-- Multi-Variant Builder -->
+                <div id="spMultiVariantWrap" class="sm:col-span-2 hidden space-y-3 bg-gray-50 border border-gray-200 rounded-xl p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                        <div class="flex-1">
+                            <label for="spOptionName" class="block text-xs font-semibold text-gray-700 mb-1">Nama Opsi Varian *</label>
+                            <input type="text" id="spOptionName" value="Size" placeholder="Contoh: Size, Cutting, Grade"
+                                class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#2d4a3e] outline-none">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] text-gray-500">Preset:</span>
+                            <button type="button" data-sp-opt-preset="Size" class="px-2 py-1 text-[11px] font-medium bg-white border border-gray-300 rounded hover:bg-emerald-50 hover:border-[#2d4a3e]">Size</button>
+                            <button type="button" data-sp-opt-preset="Cutting" class="px-2 py-1 text-[11px] font-medium bg-white border border-gray-300 rounded hover:bg-emerald-50 hover:border-[#2d4a3e]">Cutting</button>
+                            <button type="button" data-sp-opt-preset="Grade" class="px-2 py-1 text-[11px] font-medium bg-white border border-gray-300 rounded hover:bg-emerald-50 hover:border-[#2d4a3e]">Grade</button>
+                            <button type="button" id="spAddVariantRowBtn"
+                                class="ml-1 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2d4a3e] text-white text-xs font-semibold hover:bg-[#4f7962] transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                Tambah Varian
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="spVariantsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
                 </div>
                 <div>
                     <label for="spVendor" class="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
@@ -876,10 +913,23 @@
             var imgSrc = item.imageUrl || 'img/placeholder.jpg';
             var stockColor = item.totalInventory > 0 ? 'text-gray-800' : 'text-red-600 font-semibold';
             var isChecked = selectedProductIds.has(item.id) ? ' checked' : '';
-            var hasDiscount = item.compareAtPrice && Number(item.compareAtPrice) > Number(item.price);
-            var priceCellHtml = hasDiscount
-                ? '<span class="font-semibold text-[#2d4a3e]">$' + esc(item.price) + '</span> <span class="text-xs text-gray-400 line-through">$' + esc(item.compareAtPrice) + '</span> <span class="inline-block ml-1 px-1.5 py-0.5 text-[10px] font-semibold bg-rose-50 text-rose-700 rounded">Diskon</span>'
-                : '<span class="font-semibold text-[#2d4a3e]">$' + esc(item.price) + '</span>';
+            var vCount = Number(item.variantCount || (Array.isArray(item.variants) ? item.variants.length : 1));
+            var hasRange = vCount > 1 && item.priceMin && item.priceMax && Number(item.priceMin) !== Number(item.priceMax);
+            var hasDiscount = vCount === 1 && item.compareAtPrice && Number(item.compareAtPrice) > Number(item.price);
+            var anyVariantDiscount = Array.isArray(item.variants) && item.variants.some(function (v) {
+                return v && v.compareAtPrice && Number(v.compareAtPrice) > Number(v.price);
+            });
+            var priceCellHtml = '';
+            if (hasRange) {
+                priceCellHtml = '<span class="font-semibold text-[#2d4a3e]">$' + esc(item.priceMin) + ' - $' + esc(item.priceMax) + '</span>';
+            } else if (hasDiscount) {
+                priceCellHtml = '<span class="font-semibold text-[#2d4a3e]">$' + esc(item.price) + '</span> <span class="text-xs text-gray-400 line-through">$' + esc(item.compareAtPrice) + '</span> <span class="inline-block ml-1 px-1.5 py-0.5 text-[10px] font-semibold bg-rose-50 text-rose-700 rounded">Diskon</span>';
+            } else {
+                priceCellHtml = '<span class="font-semibold text-[#2d4a3e]">$' + esc(item.price) + '</span>' + (anyVariantDiscount ? ' <span class="inline-block ml-1 px-1.5 py-0.5 text-[10px] font-semibold bg-rose-50 text-rose-700 rounded">Diskon</span>' : '');
+            }
+            if (vCount > 1) {
+                priceCellHtml += '<p class="text-[11px] text-blue-700 font-medium mt-0.5">' + vCount + ' varian</p>';
+            }
             var mediaList = Array.isArray(item.mediaItems) ? item.mediaItems : [];
             var hasVideo = mediaList.some(function (m) { return m && m.type === 'VIDEO'; });
             var photoCount = mediaList.filter(function (m) { return m && m.type === 'IMAGE'; }).length;
@@ -1436,6 +1486,65 @@
         };
     }
 
+    function createVariantRowHtml(vData) {
+        var rowId = vData && vData.id ? vData.id : '';
+        var vName = vData && vData.name ? vData.name : '';
+        var vPrice = vData && vData.price !== undefined && vData.price !== null ? String(vData.price) : '';
+        var vCompare = vData && vData.compareAtPrice && Number(vData.compareAtPrice) > 0 ? String(vData.compareAtPrice) : '';
+        var vStock = vData && vData.stock !== undefined && vData.stock !== null ? String(vData.stock) : '1';
+        var vSku = vData && vData.sku ? vData.sku : '';
+
+        return [
+            '<div class="sp-variant-row grid grid-cols-12 gap-2 items-center bg-white border border-gray-200 rounded-lg p-2" data-variant-id="' + esc(rowId) + '">',
+            '  <div class="col-span-12 sm:col-span-3">',
+            '    <input type="text" data-vf="name" value="' + esc(vName) + '" placeholder="Varian (mis. Size M)" class="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-[#2d4a3e] outline-none">',
+            '  </div>',
+            '  <div class="col-span-6 sm:col-span-2">',
+            '    <input type="number" step="0.01" min="0" data-vf="price" value="' + esc(vPrice) + '" placeholder="Harga $" class="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-[#2d4a3e] outline-none">',
+            '  </div>',
+            '  <div class="col-span-6 sm:col-span-2">',
+            '    <input type="number" step="0.01" min="0" data-vf="compareAtPrice" value="' + esc(vCompare) + '" placeholder="Coret $" class="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-[#2d4a3e] outline-none">',
+            '  </div>',
+            '  <div class="col-span-5 sm:col-span-2">',
+            '    <input type="number" min="0" data-vf="stock" value="' + esc(vStock) + '" placeholder="Stok" class="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-[#2d4a3e] outline-none">',
+            '  </div>',
+            '  <div class="col-span-5 sm:col-span-2">',
+            '    <input type="text" data-vf="sku" value="' + esc(vSku) + '" placeholder="SKU" class="w-full px-2.5 py-1.5 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-[#2d4a3e] outline-none">',
+            '  </div>',
+            '  <div class="col-span-2 sm:col-span-1 flex justify-end">',
+            '    <button type="button" data-sp-remove-variant="1" title="Hapus varian" class="p-1.5 text-gray-400 hover:text-red-600 rounded hover:bg-red-50 transition">',
+            '      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>',
+            '    </button>',
+            '  </div>',
+            '</div>'
+        ].join('\n');
+    }
+
+    function syncVariantModeUI() {
+        var chk = document.getElementById('spHasVariants');
+        var singleWrap = document.getElementById('spSingleVariantFields');
+        var multiWrap = document.getElementById('spMultiVariantWrap');
+        var singlePrice = document.getElementById('spPrice');
+        var listEl = document.getElementById('spVariantsList');
+        if (!chk || !singleWrap || !multiWrap) return;
+
+        var multiOn = chk.checked;
+        singleWrap.classList.toggle('hidden', multiOn);
+        multiWrap.classList.toggle('hidden', !multiOn);
+        if (singlePrice) singlePrice.required = !multiOn;
+
+        if (multiOn && listEl && listEl.querySelectorAll('.sp-variant-row').length === 0) {
+            var basePrice = document.getElementById('spPrice') ? document.getElementById('spPrice').value : '';
+            var baseCompare = document.getElementById('spCompareAtPrice') ? document.getElementById('spCompareAtPrice').value : '';
+            var baseStock = document.getElementById('spStock') ? document.getElementById('spStock').value : '1';
+            var baseSku = document.getElementById('spSku') ? document.getElementById('spSku').value : '';
+            listEl.innerHTML = [
+                createVariantRowHtml({ name: 'Size S', price: basePrice, compareAtPrice: baseCompare, stock: baseStock, sku: baseSku }),
+                createVariantRowHtml({ name: 'Size M', price: basePrice, compareAtPrice: '', stock: '1', sku: '' })
+            ].join('\n');
+        }
+    }
+
     function openProductModal(item) {
         var modal = document.getElementById('shopifyProductModal');
         var form = document.getElementById('shopifyProductForm');
@@ -1460,6 +1569,40 @@
         document.getElementById('spSku').value = item ? (item.sku || '') : '';
         document.getElementById('spVendor').value = item ? (item.vendor || 'Taqi Garden') : 'Taqi Garden';
         document.getElementById('spTags').value = item && Array.isArray(item.tags) ? item.tags.join(', ') : '';
+
+        // Populate Multi-Variant state if product has multiple variants or custom option
+        var hasVariantsChk = document.getElementById('spHasVariants');
+        var optNameInput = document.getElementById('spOptionName');
+        var variantsListEl = document.getElementById('spVariantsList');
+        var itemVars = item && Array.isArray(item.variants) ? item.variants : [];
+        var itemOpts = item && Array.isArray(item.options) ? item.options : [];
+        var isCustomMulti = Boolean(
+            itemVars.length > 1 ||
+            (itemVars.length === 1 && itemOpts[0] && itemOpts[0].name && itemOpts[0].name !== 'Title')
+        );
+        if (variantsListEl) variantsListEl.innerHTML = '';
+        if (hasVariantsChk) {
+            hasVariantsChk.checked = isCustomMulti;
+            if (optNameInput) {
+                optNameInput.value = (isCustomMulti && itemOpts[0] && itemOpts[0].name) ? itemOpts[0].name : 'Size';
+            }
+            if (isCustomMulti && variantsListEl) {
+                variantsListEl.innerHTML = itemVars.map(function (v) {
+                    var valName = (v.selectedOptions && v.selectedOptions[0] && v.selectedOptions[0].value)
+                        ? v.selectedOptions[0].value
+                        : (v.title || '');
+                    return createVariantRowHtml({
+                        id: v.id || '',
+                        name: valName,
+                        price: v.price || '0',
+                        compareAtPrice: v.compareAtPrice || '',
+                        stock: v.inventoryQuantity !== undefined ? v.inventoryQuantity : 0,
+                        sku: v.sku || ''
+                    });
+                }).join('\n');
+            }
+            syncVariantModeUI();
+        }
 
         var tmp = document.createElement('div');
         tmp.innerHTML = item ? (item.descriptionHtml || '') : '';
@@ -1905,6 +2048,55 @@
             });
         }
 
+        var spHasVarChk = document.getElementById('spHasVariants');
+        if (spHasVarChk) {
+            spHasVarChk.addEventListener('change', function () {
+                var listEl = document.getElementById('spVariantsList');
+                var rowsNow = listEl ? listEl.querySelectorAll('.sp-variant-row').length : 0;
+                if (!this.checked && rowsNow > 1) {
+                    this.checked = true;
+                    toast('Hapus baris varian hingga tersisa 1 varian jika ingin kembali ke mode harga tunggal.', 'warning');
+                    return;
+                }
+                syncVariantModeUI();
+            });
+        }
+
+        document.querySelectorAll('[data-sp-opt-preset]').forEach(function (presetBtn) {
+            presetBtn.addEventListener('click', function () {
+                var optInput = document.getElementById('spOptionName');
+                if (optInput) optInput.value = this.getAttribute('data-sp-opt-preset') || 'Size';
+            });
+        });
+
+        var spAddVarBtn = document.getElementById('spAddVariantRowBtn');
+        if (spAddVarBtn) {
+            spAddVarBtn.addEventListener('click', function () {
+                var listEl = document.getElementById('spVariantsList');
+                if (!listEl) return;
+                var wrapper = document.createElement('div');
+                wrapper.innerHTML = createVariantRowHtml({ name: '', price: '', compareAtPrice: '', stock: '1', sku: '' });
+                if (wrapper.firstElementChild) {
+                    listEl.appendChild(wrapper.firstElementChild);
+                }
+            });
+        }
+
+        var spVariantsListEl = document.getElementById('spVariantsList');
+        if (spVariantsListEl) {
+            spVariantsListEl.addEventListener('click', function (e) {
+                var remBtn = e.target.closest('[data-sp-remove-variant]');
+                if (!remBtn) return;
+                var allRows = spVariantsListEl.querySelectorAll('.sp-variant-row');
+                if (allRows.length <= 1) {
+                    toast('Minimal harus ada 1 baris varian.', 'warning');
+                    return;
+                }
+                var row = remBtn.closest('.sp-variant-row');
+                if (row) row.remove();
+            });
+        }
+
         document.getElementById('shopifyProductForm').addEventListener('submit', async function (e) {
             e.preventDefault();
             var btn = document.getElementById('saveShopifyProductBtn');
@@ -1913,12 +2105,7 @@
             btn.textContent = 'Menyimpan...';
 
             try {
-                var priceVal = document.getElementById('spPrice').value;
-                var compareVal = document.getElementById('spCompareAtPrice').value.trim();
-                if (compareVal !== '' && Number(compareVal) <= Number(priceVal)) {
-                    throw new Error('Harga coret (harga asli) harus lebih besar dari harga jual.');
-                }
-
+                var isMultiMode = Boolean(document.getElementById('spHasVariants') && document.getElementById('spHasVariants').checked);
                 var fd = new FormData();
                 fd.append('action', 'save_product');
                 fd.append('id', document.getElementById('spId').value);
@@ -1927,12 +2114,67 @@
                 fd.append('title', document.getElementById('spTitle').value.trim());
                 fd.append('productType', document.getElementById('spType').value.trim());
                 fd.append('status', document.getElementById('spStatus').value);
-                fd.append('price', priceVal);
-                fd.append('compareAtPrice', compareVal);
-                fd.append('stock', document.getElementById('spStock').value);
-                fd.append('sku', document.getElementById('spSku').value.trim());
                 fd.append('vendor', document.getElementById('spVendor').value.trim());
                 fd.append('tags', document.getElementById('spTags').value.trim());
+
+                if (isMultiMode) {
+                    var optName = (document.getElementById('spOptionName').value || '').trim() || 'Size';
+                    var rowEls = Array.from(document.querySelectorAll('#spVariantsList .sp-variant-row'));
+                    if (rowEls.length === 0) {
+                        throw new Error('Tambahkan minimal 1 varian produk.');
+                    }
+                    var seenNames = new Set();
+                    var variantPayload = rowEls.map(function (rowEl) {
+                        var vId = rowEl.getAttribute('data-variant-id') || '';
+                        var vName = (rowEl.querySelector('[data-vf="name"]').value || '').trim();
+                        var vPrice = (rowEl.querySelector('[data-vf="price"]').value || '').trim();
+                        var vCompare = (rowEl.querySelector('[data-vf="compareAtPrice"]').value || '').trim();
+                        var vStock = (rowEl.querySelector('[data-vf="stock"]').value || '0').trim();
+                        var vSku = (rowEl.querySelector('[data-vf="sku"]').value || '').trim();
+
+                        if (!vName) {
+                            throw new Error('Nama setiap varian wajib diisi.');
+                        }
+                        var low = vName.toLowerCase();
+                        if (seenNames.has(low)) {
+                            throw new Error('Nama varian "' + vName + '" tidak boleh duplikat.');
+                        }
+                        seenNames.add(low);
+
+                        if (vPrice === '' || Number(vPrice) < 0) {
+                            throw new Error('Harga tidak valid pada varian "' + vName + '".');
+                        }
+                        if (vCompare !== '' && Number(vCompare) <= Number(vPrice)) {
+                            throw new Error('Harga coret harus lebih besar dari harga jual pada varian "' + vName + '".');
+                        }
+
+                        return {
+                            id: vId,
+                            name: vName,
+                            price: vPrice,
+                            compareAtPrice: vCompare,
+                            stock: vStock,
+                            sku: vSku
+                        };
+                    });
+
+                    fd.append('optionName', optName);
+                    fd.append('variantsJson', JSON.stringify(variantPayload));
+                    fd.append('price', variantPayload[0].price);
+                    fd.append('compareAtPrice', '');
+                    fd.append('stock', variantPayload[0].stock);
+                    fd.append('sku', variantPayload[0].sku);
+                } else {
+                    var priceVal = document.getElementById('spPrice').value;
+                    var compareVal = document.getElementById('spCompareAtPrice').value.trim();
+                    if (compareVal !== '' && Number(compareVal) <= Number(priceVal)) {
+                        throw new Error('Harga coret (harga asli) harus lebih besar dari harga jual.');
+                    }
+                    fd.append('price', priceVal);
+                    fd.append('compareAtPrice', compareVal);
+                    fd.append('stock', document.getElementById('spStock').value);
+                    fd.append('sku', document.getElementById('spSku').value.trim());
+                }
 
                 var rawDesc = document.getElementById('spDescription').value.trim();
                 var escapedDesc = esc(rawDesc).replace(/\n/g, '<br>');

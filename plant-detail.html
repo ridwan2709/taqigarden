@@ -116,7 +116,8 @@
 
                             <!-- Variant Selector (shown when product has multiple options/variants) -->
                             <div id="variantSection" class="mb-5 hidden">
-                                <label for="variantSelect" class="block text-sm font-semibold text-gray-700 mb-2">Select Variant</label>
+                                <label id="variantSectionLabel" for="variantSelect" class="block text-sm font-semibold text-gray-700 mb-2">Select Variant</label>
+                                <div id="variantPills" class="flex flex-wrap gap-2 mb-2.5"></div>
                                 <select id="variantSelect" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-white text-sm focus:ring-2 focus:ring-[#2d4a3e] focus:border-transparent outline-none"></select>
                             </div>
 
@@ -412,24 +413,65 @@
                 // Variants
                 const variants = (product.variants && product.variants.edges || []).map(function (e) { return e.node; });
                 const variantSection = document.getElementById('variantSection');
+                const variantLabelEl = document.getElementById('variantSectionLabel');
+                const variantPillsEl = document.getElementById('variantPills');
                 const variantSelect = document.getElementById('variantSelect');
 
                 if (variants.length > 1 || (variants.length === 1 && variants[0].title !== 'Default Title')) {
+                    const optTitle = (Array.isArray(product.options) && product.options[0] && product.options[0].name && product.options[0].name !== 'Title')
+                        ? product.options[0].name
+                        : 'Variant';
+                    if (variantLabelEl) variantLabelEl.textContent = 'Select ' + optTitle;
+
+                    function syncVariantPills(activeId) {
+                        if (!variantPillsEl) return;
+                        variantPillsEl.querySelectorAll('[data-variant-pill]').forEach(function (pillBtn) {
+                            const isMatch = pillBtn.getAttribute('data-variant-pill') === activeId;
+                            const isAvail = pillBtn.getAttribute('data-variant-avail') === '1';
+                            pillBtn.className = isMatch
+                                ? 'px-3.5 py-2 rounded-lg text-xs font-semibold border-2 border-[#2d4a3e] bg-[#2d4a3e] text-white transition'
+                                : (isAvail
+                                    ? 'px-3.5 py-2 rounded-lg text-xs font-medium border border-gray-300 bg-white text-gray-800 hover:border-[#2d4a3e] transition'
+                                    : 'px-3.5 py-2 rounded-lg text-xs font-medium border border-gray-200 bg-gray-100 text-gray-400 line-through transition');
+                        });
+                    }
+
                     variantSelect.innerHTML = '';
+                    if (variantPillsEl) variantPillsEl.innerHTML = '';
+
                     variants.forEach(function (v) {
+                        const vMoney = v.price ? window.ShopifyClient.formatMoney(v.price.amount, v.price.currencyCode) : '';
                         const opt = document.createElement('option');
                         opt.value = v.id;
-                        opt.textContent = v.title + (v.availableForSale ? '' : ' (Sold Out)');
+                        opt.textContent = v.title + (vMoney ? (' - ' + vMoney) : '') + (v.availableForSale ? '' : ' (Sold Out)');
                         variantSelect.appendChild(opt);
+
+                        if (variantPillsEl) {
+                            const pill = document.createElement('button');
+                            pill.type = 'button';
+                            pill.setAttribute('data-variant-pill', v.id);
+                            pill.setAttribute('data-variant-avail', v.availableForSale ? '1' : '0');
+                            pill.textContent = v.title + (vMoney ? (' · ' + vMoney) : '');
+                            pill.addEventListener('click', function () {
+                                variantSelect.value = v.id;
+                                updateVariantUI(v);
+                                syncVariantPills(v.id);
+                            });
+                            variantPillsEl.appendChild(pill);
+                        }
                     });
                     const firstAvailable = variants.find(function (v) { return v.availableForSale; }) || variants[0];
                     variantSelect.value = firstAvailable.id;
                     updateVariantUI(firstAvailable);
+                    syncVariantPills(firstAvailable.id);
                     variantSection.classList.remove('hidden');
 
                     variantSelect.addEventListener('change', function () {
                         const chosen = variants.find(function (v) { return v.id === this.value; }, this);
-                        if (chosen) updateVariantUI(chosen);
+                        if (chosen) {
+                            updateVariantUI(chosen);
+                            syncVariantPills(chosen.id);
+                        }
                     });
                 } else if (variants.length === 1) {
                     updateVariantUI(variants[0]);
