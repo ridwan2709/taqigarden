@@ -2,7 +2,7 @@
 Options -Indexes
 
 # Blokir akses langsung ke file sensitif dan dokumentasi
-<FilesMatch "^(\.htaccess|\.gitignore|prd\.md|revisi\.md|ZettBOT\.md|secrets\.php|secrets\.example\.php|shopify_token_cache\.json)$">
+<FilesMatch "^(\.htaccess|\.gitignore|prd\.md|revisi\.md|ZettBOT\.md|secrets\.php|secrets\.example\.php|shopify_token_cache\.json|contact-messages\.json|newsletter-subscribers\.json)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

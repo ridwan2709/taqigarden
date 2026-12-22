@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plant Details - Taqi Garden</title>
+    <meta name="description" content="Rare tropical plant specimen from Taqi Garden, Indonesia with Free Phytosanitary Certificate and worldwide delivery.">
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="Plant Details - Taqi Garden">
+    <meta property="og:description" content="Order tropical ornamental plants online with worldwide Air Cargo & DHL Express delivery.">
+    <meta property="og:image" content="img/logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -224,9 +229,9 @@
 
     <!-- Shopify Storefront SDK & Cart -->
     <script src="js/shopify-config.js?v=20261221e"></script>
-    <script src="js/shopify-client.js?v=20261222a"></script>
+    <script src="js/shopify-client.js?v=20261222b"></script>
     <script src="js/shopify-cart.js?v=20261221g"></script>
-    <script src="js/site-settings-loader.js?v=20261221"></script>
+    <script src="js/site-settings-loader.js?v=20261222a"></script>
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const plantHandle = urlParams.get('handle') || urlParams.get('id');
@@ -308,6 +313,16 @@
 
                 const categoryName = product.productType || 'Plant';
                 document.title = product.title + ' - Taqi Garden';
+                const seoDesc = (product.description || '').trim().slice(0, 155) || ('Shop ' + product.title + ' from Taqi Garden with worldwide delivery and Free Phytosanitary Certificate.');
+                const descMeta = document.querySelector('meta[name="description"]');
+                const ogTitleMeta = document.querySelector('meta[property="og:title"]');
+                const ogDescMeta = document.querySelector('meta[property="og:description"]');
+                const ogImgMeta = document.querySelector('meta[property="og:image"]');
+                if (descMeta) descMeta.setAttribute('content', seoDesc);
+                if (ogTitleMeta) ogTitleMeta.setAttribute('content', product.title + ' - Taqi Garden');
+                if (ogDescMeta) ogDescMeta.setAttribute('content', seoDesc);
+                const firstMetaImg = product.images && product.images.edges && product.images.edges[0] && product.images.edges[0].node && product.images.edges[0].node.url;
+                if (ogImgMeta && firstMetaImg) ogImgMeta.setAttribute('content', firstMetaImg);
                 document.getElementById('plantCategory').textContent = categoryName;
                 document.getElementById('plantName').textContent = product.title;
                 document.getElementById('plantMetaType').textContent = product.productType || '-';

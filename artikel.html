@@ -70,12 +70,13 @@
 </head>
 <body class="bg-gray-50">
     <!-- Header -->
-    <div id="header"></div>
+    <div id="header-placeholder"></div>
+    <script src="js/header-loader.js?v=20261221g"></script>
 
     <!-- Hero Section -->
-    <section class="bg-cover bg-center py-20" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/1603912699217-0141c0dff308?auto=format&fit=crop&w=1350&q=80');">
+    <section class="bg-cover bg-center py-24" style="background-image: linear-gradient(rgba(18,32,26,0.62), rgba(18,32,26,0.62)), url('img/slide2.jpeg');">
         <div class="container mx-auto px-4 text-center">
-            <h1 class="text-3xl md:text-4xl font-bold mb-4 text-white">Gardening Articles & Tips</h1>
+            <h1 class="text-3xl md:text-4xl font-bold mb-4 text-white">Gardening Articles &amp; Tips</h1>
             <p class="text-lg md:text-xl text-gray-100 max-w-3xl mx-auto">Discover various interesting articles about plants, care, and gardening tips for your home</p>
         </div>
     </section>
@@ -83,6 +84,13 @@
     <!-- Articles Section -->
     <section class="py-12 md:py-16 bg-white">
         <div class="container mx-auto px-4">
+            <div class="max-w-md mx-auto mb-8">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="searchInput" placeholder="Search articles by title or topic..."
+                        class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#2d4a3e]">
+                </div>
+            </div>
 
             <!-- Loading Spinner -->
             <div id="loading" class="col-span-full text-center py-12">
@@ -99,7 +107,12 @@
         </div>
     </section>
     <!-- Footer -->
-    <div id="footer"></div>
+    <div id="footer-placeholder"></div>
+    <script type="module" src="js/footer-loader.js?v=20261222a"></script>
+    <script src="js/shopify-config.js?v=20261221f"></script>
+    <script src="js/shopify-client.js?v=20261222b"></script>
+    <script src="js/shopify-cart.js?v=20261221g"></script>
+    <script src="js/site-settings-loader.js?v=20261222a"></script>
 
     <!-- Firebase SDK -->
     <script type="module">
@@ -133,31 +146,8 @@
         const loadingElement = document.getElementById('loading');
         let articles = [];
 
-        // Load header and footer
+        // Load articles when DOM is ready
         document.addEventListener('DOMContentLoaded', function() {
-            // Load header
-            fetch('includes/header.html')
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('header').innerHTML = data;
-                    // Add active class to current page in navigation
-                    const navLinks = document.querySelectorAll('.nav-link');
-                    navLinks.forEach(link => {
-                        if (link.getAttribute('href') === 'artikel.html') {
-                            link.classList.add('text-[#2d4a3e]', 'font-medium');
-                            link.classList.add('active');
-                        }
-                    });
-                });
-
-            // Load footer
-            fetch('includes/footer.html')
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('footer').innerHTML = data;
-                });
-
-            // Load articles
             loadArticles();
         });
 
@@ -300,15 +290,18 @@
         }
 
         // Search functionality
-        document.getElementById('searchInput').addEventListener('input', function(e) {
-            const searchTerm = e.target.value.toLowerCase();
-            const filteredArticles = articles.filter(article => 
-                article.title.toLowerCase().includes(searchTerm) || 
-                (article.content && article.content.toLowerCase().includes(searchTerm)) ||
-                (article.tags && article.tags.some(tag => tag.toLowerCase().includes(searchTerm)))
-            );
-            displayArticles(filteredArticles);
-        });
+        var articleSearchEl = document.getElementById('searchInput');
+        if (articleSearchEl) {
+            articleSearchEl.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const filteredArticles = articles.filter(article => 
+                    String(article.title || '').toLowerCase().includes(searchTerm) || 
+                    (article.content && article.content.toLowerCase().includes(searchTerm)) ||
+                    (article.tags && article.tags.some(tag => tag.toLowerCase().includes(searchTerm)))
+                );
+                displayArticles(filteredArticles);
+            });
+        }
     </script>
 </body>
 </html>

@@ -26,7 +26,7 @@ function loadFooter() {
         .then(html => {
             if (footerPlaceholder) {
                 footerPlaceholder.outerHTML = html;
-                console.log('Footer loaded successfully');
+                window.dispatchEvent(new CustomEvent('taqi:footerLoaded'));
             }
         })
         .catch(error => {

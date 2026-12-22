@@ -117,7 +117,66 @@
         box.classList.remove('hidden');
     }
 
+    function bindNewsletterForms() {
+        document.querySelectorAll('.taqi-newsletter-form').forEach(function (form) {
+            if (form.dataset.bound === '1') return;
+            form.dataset.bound = '1';
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                var emailInput = form.querySelector('.taqi-newsletter-email') || form.querySelector('input[type="email"]');
+                var submitBtn = form.querySelector('.taqi-newsletter-btn') || form.querySelector('button[type="submit"]');
+                var statusEl = form.querySelector('.taqi-newsletter-status');
+                var emailVal = emailInput ? emailInput.value.trim() : '';
+
+                if (!emailVal) return;
+
+                var origBtnText = submitBtn ? submitBtn.textContent : 'Subscribe';
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = '...';
+                }
+                if (statusEl) {
+                    statusEl.className = 'taqi-newsletter-status text-xs text-gray-300 mt-1';
+                    statusEl.textContent = 'Submitting...';
+                }
+
+                try {
+                    var res = await fetch('api/public_forms.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'newsletter', email: emailVal })
+                    });
+                    var data = await res.json();
+                    if (!res.ok || !data.success) {
+                        throw new Error((data && data.message) || 'Subscription failed.');
+                    }
+                    if (statusEl) {
+                        statusEl.className = 'taqi-newsletter-status text-xs text-emerald-200 mt-1';
+                        statusEl.textContent = data.message || 'Thank you for subscribing!';
+                    }
+                    if (!data.alreadySubscribed) {
+                        form.reset();
+                    }
+                } catch (err) {
+                    if (statusEl) {
+                        statusEl.className = 'taqi-newsletter-status text-xs text-amber-200 mt-1';
+                        statusEl.textContent = err.message || 'Unable to subscribe right now.';
+                    }
+                } finally {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = origBtnText;
+                    }
+                }
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        bindNewsletterForms();
+        global.addEventListener('taqi:footerLoaded', bindNewsletterForms);
+
         fetch('data/site-settings.json?v=' + Date.now())
             .then(function (res) {
                 if (!res.ok) throw new Error('Site settings not found');

@@ -259,18 +259,35 @@
         });
     }
 
+    function mapSortOption(sortVal, forCollection) {
+        switch (String(sortVal || '').trim()) {
+            case 'newest':
+                return { sortKey: forCollection ? 'CREATED' : 'CREATED_AT', reverse: true };
+            case 'best-selling':
+                return { sortKey: 'BEST_SELLING', reverse: false };
+            case 'price-asc':
+                return { sortKey: 'PRICE', reverse: false };
+            case 'price-desc':
+                return { sortKey: 'PRICE', reverse: true };
+            case 'title-asc':
+            default:
+                return { sortKey: 'TITLE', reverse: false };
+        }
+    }
+
     async function queryProductsByFilter(options) {
         var first = options.first || 12;
         var after = options.after || null;
         var last = options.last || null;
         var before = options.before || null;
         var queryString = options.queryString || '';
+        var sortCfg = mapSortOption(options.sort, false);
 
         var useBackward = Boolean(last && before);
         var query = [
             PRODUCT_CARD_FRAGMENT,
-            'query StoreProducts($first: Int, $after: String, $last: Int, $before: String, $query: String) {',
-            '  products(first: $first, after: $after, last: $last, before: $before, query: $query, sortKey: TITLE) {',
+            'query StoreProducts($first: Int, $after: String, $last: Int, $before: String, $query: String, $sortKey: ProductSortKeys, $reverse: Boolean) {',
+            '  products(first: $first, after: $after, last: $last, before: $before, query: $query, sortKey: $sortKey, reverse: $reverse) {',
             '    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }',
             '    edges {',
             '      cursor',
@@ -281,8 +298,8 @@
         ].join('\n');
 
         var vars = useBackward
-            ? { last: last, before: before, query: queryString || null }
-            : { first: first, after: after, query: queryString || null };
+            ? { last: last, before: before, query: queryString || null, sortKey: sortCfg.sortKey, reverse: sortCfg.reverse }
+            : { first: first, after: after, query: queryString || null, sortKey: sortCfg.sortKey, reverse: sortCfg.reverse };
 
         var data = await request(query, vars, true);
         var conn = data && data.products;
@@ -299,16 +316,17 @@
         var after = options.after || null;
         var last = options.last || null;
         var before = options.before || null;
+        var sortCfg = mapSortOption(options.sort, true);
         var useBackward = Boolean(last && before);
 
         var query = [
             PRODUCT_CARD_FRAGMENT,
-            'query CollectionProducts($handle: String!, $first: Int, $after: String, $last: Int, $before: String) {',
+            'query CollectionProducts($handle: String!, $first: Int, $after: String, $last: Int, $before: String, $sortKey: ProductCollectionSortKeys, $reverse: Boolean) {',
             '  collection(handle: $handle) {',
             '    id',
             '    title',
             '    handle',
-            '    products(first: $first, after: $after, last: $last, before: $before, sortKey: TITLE) {',
+            '    products(first: $first, after: $after, last: $last, before: $before, sortKey: $sortKey, reverse: $reverse) {',
             '      pageInfo { hasNextPage hasPreviousPage startCursor endCursor }',
             '      edges {',
             '        cursor',
@@ -320,8 +338,8 @@
         ].join('\n');
 
         var vars = useBackward
-            ? { handle: handle, last: last, before: before }
-            : { handle: handle, first: first, after: after };
+            ? { handle: handle, last: last, before: before, sortKey: sortCfg.sortKey, reverse: sortCfg.reverse }
+            : { handle: handle, first: first, after: after, sortKey: sortCfg.sortKey, reverse: sortCfg.reverse };
 
         var data = await request(query, vars, true);
         if (!data || !data.collection) {
@@ -337,12 +355,13 @@
 
     /**
      * Fetch paginated/filtered products from Shopify.
-     * Supports Shopify collection handle, productType/tag fallback, and search term.
+     * Supports Shopify collection handle, productType/tag fallback, search term, and sorting.
      */
     async function getProducts(options) {
         var opts = options || {};
         var category = (opts.category || 'all').trim();
         var search = escapeSearchTerm(opts.search || '');
+        var sort = opts.sort || 'title-asc';
 
         if (category !== 'all' && !search) {
             var collectionResult = await queryCollectionProducts({
@@ -350,7 +369,8 @@
                 first: opts.first,
                 after: opts.after,
                 last: opts.last,
-                before: opts.before
+                before: opts.before,
+                sort: sort
             });
             if (collectionResult) {
                 return collectionResult;
@@ -362,6 +382,7 @@
                 after: opts.after,
                 last: opts.last,
                 before: opts.before,
+                sort: sort,
                 queryString: '(product_type:' + readableCat + ' OR tag:' + category + ')'
             });
         }
@@ -380,6 +401,7 @@
             after: opts.after,
             last: opts.last,
             before: opts.before,
+            sort: sort,
             queryString: parts.join(' AND ')
         });
     }
