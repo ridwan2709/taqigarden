@@ -20,6 +20,7 @@
         '  }',
         '  compareAtPriceRange {',
         '    minVariantPrice { amount currencyCode }',
+        '    maxVariantPrice { amount currencyCode }',
         '  }',
         '  featuredImage {',
         '    url(transform: { maxWidth: 800 })',
@@ -31,6 +32,7 @@
         '        id',
         '        availableForSale',
         '        price { amount currencyCode }',
+        '        compareAtPrice { amount currencyCode }',
         '      }',
         '    }',
         '  }',
@@ -145,12 +147,26 @@
         return payload.data;
     }
 
+    function resolveCompareAtPrice(node, priceAmount, firstVariant) {
+        var fvCompare = firstVariant && firstVariant.compareAtPrice ? Number(firstVariant.compareAtPrice.amount) : 0;
+        var minCompare = node && node.compareAtPriceRange && node.compareAtPriceRange.minVariantPrice
+            ? Number(node.compareAtPriceRange.minVariantPrice.amount)
+            : 0;
+        var maxCompare = node && node.compareAtPriceRange && node.compareAtPriceRange.maxVariantPrice
+            ? Number(node.compareAtPriceRange.maxVariantPrice.amount)
+            : 0;
+        if (fvCompare > priceAmount) return fvCompare;
+        if (minCompare > priceAmount) return minCompare;
+        if (maxCompare > priceAmount) return maxCompare;
+        return null;
+    }
+
     function normalizeProductCard(node) {
         if (!node) return null;
         var firstVariantEdge = node.variants && node.variants.edges && node.variants.edges[0];
         var firstVariant = firstVariantEdge ? firstVariantEdge.node : null;
         var minPrice = node.priceRange && node.priceRange.minVariantPrice;
-        var comparePrice = node.compareAtPriceRange && node.compareAtPriceRange.minVariantPrice;
+        var priceNum = minPrice ? Number(minPrice.amount) : 0;
 
         return {
             id: node.id,
@@ -159,9 +175,9 @@
             productType: node.productType || '',
             tags: Array.isArray(node.tags) ? node.tags : [],
             availableForSale: Boolean(node.availableForSale),
-            price: minPrice ? Number(minPrice.amount) : 0,
+            price: priceNum,
             currencyCode: minPrice ? minPrice.currencyCode : 'USD',
-            compareAtPrice: comparePrice && Number(comparePrice.amount) > 0 ? Number(comparePrice.amount) : null,
+            compareAtPrice: resolveCompareAtPrice(node, priceNum, firstVariant),
             imageUrl: node.featuredImage ? node.featuredImage.url : '',
             imageAlt: node.featuredImage && node.featuredImage.altText ? node.featuredImage.altText : node.title,
             defaultVariantId: firstVariant ? firstVariant.id : null,
@@ -597,6 +613,8 @@
             return null;
         }
 
+        var priceNum = minPrice ? Number(minPrice.amount) : 0;
+
         return {
             id: node.id,
             handle: node.handle,
@@ -606,8 +624,9 @@
             vendor: node.vendor || 'Taqi Garden',
             tags: Array.isArray(node.tags) ? node.tags : [],
             availableForSale: Boolean(node.availableForSale),
-            price: minPrice ? Number(minPrice.amount) : 0,
+            price: priceNum,
             currencyCode: minPrice ? minPrice.currencyCode : 'USD',
+            compareAtPrice: resolveCompareAtPrice(node, priceNum, firstVariant),
             defaultVariantId: firstVariant ? firstVariant.id : null,
             mediaType: videoSource ? 'video' : 'image',
             videoUrl: videoSource ? videoSource.url : '',
@@ -635,6 +654,10 @@
             '        priceRange {',
             '          minVariantPrice { amount currencyCode }',
             '        }',
+            '        compareAtPriceRange {',
+            '          minVariantPrice { amount currencyCode }',
+            '          maxVariantPrice { amount currencyCode }',
+            '        }',
             '        featuredImage {',
             '          url(transform: { maxWidth: 900 })',
             '          altText',
@@ -645,6 +668,7 @@
             '              id',
             '              availableForSale',
             '              price { amount currencyCode }',
+            '              compareAtPrice { amount currencyCode }',
             '            }',
             '          }',
             '        }',

@@ -629,6 +629,66 @@ function shopify_set_inventory(array $cfg, string $inventoryItemId, int $quantit
     ]]);
 }
 
+function shopify_map_media_edges(array $mediaEdges): array
+{
+    $mediaItems = [];
+    foreach ($mediaEdges as $mEdge) {
+        $mNode = $mEdge['node'] ?? [];
+        $mId = (string) ($mNode['id'] ?? '');
+        $mType = strtoupper((string) ($mNode['mediaContentType'] ?? ''));
+        if ($mId === '') {
+            continue;
+        }
+        $mStatus = strtoupper((string) ($mNode['status'] ?? 'READY'));
+        $errors = $mNode['mediaErrors'] ?? [];
+        $errorMessages = [];
+        if (is_array($errors)) {
+            foreach ($errors as $err) {
+                $msg = trim((string) ($err['message'] ?? ($err['details'] ?? ($err['code'] ?? ''))));
+                if ($msg !== '') {
+                    $errorMessages[] = $msg;
+                }
+            }
+        }
+        $errorSummary = implode('; ', $errorMessages);
+
+        if ($mType === 'VIDEO') {
+            $videoUrl = '';
+            foreach (($mNode['sources'] ?? []) as $src) {
+                if (!empty($src['url']) && stripos((string) ($src['mimeType'] ?? ''), 'mp4') !== false) {
+                    $videoUrl = (string) $src['url'];
+                    break;
+                }
+            }
+            if ($videoUrl === '' && !empty($mNode['sources'][0]['url'])) {
+                $videoUrl = (string) $mNode['sources'][0]['url'];
+            }
+            if ($videoUrl === '' && !empty($mNode['originalSource']['url'])) {
+                $videoUrl = (string) $mNode['originalSource']['url'];
+            }
+            $mediaItems[] = [
+                'id' => $mId,
+                'type' => 'VIDEO',
+                'status' => $mStatus,
+                'errorMessage' => $errorSummary,
+                'thumbUrl' => (string) ($mNode['preview']['image']['url'] ?? ''),
+                'previewStatus' => strtoupper((string) ($mNode['preview']['status'] ?? '')),
+                'videoUrl' => $videoUrl,
+            ];
+        } elseif (!empty($mNode['image']['url']) || $mType === 'IMAGE') {
+            $mediaItems[] = [
+                'id' => $mId,
+                'type' => 'IMAGE',
+                'status' => $mStatus,
+                'errorMessage' => $errorSummary,
+                'thumbUrl' => (string) ($mNode['image']['url'] ?? ''),
+                'videoUrl' => '',
+            ];
+        }
+    }
+    return $mediaItems;
+}
+
 $cfg = shopify_admin_config($secrets);
 $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
 $input = [];
@@ -701,6 +761,12 @@ query AdminProducts($first: Int, $after: String, $last: Int, $before: String, $q
             node {
               id
               mediaContentType
+              status
+              mediaErrors {
+                code
+                details
+                message
+              }
               ... on MediaImage {
                 image {
                   url
@@ -708,7 +774,11 @@ query AdminProducts($first: Int, $after: String, $last: Int, $before: String, $q
                 }
               }
               ... on Video {
+                originalSource {
+                  url
+                }
                 preview {
+                  status
                   image {
                     url
                   }
@@ -765,40 +835,7 @@ GQL;
             }, $n['variants']['edges'] ?? []);
             $firstVariant = $variants[0] ?? null;
 
-            $mediaItems = [];
-            foreach (($n['media']['edges'] ?? []) as $mEdge) {
-                $mNode = $mEdge['node'] ?? [];
-                $mId = (string) ($mNode['id'] ?? '');
-                $mType = strtoupper((string) ($mNode['mediaContentType'] ?? ''));
-                if ($mId === '') {
-                    continue;
-                }
-                if ($mType === 'VIDEO') {
-                    $videoUrl = '';
-                    foreach (($mNode['sources'] ?? []) as $src) {
-                        if (!empty($src['url']) && stripos((string) ($src['mimeType'] ?? ''), 'mp4') !== false) {
-                            $videoUrl = (string) $src['url'];
-                            break;
-                        }
-                    }
-                    if ($videoUrl === '' && !empty($mNode['sources'][0]['url'])) {
-                        $videoUrl = (string) $mNode['sources'][0]['url'];
-                    }
-                    $mediaItems[] = [
-                        'id' => $mId,
-                        'type' => 'VIDEO',
-                        'thumbUrl' => (string) ($mNode['preview']['image']['url'] ?? ''),
-                        'videoUrl' => $videoUrl,
-                    ];
-                } elseif (!empty($mNode['image']['url'])) {
-                    $mediaItems[] = [
-                        'id' => $mId,
-                        'type' => 'IMAGE',
-                        'thumbUrl' => (string) $mNode['image']['url'],
-                        'videoUrl' => '',
-                    ];
-                }
-            }
+            $mediaItems = shopify_map_media_edges($n['media']['edges'] ?? []);
 
             $variantsList = [];
             $pricesNum = [];
@@ -960,6 +997,72 @@ GQL;
         taqi_json_response([
             'success' => true,
             'deletedMediaIds' => $delData['productDeleteMedia']['deletedMediaIds'] ?? [],
+        ]);
+        break;
+
+    case 'get_product_media_status':
+        $productId = trim((string) ($input['productId'] ?? ''));
+        if ($productId === '') {
+            taqi_json_response(['success' => false, 'message' => 'ID produk wajib diisi.'], 400);
+        }
+
+        $mediaStatusGql = <<<'GQL'
+query ProductMediaStatus($id: ID!) {
+  product(id: $id) {
+    id
+    featuredImage {
+      url
+      altText
+    }
+    media(first: 15) {
+      edges {
+        node {
+          id
+          mediaContentType
+          status
+          mediaErrors {
+            code
+            details
+            message
+          }
+          ... on MediaImage {
+            image {
+              url
+              altText
+            }
+          }
+          ... on Video {
+            originalSource {
+              url
+            }
+            preview {
+              status
+              image {
+                url
+              }
+            }
+            sources {
+              url
+              mimeType
+            }
+          }
+        }
+      }
+    }
+  }
+}
+GQL;
+        $msData = shopify_admin_graphql($cfg, $mediaStatusGql, ['id' => $productId]);
+        $prodNode = $msData['product'] ?? null;
+        if (!$prodNode) {
+            taqi_json_response(['success' => false, 'message' => 'Produk Shopify tidak ditemukan.'], 404);
+        }
+
+        taqi_json_response([
+            'success' => true,
+            'productId' => $prodNode['id'] ?? $productId,
+            'imageUrl' => $prodNode['featuredImage']['url'] ?? '',
+            'mediaItems' => shopify_map_media_edges($prodNode['media']['edges'] ?? []),
         ]);
         break;
 

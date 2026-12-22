@@ -205,6 +205,27 @@
             transform: scale(1.06);
         }
 
+        #showcaseTrack {
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+            will-change: transform;
+        }
+
+        #showcaseTrack.is-draggable {
+            cursor: grab;
+        }
+
+        #showcaseTrack.is-dragging {
+            cursor: grabbing;
+        }
+
+        #showcaseTrack img,
+        #showcaseTrack video {
+            -webkit-user-drag: none;
+            user-select: none;
+        }
+
         .assurance-card {
             transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
@@ -333,7 +354,7 @@
     </section>
 
     <!-- Video Reels & Product Media Showcase -->
-    <section id="video-showcase" class="pt-6 pb-16 bg-white">
+    <section id="video-showcase" class="pt-6 pb-16 bg-white overflow-hidden">
         <div class="max-w-[1400px] mx-auto px-4 sm:px-6">
             <div class="text-center mb-10">
                 <span
@@ -498,7 +519,11 @@
                         class="inline-block text-[11px] font-semibold uppercase tracking-widest text-[#4f7962] bg-[#f9f7f2] px-2.5 py-1 rounded-full mb-3">Taqi
                         Garden</span>
                     <h3 id="lightboxTitle" class="text-2xl text-[#2d4a3e] font-bold mb-2 leading-snug"></h3>
-                    <p id="lightboxPrice" class="text-xl font-bold text-[#4f7962] mb-4"></p>
+                    <div class="flex flex-wrap items-baseline gap-2.5 mb-4">
+                        <p id="lightboxPrice" class="text-xl font-bold text-[#4f7962]"></p>
+                        <span id="lightboxComparePrice" class="hidden text-sm text-gray-400 line-through"></span>
+                        <span id="lightboxDiscountBadge" class="hidden bg-rose-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded-full"></span>
+                    </div>
                     <p id="lightboxDesc" class="text-sm text-gray-600 leading-relaxed mb-6"></p>
                 </div>
                 <div class="space-y-2.5 pt-4 border-t border-gray-100">
@@ -591,25 +616,25 @@
                     <div class="relative w-full max-w-[600px] mx-auto h-[370px] sm:h-[460px]">
                         <div
                             class="absolute top-0 left-3 sm:left-8 w-[35%] h-[49%] rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-100">
-                            <img src="img/packing/pack-1.jpg" alt="Protected tropical plant sleeves"
+                            <img src="img/packing/pack-4.jpeg" alt="Protected tropical plant sleeves"
                                 class="w-full h-full object-cover"
                                 onerror="this.onerror=null; this.src='img/bunga1.jpeg';">
                         </div>
                         <div
                             class="absolute bottom-0 left-[12%] sm:left-[17%] w-[29%] h-[41%] rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-100">
-                            <img src="img/packing/pack-2.jpg" alt="Fiberfill plant root cushioning"
+                            <img src="img/packing/pack-2.jpeg" alt="Fiberfill plant root cushioning"
                                 class="w-full h-full object-cover"
                                 onerror="this.onerror=null; this.src='img/bunga2.jpeg';">
                         </div>
                         <div
                             class="absolute top-[7%] right-1 sm:right-4 w-[35%] h-[50%] rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-100">
-                            <img src="img/packing/pack-3.jpg" alt="Breathable horticultural plant wrap"
+                            <img src="img/packing/pack-3.jpeg" alt="Breathable horticultural plant wrap"
                                 class="w-full h-full object-cover"
                                 onerror="this.onerror=null; this.src='img/bunga3.jpeg';">
                         </div>
                         <div
                             class="absolute top-[15%] left-[25%] sm:left-[27%] w-[49%] h-[70%] rounded-2xl overflow-hidden shadow-2xl ring-1 ring-black/10 z-10 bg-white">
-                            <img src="img/packing/pack-4.jpg" alt="Thermal-insulated international shipping carton"
+                            <img src="img/packing/pack-1.jpeg" alt="Thermal-insulated international shipping carton"
                                 class="w-full h-full object-cover"
                                 onerror="this.onerror=null; this.src='img/bunga7.jpeg';">
                         </div>
@@ -853,7 +878,7 @@
     </footer>
 
     <script src="js/shopify-config.js?v=20261221f"></script>
-    <script src="js/shopify-client.js?v=20261221g"></script>
+    <script src="js/shopify-client.js?v=20261222a"></script>
     <script src="js/shopify-cart.js?v=20261221g"></script>
     <script src="js/site-settings-loader.js?v=20261221"></script>
     <script>
@@ -1009,6 +1034,7 @@
             }
 
             section.classList.remove('hidden');
+            track.classList.toggle('is-draggable', items.length > 1);
             if (controls) {
                 controls.classList.toggle('hidden', items.length <= 1);
             }
@@ -1048,11 +1074,23 @@
 
                 var subLine = item.productType ? item.productType : (item.vendor || 'Taqi Garden');
                 var priceLabel = window.ShopifyClient ? window.ShopifyClient.formatMoney(item.price, item.currencyCode) : '';
+                var hasDiscount = Boolean(item.compareAtPrice && item.compareAtPrice > item.price);
+                var discountPct = hasDiscount ? Math.round(((item.compareAtPrice - item.price) / item.compareAtPrice) * 100) : 0;
+                var compareLabel = (hasDiscount && window.ShopifyClient)
+                    ? window.ShopifyClient.formatMoney(item.compareAtPrice, item.currencyCode)
+                    : '';
+                var discountBadgeHtml = (hasDiscount && discountPct > 0)
+                    ? '<span class="absolute top-2.5 left-2.5 z-20 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">-' + discountPct + '%</span>'
+                    : '';
+                var comparePriceHtml = hasDiscount
+                    ? '<span class="text-[10px] text-gray-400 line-through">' + escapeHtmlText(compareLabel) + '</span>'
+                    : '';
 
                 return [
                     '<div class="showcase-card flex-shrink-0 cursor-pointer ' + widthCls + '" data-showcase-index="' + slot.index + '">',
                     '  <div class="showcase-media-frame relative rounded-xl overflow-hidden bg-gray-100 ' + (slot.isCenter ? 'shadow-2xl ring-1 ring-black/10' : 'shadow-md') + '">',
                     '    ' + mediaHtml,
+                    '    ' + discountBadgeHtml,
                     '    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/35 to-transparent"></div>',
                     '    ' + badgeControls,
                     '  </div>',
@@ -1060,7 +1098,10 @@
                     '    <p class="text-xs sm:text-[13px] font-semibold text-gray-800 line-clamp-2 leading-snug">' + escapeHtmlText(item.title) + '</p>',
                     '    <p class="text-[11px] text-gray-500 mt-1 flex items-center justify-between gap-2">',
                     '      <span class="truncate">' + escapeHtmlText(subLine) + '</span>',
-                    '      <span class="font-semibold text-[#2d4a3e] flex-shrink-0">' + escapeHtmlText(priceLabel) + '</span>',
+                    '      <span class="flex items-baseline gap-1.5 flex-shrink-0">',
+                    '        <span class="font-semibold text-[#2d4a3e]">' + escapeHtmlText(priceLabel) + '</span>',
+                    '        ' + comparePriceHtml,
+                    '      </span>',
                     '    </p>',
                     '  </div>',
                     '</div>'
@@ -1081,6 +1122,8 @@
             var badge = document.getElementById('lightboxBadge');
             var title = document.getElementById('lightboxTitle');
             var price = document.getElementById('lightboxPrice');
+            var comparePriceEl = document.getElementById('lightboxComparePrice');
+            var discountBadgeEl = document.getElementById('lightboxDiscountBadge');
             var desc = document.getElementById('lightboxDesc');
             var addBtn = document.getElementById('lightboxAddCartBtn');
             var detailLink = document.getElementById('lightboxDetailLink');
@@ -1099,6 +1142,25 @@
             if (badge) badge.textContent = item.productType || item.vendor || 'Taqi Garden';
             if (title) title.textContent = item.title || '';
             if (price) price.textContent = window.ShopifyClient ? window.ShopifyClient.formatMoney(item.price, item.currencyCode) : '';
+            var lbHasDiscount = Boolean(item.compareAtPrice && item.compareAtPrice > item.price && window.ShopifyClient);
+            if (comparePriceEl) {
+                if (lbHasDiscount) {
+                    comparePriceEl.textContent = window.ShopifyClient.formatMoney(item.compareAtPrice, item.currencyCode);
+                    comparePriceEl.classList.remove('hidden');
+                } else {
+                    comparePriceEl.classList.add('hidden');
+                    comparePriceEl.textContent = '';
+                }
+            }
+            if (discountBadgeEl) {
+                var lbPct = lbHasDiscount ? Math.round(((item.compareAtPrice - item.price) / item.compareAtPrice) * 100) : 0;
+                if (lbHasDiscount && lbPct > 0) {
+                    discountBadgeEl.textContent = '-' + lbPct + '%';
+                    discountBadgeEl.classList.remove('hidden');
+                } else {
+                    discountBadgeEl.classList.add('hidden');
+                }
+            }
             if (desc) {
                 var cleanDesc = String(item.description || '').trim();
                 desc.textContent = cleanDesc ? (cleanDesc.length > 220 ? cleanDesc.slice(0, 217) + '...' : cleanDesc) : 'Premium ornamental tropical plant cultivated by Taqi Garden.';
@@ -1143,26 +1205,82 @@
             var modal = document.getElementById('showcaseLightboxModal');
             var addBtn = document.getElementById('lightboxAddCartBtn');
 
+            function stepShowcase(delta) {
+                var n = showcaseState.items.length;
+                if (n <= 1) return;
+                showcaseState.activeIndex = ((showcaseState.activeIndex + delta) % n + n) % n;
+                renderShowcaseCarousel();
+            }
+
             if (prevBtn) {
                 prevBtn.addEventListener('click', function () {
-                    var n = showcaseState.items.length;
-                    if (n <= 1) return;
-                    showcaseState.activeIndex = (showcaseState.activeIndex - 1 + n) % n;
-                    renderShowcaseCarousel();
+                    stepShowcase(-1);
                 });
             }
 
             if (nextBtn) {
                 nextBtn.addEventListener('click', function () {
-                    var n = showcaseState.items.length;
-                    if (n <= 1) return;
-                    showcaseState.activeIndex = (showcaseState.activeIndex + 1) % n;
-                    renderShowcaseCarousel();
+                    stepShowcase(1);
                 });
             }
 
             if (track) {
+                var isDragging = false;
+                var dragStartX = 0;
+                var dragDeltaX = 0;
+                var suppressNextClick = false;
+                var suppressTimer = null;
+                var wheelCooldown = false;
+
+                function beginDrag(clientX, target) {
+                    if (showcaseState.items.length <= 1) return;
+                    if (target && target.closest && target.closest('button, a')) return;
+                    isDragging = true;
+                    dragStartX = clientX;
+                    dragDeltaX = 0;
+                    track.style.transition = 'none';
+                    track.classList.add('is-dragging');
+                }
+
+                function moveDrag(clientX) {
+                    if (!isDragging) return;
+                    dragDeltaX = clientX - dragStartX;
+                    var clampedOffset = Math.max(-140, Math.min(140, dragDeltaX * 0.45));
+                    track.style.transform = 'translate3d(' + clampedOffset + 'px, 0, 0)';
+                }
+
+                function endDrag() {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    track.classList.remove('is-dragging');
+                    track.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+                    track.style.transform = 'translate3d(0, 0, 0)';
+
+                    if (Math.abs(dragDeltaX) > 8) {
+                        suppressNextClick = true;
+                        clearTimeout(suppressTimer);
+                        suppressTimer = setTimeout(function () {
+                            suppressNextClick = false;
+                        }, 160);
+                    }
+
+                    if (Math.abs(dragDeltaX) >= 45) {
+                        stepShowcase(dragDeltaX < 0 ? 1 : -1);
+                    }
+                    dragDeltaX = 0;
+                }
+
+                track.addEventListener('dragstart', function (e) {
+                    e.preventDefault();
+                });
+
                 track.addEventListener('click', function (e) {
+                    if (suppressNextClick) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return;
+                    }
+
                     var muteBtn = e.target.closest('[data-reel-mute]');
                     if (muteBtn) {
                         e.stopPropagation();
@@ -1208,19 +1326,37 @@
                     }
                 });
 
-                var touchStartX = 0;
+                track.addEventListener('mousedown', function (e) {
+                    if (e.button === 0) beginDrag(e.clientX, e.target);
+                });
+                window.addEventListener('mousemove', function (e) {
+                    if (isDragging) moveDrag(e.clientX);
+                });
+                window.addEventListener('mouseup', endDrag);
+
                 track.addEventListener('touchstart', function (e) {
-                    touchStartX = e.changedTouches[0].clientX;
+                    if (e.touches && e.touches[0]) beginDrag(e.touches[0].clientX, e.target);
                 }, { passive: true });
-                track.addEventListener('touchend', function (e) {
-                    var deltaX = e.changedTouches[0].clientX - touchStartX;
-                    var n = showcaseState.items.length;
-                    if (n <= 1 || Math.abs(deltaX) < 40) return;
-                    showcaseState.activeIndex = deltaX < 0
-                        ? (showcaseState.activeIndex + 1) % n
-                        : (showcaseState.activeIndex - 1 + n) % n;
-                    renderShowcaseCarousel();
+                track.addEventListener('touchmove', function (e) {
+                    if (isDragging && e.touches && e.touches[0]) moveDrag(e.touches[0].clientX);
                 }, { passive: true });
+                track.addEventListener('touchend', endDrag, { passive: true });
+                track.addEventListener('touchcancel', endDrag, { passive: true });
+
+                track.addEventListener('wheel', function (e) {
+                    if (showcaseState.items.length <= 1) return;
+                    var horizDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY)
+                        ? e.deltaX
+                        : (e.shiftKey ? e.deltaY : 0);
+                    if (Math.abs(horizDelta) < 20) return;
+                    e.preventDefault();
+                    if (wheelCooldown) return;
+                    wheelCooldown = true;
+                    stepShowcase(horizDelta > 0 ? 1 : -1);
+                    setTimeout(function () {
+                        wheelCooldown = false;
+                    }, 320);
+                }, { passive: false });
             }
 
             if (closeBtn) closeBtn.addEventListener('click', closeShowcaseLightbox);
@@ -1305,14 +1441,18 @@
                     var title = escapeHtmlText(product.title);
                     var categoryLabel = escapeHtmlText(product.productType || 'Curated Specimen');
                     var priceText = escapeHtmlText(window.ShopifyClient.formatMoney(product.price, product.currencyCode));
-                    var compareHtml = product.compareAtPrice && product.compareAtPrice > product.price
+                    var hasBestDiscount = Boolean(product.compareAtPrice && product.compareAtPrice > product.price);
+                    var bestDiscountPct = hasBestDiscount ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100) : 0;
+                    var compareHtml = hasBestDiscount
                         ? '<span class="text-xs text-gray-400 line-through">' + escapeHtmlText(window.ShopifyClient.formatMoney(product.compareAtPrice, product.currencyCode)) + '</span>'
                         : '';
                     var isAvailable = product.availableForSale && Boolean(product.defaultVariantId);
 
                     var statusBadge = !product.availableForSale
                         ? '<span class="absolute top-3 right-3 bg-gray-900/85 text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">Sold Out</span>'
-                        : '';
+                        : (hasBestDiscount && bestDiscountPct > 0
+                            ? '<span class="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">-' + bestDiscountPct + '%</span>'
+                            : '');
 
                     var cartBtn = isAvailable
                         ? '<button type="button" data-add-variant="' + escapeHtmlText(product.defaultVariantId) + '" class="flex-1 bg-[#2d4a3e] text-white py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold hover:bg-[#4f7962] transition disabled:opacity-60">Add to Cart</button>'

@@ -224,7 +224,7 @@
 
     <!-- Shopify Storefront SDK & Cart -->
     <script src="js/shopify-config.js?v=20261221e"></script>
-    <script src="js/shopify-client.js?v=20261221g"></script>
+    <script src="js/shopify-client.js?v=20261222a"></script>
     <script src="js/shopify-cart.js?v=20261221g"></script>
     <script src="js/site-settings-loader.js?v=20261221"></script>
     <script>
@@ -343,7 +343,7 @@
                             galleryItems.push({
                                 type: 'video',
                                 url: chosenSrc.url,
-                                thumbUrl: (node.previewImage && node.previewImage.url) ? node.previewImage.url : 'img/placeholder.jpg',
+                                thumbUrl: (node.previewImage && node.previewImage.url) ? node.previewImage.url : '',
                                 alt: (node.previewImage && node.previewImage.altText) || product.title
                             });
                         }
@@ -401,11 +401,21 @@
                         btn.type = 'button';
                         btn.className = 'relative w-20 h-20 rounded-md overflow-hidden cursor-pointer border-2 transition shadow-sm bg-gray-100 ' + (isInitial ? 'border-[#4f7962]' : 'border-transparent hover:border-[#4f7962]');
 
-                        const thumbImg = document.createElement('img');
-                        thumbImg.src = item.thumbUrl;
-                        thumbImg.alt = item.alt || product.title;
-                        thumbImg.className = 'w-full h-full object-cover';
-                        btn.appendChild(thumbImg);
+                        if (item.type === 'video' && !item.thumbUrl) {
+                            const thumbVid = document.createElement('video');
+                            thumbVid.src = item.url;
+                            thumbVid.muted = true;
+                            thumbVid.playsInline = true;
+                            thumbVid.preload = 'metadata';
+                            thumbVid.className = 'w-full h-full object-cover pointer-events-none bg-slate-900';
+                            btn.appendChild(thumbVid);
+                        } else {
+                            const thumbImg = document.createElement('img');
+                            thumbImg.src = item.thumbUrl || 'img/placeholder.jpg';
+                            thumbImg.alt = item.alt || product.title;
+                            thumbImg.className = 'w-full h-full object-cover';
+                            btn.appendChild(thumbImg);
+                        }
 
                         if (item.type === 'video') {
                             const playOverlay = document.createElement('span');
