@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.body.insertBefore(headerPlaceholder, document.body.firstChild);
     }
 
-    fetch('includes/header.html?v=20261221g')
+    fetch('includes/header.html?v=20261222a')
         .then(function (response) {
             if (!response.ok) throw new Error('Failed to load header');
             return response.text();
@@ -64,8 +64,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 placeholderEl.style.top = Math.max(0, barHeight - scrollY) + 'px';
                 var shouldBeSolid = scrollY > 24 || isHeaderHovered || openDropdownCount > 0 || isSearchOpen;
                 mainHeader.classList.toggle('taqi-header-transparent', !shouldBeSolid);
+                mainHeader.classList.toggle('border-b', shouldBeSolid);
             } else {
                 mainHeader.classList.remove('taqi-header-transparent');
+                mainHeader.classList.add('border-b');
             }
             mainHeader.classList.toggle('shadow-md', scrollY > 24);
         }
