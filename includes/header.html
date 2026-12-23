@@ -30,6 +30,7 @@
     .taqi-dropdown-panel {
         opacity: 0;
         visibility: hidden;
+        pointer-events: none;
         transform: translateY(6px);
         transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
     }
@@ -37,6 +38,7 @@
     .taqi-dropdown-panel.is-open {
         opacity: 1;
         visibility: visible;
+        pointer-events: auto;
         transform: translateY(0);
     }
 
