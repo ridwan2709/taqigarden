@@ -31,6 +31,34 @@
         });
     }
 
+    var cachedContactSettings = null;
+
+    function applyWhatsappGroupCta(contact) {
+        if (!contact) return;
+        var rawUrl = String(contact.whatsappGroupUrl || '').trim();
+        var isValid = Boolean(contact.whatsappGroupEnabled && /^https?:\/\//i.test(rawUrl));
+        var label = String(contact.whatsappGroupLabel || 'Join WhatsApp Group').trim() || 'Join WhatsApp Group';
+
+        var sectionEl = document.getElementById('waCommunitySection');
+        if (sectionEl) {
+            sectionEl.classList.toggle('hidden', !isValid);
+        }
+
+        document.querySelectorAll('[data-wa-group-cta]').forEach(function (cta) {
+            if (isValid) {
+                cta.setAttribute('href', rawUrl);
+                cta.classList.remove('hidden');
+                var labelSpan = cta.querySelector('.wa-group-cta-label');
+                if (labelSpan) {
+                    labelSpan.textContent = label;
+                }
+            } else {
+                cta.classList.add('hidden');
+                cta.removeAttribute('href');
+            }
+        });
+    }
+
     function applyContactPageFields(contact) {
         if (!contact) return;
         var addrEl = document.getElementById('contactAddress');
@@ -175,7 +203,13 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         bindNewsletterForms();
-        global.addEventListener('taqi:footerLoaded', bindNewsletterForms);
+        global.addEventListener('taqi:footerLoaded', function () {
+            bindNewsletterForms();
+            if (cachedContactSettings) {
+                applyWhatsappNumber(cachedContactSettings.whatsappNumber);
+                applyWhatsappGroupCta(cachedContactSettings);
+            }
+        });
 
         fetch('data/site-settings.json?v=' + Date.now())
             .then(function (res) {
@@ -185,9 +219,11 @@
             .then(function (data) {
                 if (!data || typeof data !== 'object') return;
                 if (data.contact) {
+                    cachedContactSettings = data.contact;
                     applyWhatsappNumber(data.contact.whatsappNumber);
                     setTimeout(function () { applyWhatsappNumber(data.contact.whatsappNumber); }, 900);
                     applyContactPageFields(data.contact);
+                    applyWhatsappGroupCta(data.contact);
                 }
                 if (data.payments) {
                     renderPaymentMethodsBox(data.payments);

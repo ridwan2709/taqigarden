@@ -23,6 +23,9 @@ function taqi_default_site_settings(): array
             'businessHours' => 'Mon - Fri, 9:00 AM - 5:00 PM WIB',
             'email' => 'info@taqigarden.com',
             'address' => "Kp Cipianang Gading RT01 RW04 No 09,\nKelurahan Ranga Mekar,\nKecamatan Bogor Selatan 16136,\nKota Bogor, Jawa Barat, Indonesia",
+            'whatsappGroupEnabled' => false,
+            'whatsappGroupUrl' => '',
+            'whatsappGroupLabel' => 'Join WhatsApp Group',
         ],
         'payments' => [
             'shopifyCheckoutEnabled' => true,
@@ -92,6 +95,15 @@ switch ($action) {
             taqi_json_response(['success' => false, 'message' => 'Link PayPal harus diawali https:// atau http://.'], 400);
         }
 
+        $waGroupEnabled = !empty($inContact['whatsappGroupEnabled']);
+        $waGroupUrl = trim((string) ($inContact['whatsappGroupUrl'] ?? ''));
+        if ($waGroupUrl !== '' && !preg_match('#^https?://#i', $waGroupUrl)) {
+            taqi_json_response(['success' => false, 'message' => 'Link Group WhatsApp harus diawali https:// atau http://.'], 400);
+        }
+        if ($waGroupEnabled && $waGroupUrl === '') {
+            taqi_json_response(['success' => false, 'message' => 'Masukkan link invite Group WhatsApp sebelum mengaktifkannya.'], 400);
+        }
+
         $nextSettings = [
             'contact' => [
                 'whatsappNumber' => $waDigits,
@@ -99,6 +111,9 @@ switch ($action) {
                 'businessHours' => trim((string) ($inContact['businessHours'] ?? '')),
                 'email' => trim((string) ($inContact['email'] ?? '')),
                 'address' => trim((string) ($inContact['address'] ?? '')),
+                'whatsappGroupEnabled' => $waGroupEnabled,
+                'whatsappGroupUrl' => $waGroupUrl,
+                'whatsappGroupLabel' => trim((string) ($inContact['whatsappGroupLabel'] ?? 'Join WhatsApp Group')) ?: 'Join WhatsApp Group',
             ],
             'payments' => [
                 'shopifyCheckoutEnabled' => !isset($inPay['shopifyCheckoutEnabled']) || !empty($inPay['shopifyCheckoutEnabled']),

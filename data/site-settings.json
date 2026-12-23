@@ -4,7 +4,10 @@
         "phoneDisplay": "+62 858-6290-7657",
         "businessHours": "Mon - Fri, 9:00 AM - 5:00 PM WIB",
         "email": "taqigarde@gmail.com",
-        "address": "Kp Cipianang Gading RT01 RW04 No 09,\nKelurahan Ranga Mekar,\nKecamatan Bogor Selatan 16136,\nKota Bogor, Jawa Barat, Indonesia"
+        "address": "Kp Cipianang Gading RT01 RW04 No 09,\nKelurahan Ranga Mekar,\nKecamatan Bogor Selatan 16136,\nKota Bogor, Jawa Barat, Indonesia",
+        "whatsappGroupEnabled": false,
+        "whatsappGroupUrl": "",
+        "whatsappGroupLabel": "Join WhatsApp Group"
     },
     "payments": {
         "shopifyCheckoutEnabled": true,
